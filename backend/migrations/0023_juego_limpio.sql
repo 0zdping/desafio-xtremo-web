@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS juego_limpio ( id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL CHECK (tipo IN ('modrinth', 'mod', 'palabra', 'permitido')), valor TEXT NOT NULL, nombre TEXT NOT NULL DEFAULT '', motivo TEXT NOT NULL DEFAULT '', created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (tipo, valor) );
+INSERT OR IGNORE INTO permissions (key, label, description) VALUES ('juegolimpio.manage', 'Gestionar el juego limpio', 'Prohibir mods, paquetes de texturas y shaders en el launcher, o aprobar uno que no esté en Modrinth');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) SELECT r.id, p.id FROM roles r CROSS JOIN permissions p WHERE r.name IN ('Owner','Co-Owner') AND p.key = 'juegolimpio.manage';

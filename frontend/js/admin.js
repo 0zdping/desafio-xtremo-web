@@ -1087,6 +1087,82 @@
     });
   }
 
+  /* ---------- Juego limpio (launcher) ---------- */
+  const LIMPIO_TIPO = { modrinth: 'Modrinth', mod: 'Id de mod', palabra: 'Palabra', permitido: 'Aprobado a mano' };
+  async function renderJuegoLimpio(view, alive) {
+    const data = await api('/api/admin/juego-limpio');
+    if (!alive()) return;
+    const lista = data.lista || [];
+    view.innerHTML = `
+      ${head('Juego limpio', 'Los jugadores pueden poner sus propios mods, paquetes de texturas y shaders en el launcher. Al pulsar JUGAR, el launcher los mira por dentro (no por el nombre) y aparta lo que da ventaja. Aquí se prohíbe algo más, al momento y sin sacar otra versión.', `<button class="btn btn-accent btn-sm" id="jl-nuevo">${icon('plus')}Prohibir algo</button>`)}
+      <section class="panel" style="margin-bottom:22px"><h2>Lo que el launcher ya aparta siempre</h2>
+        <p class="muted" style="margin:0;line-height:1.6">Paquetes de texturas con <b>piedra o tierra transparente</b>, bloques macizos sin modelo o de cristal, <b>menas visibles a través de la piedra</b> y cualquier paquete con <b>shaders</b> (brillo total, contornos o niebla), salvo los que solo cambian el color del texto. Mods y shaders que <b>no están en Modrinth</b> (no se pueden comprobar), copias de los que ya trae el launcher y los que no son para Fabric 1.21.11. Y una lista fija: rayos X, cámara libre, brillo total, ESP y contornos, radares y minimapas con radar (Xaero's Minimap Fair-Play sí vale), autoclickers, impresoras de Litematica, Tweakeroo, indicadores de vida de otros jugadores y clientes de trampas. Esa lista va dentro del launcher: desde aquí solo se puede añadir.</p>
+      </section>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Prohibido</th><th>Tipo</th><th class="hide-sm">Motivo</th><th class="hide-sm">Por</th><th></th></tr></thead><tbody>
+      ${lista.length
+        ? lista
+            .map((j) => `<tr data-id="${j.id}">
+          <td><b>${esc(j.nombre || j.valor)}</b>${j.tipo === 'permitido' ? ' <span class="badge badge-ok">Permitido</span>' : ''}<br><small class="muted"><code>${esc(j.tipo === 'permitido' ? j.valor.slice(0, 16) + '…' : j.valor)}</code></small></td>
+          <td>${esc(LIMPIO_TIPO[j.tipo] || j.tipo)}</td>
+          <td class="hide-sm">${esc(j.motivo || '')}</td>
+          <td class="hide-sm">${esc(j.autor || '')}</td>
+          <td class="actions"><button class="icon-btn danger" data-quitar="${j.id}" title="Quitar de la lista" aria-label="Quitar de la lista">${icon('trash')}</button></td></tr>`)
+            .join('')
+        : emptyRow(5, 'Nada añadido todavía: solo se aplica lo de arriba.')}
+      </tbody></table></div>`;
+    view.querySelector('#jl-nuevo').addEventListener('click', () => openJuegoLimpio());
+    view.querySelector('tbody').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-quitar]');
+      if (!b) return;
+      const j = lista.find((x) => String(x.id) === b.dataset.quitar);
+      if (!j || !confirm(`¿Quitar «${j.nombre || j.valor}» de la lista? Se podrá volver a usar en cuanto el launcher lo vea (unos minutos).`)) return;
+      await api(`/api/admin/juego-limpio/${j.id}`, { method: 'DELETE' });
+      DX.toast('Quitado de la lista.');
+      app.rerender();
+    });
+  }
+
+  function openJuegoLimpio() {
+    drawer({
+      title: 'Prohibir algo en el launcher',
+      subtitle: 'Se aplica la próxima vez que cada jugador pulse JUGAR (y en el juego, al cambiar de paquetes). Lo prohibido se aparta, no se borra.',
+      body: `
+        <div class="field"><label for="jl-tipo">Qué es</label><select id="jl-tipo" name="tipo">
+          <option value="modrinth">Un mod, paquete de texturas o shader de Modrinth</option>
+          <option value="mod">Un mod por su id (también pilla copias renombradas)</option>
+          <option value="palabra">Una palabra en el nombre o la descripción</option>
+          <option value="permitido">Aprobar a mano un archivo que no está en Modrinth</option>
+        </select></div>
+        <div class="field"><label for="jl-valor" id="jl-valor-l">Enlace de Modrinth</label><input id="jl-valor" name="valor" type="text" maxlength="200" placeholder="https://modrinth.com/mod/..."><span class="field-hint" id="jl-hint">Se reconoce por el archivo, aunque el jugador le cambie el nombre.</span></div>
+        <div class="field" id="jl-nombre-f" hidden><label for="jl-nombre">Nombre para reconocerlo</label><input id="jl-nombre" name="nombre" type="text" maxlength="80"></div>
+        <div class="field"><label for="jl-motivo">Motivo (lo ve el jugador)</label><input id="jl-motivo" name="motivo" type="text" maxlength="120" placeholder="p. ej. Enseña dónde hay cofres"></div>`,
+      onOpen(dr) {
+        const f = dr.form.elements;
+        const TXT = {
+          modrinth: ['Enlace de Modrinth', 'https://modrinth.com/mod/...', 'Se reconoce por el archivo, aunque el jugador le cambie el nombre.'],
+          mod: ['Id del mod', 'p. ej. freecam', 'Está en el fabric.mod.json del .jar ("id"). Pilla el mod aunque esté renombrado o modificado.'],
+          palabra: ['Palabra', 'p. ej. chestfinder', 'Si aparece en el nombre del archivo, del mod o en la descripción del paquete. Cuidado con palabras muy cortas.'],
+          permitido: ['SHA-512 del archivo', '128 caracteres', 'Para un mod o shader que no está en Modrinth y el equipo ha revisado. Solo vale ese archivo exacto.'],
+        };
+        const pintar = () => {
+          const [l, ph, h] = TXT[f.tipo.value];
+          dr.form.querySelector('#jl-valor-l').textContent = l;
+          f.valor.placeholder = ph;
+          dr.form.querySelector('#jl-hint').textContent = h;
+          dr.form.querySelector('#jl-nombre-f').hidden = f.tipo.value !== 'permitido';
+        };
+        f.tipo.addEventListener('change', pintar);
+        pintar();
+      },
+      async onSave(dr) {
+        const f = dr.form.elements;
+        const r = await api('/api/admin/juego-limpio', { method: 'POST', body: { tipo: f.tipo.value, valor: f.valor.value, nombre: f.nombre.value, motivo: f.motivo.value } });
+        DX.toast(f.tipo.value === 'permitido' ? `Aprobado: ${r.nombre}` : `Prohibido: ${r.nombre}`);
+        app.rerender();
+      },
+    });
+  }
+
   function openCreador(c, pre) {
     const v = c || pre || {};
     drawer({
@@ -1624,6 +1700,7 @@
           items: [
             { id: 'sanciones', label: 'Sanciones', icon: 'gavel', visible: can('sanctions.access'), render: renderSanctions, onSub: (s) => s === 'new' && openSanction() },
             { id: 'postulaciones', label: 'Postulaciones', icon: 'file', visible: can('postulaciones.review'), render: renderPostulaciones },
+            { id: 'juego-limpio', label: 'Juego limpio', icon: 'shield', visible: can('juegolimpio.manage'), render: renderJuegoLimpio },
           ],
         },
         {
