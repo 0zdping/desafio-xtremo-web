@@ -143,6 +143,7 @@
           const f = Math.floor(Date.now() / ms) % n;
           cx.clearRect(0, 0, 256, 128);
           cx.drawImage(tira, 0, f * 128, 256, 128, 0, 0, 256, 128);
+          if (a.dx === 'fundador') nombreFundador(cx, d.nombre);
           capaActual = lienzoCapa;
           visor.loadCape(lienzoCapa, { backEquipment: espalda });
         };
@@ -170,10 +171,42 @@
 
   // Capas del launcher de Desafío Xtremo (las de Mojang no salen). Cada una es una tira
   // vertical de la cara delantera, un fotograma cada 100 ms, como en el juego.
+  /* Capa de Fundador: el nombre de quien la lleva en la placa dorada. Misma fuente 3x5 y medidas
+   * que el juego (dx-launcher: CapaNombre.java / scripts/capa/capas_creador.py). */
+  const FUENTE_NOMBRE = {
+    A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100',
+    G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111',
+    M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', Q: '010101101110011', R: '110101110101101',
+    S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101',
+    Y: '101101010010010', Z: '111001010100111', 0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110',
+    4: '101101111001001', 5: '111100110001110', 6: '011100110101010', 7: '111001010010010', 8: '010101010101010', 9: '010101011001110',
+    _: '000000000000111',
+  };
+  function nombreFundador(cx, nombre) {
+    const n = String(nombre || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16).toUpperCase();
+    if (!n) return;
+    const lineas = n.length <= 9 ? [n] : [n.slice(0, 9), n.slice(9)];
+    let y = 4 + 44 + (lineas.length === 1 ? 5 : 2);
+    for (const l of lineas) {
+      let x = 4 + Math.floor((40 - (l.length * 4 - 1)) / 2);
+      for (const ch of l) {
+        const bits = FUENTE_NOMBRE[ch] || FUENTE_NOMBRE._;
+        for (const [color, d] of [['#3a2606', 1], ['#fff0a8', 0]]) {
+          cx.fillStyle = color;
+          for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (bits[j * 3 + i] === '1') cx.fillRect(x + i + d, y + j + d, 1, 1);
+        }
+        x += 4;
+      }
+      y += 7;
+    }
+  }
+
   const CAPAS = {
     zdping: { titulo: 'Capa de zdping', etq: 'Única', fotogramas: 96 },
     gabo: { titulo: 'Capa de Gabo020', etq: 'Única', fotogramas: 64 },
     dev: { titulo: 'Capa del Equipo', etq: 'Exclusiva', fotogramas: 32, ms: 120 },
+    fundador: { titulo: 'Capa de Fundador', etq: 'Fundador', fotogramas: 1, ms: 1000 },
+    creador: { titulo: 'Capa de Creador', etq: 'Creador', fotogramas: 12, ms: 120 },
     dx: { titulo: 'Capa DX', etq: 'Para todos', fotogramas: 64 },
   };
   const ORDEN = ['zdping', 'gabo', 'dev', 'dx'];
