@@ -5,7 +5,9 @@ export function buildDiscordAuthorizeUrl(env, state) {
   url.searchParams.set('client_id', env.DISCORD_CLIENT_ID);
   url.searchParams.set('redirect_uri', env.DISCORD_REDIRECT_URI);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', 'identify');
+  // guilds.members.read: solo para saber si estás en el Discord del Desafío (inscripción y sorteo).
+  // Con él se pregunta por ESE servidor y nada más: nunca se lee la lista de tus servidores.
+  url.searchParams.set('scope', 'identify guilds.members.read');
   url.searchParams.set('state', state);
   url.searchParams.set('prompt', 'none');
   return url.toString();
@@ -41,6 +43,21 @@ export async function fetchDiscordUser(accessToken) {
   }
   const data = await res.json();
   return { id: data.id, username: data.username, avatar: data.avatar };
+}
+
+/** ¿Está en el servidor de Discord del Desafío? true / false, o null si Discord no contesta
+ *  (o el permiso no se concedió): en ese caso se deja el valor que hubiera. */
+export async function esMiembroDelServidor(accessToken, guildId) {
+  try {
+    const res = await fetch(`${DISCORD_API}/users/@me/guilds/${guildId}/member`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (res.ok) return true;
+    if (res.status === 404 || res.status === 10004) return false;
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function discordAvatarUrl(user) {

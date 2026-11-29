@@ -1,7 +1,7 @@
 /* ==========================================================================
    admin.js · staff panel (/admin.html), built on app-ui.js.
    Sections: Resumen, Anuncios, Wiki, Equipo, Sanciones, Estadísticas,
-   Capas del launcher (solo owners), Postulaciones, Uso de recursos, Rangos y permisos. Every mutation is also enforced
+   Capas del launcher (solo owners), Postulaciones, Promoción (campaña, sorteo, creadores, tienda), Uso de recursos, Rangos y permisos. Every mutation is also enforced
    server-side; the permission checks here only decide what to show.
    ========================================================================== */
 (function () {
@@ -824,6 +824,367 @@
   }
 
   /* =====================================================================
+     PROMOCIÓN (campaña de apertura: interruptor, fecha, meta y bases)
+     ===================================================================== */
+  // datetime-local <-> ISO en UTC, en la hora de quien edita
+  const isoALocal = (iso) => {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+  const localAIso = (v) => {
+    const d = new Date(v);
+    return isNaN(d) ? null : d.toISOString().replace('.000Z', 'Z');
+  };
+  const PAIS = (() => {
+    try {
+      const dn = new Intl.DisplayNames(['es'], { type: 'region' });
+      return (c) => dn.of(c) || c;
+    } catch (e) {
+      return (c) => c;
+    }
+  })();
+  const ORIGEN_NOMBRE = { directo: 'Directo', tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', creador: 'Creadores', discord: 'Discord', twitch: 'Twitch', launcher: 'Launcher' };
+
+  async function renderPromo(view, alive) {
+    const data = await api('/api/admin/promo');
+    if (!alive()) return;
+    const a = data.ajustes;
+    const r = data.resumen || {};
+    const puede = data.puedeGestionar;
+    const fechaEs = new Date(a.apertura).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'full', timeStyle: 'short' });
+    const pendiente = /\[POR DECIDIR/i.test(a.basesSorteo);
+    const barras = (rows, fmt) => {
+      if (!rows || !rows.length) return '<p class="panel-sub">Todavía sin inscritos.</p>';
+      const max = Math.max(1, ...rows.map((x) => x.n));
+      return `<div class="barlist">${rows.map((x) => `<div class="bar-row" style="--w:${((x.n / max) * 100).toFixed(1)}%"><span>${esc(fmt(x.k))}</span><b>${num(x.n)}</b></div>`).join('')}</div>`;
+    };
+    view.innerHTML = `
+      ${head('Promoción', 'Campaña de apertura de Desafío Xtremo 2: inscripción, referidos, sorteo y cuenta atrás. Mientras sea privada no sale nada en la web ni en el launcher (solo tú la ves como vista previa).', `<a class="btn btn-ghost btn-sm" href="/inscripcion" target="_blank" rel="noopener">${icon('ext')}Inscripción</a><a class="btn btn-ghost btn-sm" href="/sorteo" target="_blank" rel="noopener">${icon('ext')}Sorteo</a>`)}
+      <section class="panel" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-color:${a.publica ? 'rgba(63,217,138,.45)' : 'rgba(240,176,61,.45)'}">
+        <div>
+          <h2 style="margin:0 0 6px">Campaña ${a.publica ? '<span class="badge badge-ok">Pública</span>' : '<span class="badge badge-warn">Privada</span>'}</h2>
+          <p class="panel-sub" style="margin:0">Apertura: <b>${esc(fechaEs)}</b> (hora de España) · meta ${num(a.meta)} inscritos · hasta ${num(a.maxReferidos)} invitados con papeleta.</p>
+          ${pendiente ? '<p class="panel-sub" style="margin:6px 0 0;color:var(--warn)">Las bases del sorteo tienen partes [POR DECIDIR] (el premio): complétalas para poder hacerla pública.</p>' : ''}
+        </div>
+        ${puede ? `<button type="button" class="btn ${a.publica ? 'btn-danger' : 'btn-accent'}" id="pr-toggle">${a.publica ? 'Volver a privada' : 'Hacer pública'}</button>` : ''}
+      </section>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-label">Inscritos</span><span class="kpi-value">${num(r.validas)}</span></div>
+        <div class="kpi"><span class="kpi-label">En el Discord</span><span class="kpi-value">${num(r.en_discord)}</span></div>
+        <div class="kpi"><span class="kpi-label">Con invitación</span><span class="kpi-value">${num(r.invitados)}</span></div>
+        <div class="kpi"><span class="kpi-label">Premium</span><span class="kpi-value">${num(r.premium)}</span></div>
+      </div>
+      <div class="grid-2">
+        <section class="panel"><h2>De dónde llegan (?origen=)</h2>${barras(r.origenes, (k) => ORIGEN_NOMBRE[k] || k)}</section>
+        <section class="panel"><h2>Países</h2>${barras(r.paises, (k) => PAIS(k))}</section>
+      </div>
+      ${puede ? `
+      <form class="panel" id="pr-form" novalidate style="margin-top:22px">
+        <h2>Ajustes</h2>
+        <div class="grid-3">
+          <div class="field"><label for="pr-fecha">Apertura (tu hora)</label><input id="pr-fecha" type="datetime-local" class="input" value="${esc(isoALocal(a.apertura))}"></div>
+          <div class="field"><label for="pr-meta">Meta de inscritos</label><input id="pr-meta" type="number" min="1" class="input" value="${Number(a.meta)}"></div>
+          <div class="field"><label for="pr-max">Máx. invitados con papeleta</label><input id="pr-max" type="number" min="0" max="100" class="input" value="${Number(a.maxReferidos)}"></div>
+        </div>
+        <div class="view-actions"><button class="btn btn-accent btn-sm" type="submit">Guardar ajustes</button></div>
+      </form>
+      <div class="grid-2" style="margin-top:22px">
+        <section class="panel"><h2>Bases del sorteo</h2><p class="panel-sub">Las ve todo el mundo en /sorteo. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_sorteo">${icon('edit')}Editar</button></section>
+        <section class="panel"><h2>Bases de Creador Xtremo</h2><p class="panel-sub">Las ve todo el mundo en /creador. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_creador">${icon('edit')}Editar</button></section>
+      </div>` : ''}`;
+    if (!puede) return;
+    view.querySelector('#pr-toggle').addEventListener('click', async () => {
+      const ok = await DX.confirm(
+        a.publica ? 'La cuenta atrás, la inscripción y el sorteo dejan de verse en la web y el launcher. Los inscritos se conservan.' : 'Se verán la cuenta atrás, el botón de inscribirse, el sorteo y la nueva imagen al compartir, en la web y en el launcher.',
+        { title: a.publica ? '¿Volver a privada?' : '¿Hacer pública la campaña?', okLabel: a.publica ? 'Volver a privada' : 'Hacer pública', danger: !!a.publica }
+      );
+      if (!ok) return;
+      try {
+        await api('/api/admin/promo', { method: 'PUT', body: { publica: !a.publica } });
+        try { sessionStorage.removeItem('dx-promo'); } catch (e) {}
+        DX.toast(a.publica ? 'Campaña privada.' : '¡Campaña pública!');
+        app.rerender();
+      } catch (e) {
+        DX.toast(e.message, 'error');
+      }
+    });
+    view.querySelector('#pr-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const iso = localAIso(view.querySelector('#pr-fecha').value);
+      if (!iso) return DX.toast('Fecha no válida.', 'error');
+      try {
+        await api('/api/admin/promo', { method: 'PUT', body: { apertura: iso, meta: Number(view.querySelector('#pr-meta').value), max_referidos: Number(view.querySelector('#pr-max').value) } });
+        DX.toast('Ajustes guardados.');
+        app.rerender();
+      } catch (err) {
+        DX.toast(err.message, 'error');
+      }
+    });
+    view.querySelectorAll('[data-bases]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const clave = b.dataset.bases;
+        const actual = clave === 'bases_sorteo' ? a.basesSorteo : a.basesCreador;
+        const defecto = clave === 'bases_sorteo' ? a.basesSorteoDefecto : a.basesCreadorDefecto;
+        drawer({
+          title: clave === 'bases_sorteo' ? 'Bases del sorteo' : 'Bases de Creador Xtremo',
+          subtitle: 'Markdown: ## título, **negrita**, - lista. Vacío = volver al texto por defecto.',
+          wide: true,
+          body: `<div class="field"><textarea name="texto" rows="26" style="font-family:var(--f-mono);font-size:13px">${esc(actual)}</textarea></div>
+            <button type="button" class="btn btn-ghost btn-sm" data-defecto style="align-self:flex-start">Restablecer el texto por defecto</button>`,
+          onOpen(dr) {
+            dr.form.querySelector('[data-defecto]').addEventListener('click', () => {
+              dr.form.elements.texto.value = defecto;
+              dr.form.dispatchEvent(new Event('input'));
+            });
+          },
+          async onSave(dr) {
+            await api('/api/admin/promo', { method: 'PUT', body: { [clave]: dr.form.elements.texto.value } });
+            DX.toast('Bases guardadas.');
+            app.rerender();
+          },
+        });
+      })
+    );
+  }
+
+  /* =====================================================================
+     SORTEO (inscritos, papeletas, descalificar, exportar)
+     ===================================================================== */
+  let sorteoFiltro = 'todos';
+  async function renderSorteo(view, alive) {
+    const data = await api('/api/admin/sorteo');
+    if (!alive()) return;
+    const todos = data.inscritos || [];
+    const validos = todos.filter((x) => !x.descalificada);
+    const filtros = [
+      ['todos', `Todos (${todos.length})`],
+      ['papeletas', `Con papeletas (${todos.filter((x) => x.papeletas > 0).length})`],
+      ['sindiscord', `Sin Discord (${validos.filter((x) => !x.en_discord).length})`],
+      ['descalificados', `Descalificados (${todos.length - validos.length})`],
+    ];
+    view.innerHTML = `
+      ${head('Sorteo', 'Inscritos en la apertura y sus papeletas: 1 por estar en el Discord y +1 por cada invitado válido.', `
+        <a class="btn btn-accent btn-sm" href="/api/admin/sorteo/exportar?modo=papeletas" download>${icon('file')}Exportar papeletas</a>
+        <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar" download>Exportar inscritos</a>
+        <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar?modo=todos" download>Exportar todo</a>`)}
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-label">Inscritos válidos</span><span class="kpi-value">${num(validos.length)}</span></div>
+        <div class="kpi"><span class="kpi-label">Papeletas en juego</span><span class="kpi-value">${num(data.totalPapeletas)}</span></div>
+        <div class="kpi"><span class="kpi-label">Máx. invitados</span><span class="kpi-value">${num(data.maxReferidos)}</span></div>
+      </div>
+      <div class="toolbar">${searchBox('so-q', 'Buscar por Discord, nick o código')}<div class="seg" id="so-f" role="group">${filtros
+        .map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === sorteoFiltro}">${esc(l)}</button>`)
+        .join('')}</div></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Persona</th><th class="hide-sm">País</th><th>Discord</th><th class="hide-sm">Invitados</th><th>Papeletas</th><th class="hide-sm">Inscrito</th></tr></thead><tbody id="so-body"></tbody></table></div>
+      ${can('promo.manage') ? `<section class="panel" style="margin-top:28px;border-color:rgba(255,93,93,.35)"><h2>Después del sorteo</h2><p class="panel-sub">El aviso de privacidad promete borrar las inscripciones como mucho 30 días después del sorteo. Exporta antes lo que necesites del ganador.</p><button class="btn btn-danger btn-sm" id="so-borrar">${icon('trash')}Borrar todas las inscripciones</button></section>` : ''}`;
+    const body = view.querySelector('#so-body');
+    const pintar = () => {
+      const q = norm(view.querySelector('#so-q').value);
+      const lista = todos.filter((x) => {
+        if (sorteoFiltro === 'papeletas' && !x.papeletas) return false;
+        if (sorteoFiltro === 'sindiscord' && (x.descalificada || x.en_discord)) return false;
+        if (sorteoFiltro === 'descalificados' && !x.descalificada) return false;
+        return !q || norm(`${x.username} ${x.mc_nombre} ${x.codigo} ${x.user_id}`).includes(q);
+      });
+      body.innerHTML = lista.length
+        ? lista
+            .slice(0, 500)
+            .map((x) => `<tr class="clickable" data-id="${esc(x.user_id)}">
+            <td><div class="cell-title"><img class="face" src="${esc(face({ mc_nick: x.mc_nombre }, 64))}" alt="" loading="lazy"><div><b>${esc(x.mc_nombre)}</b><small class="muted"> · ${esc(x.username || x.user_id)}${x.premium ? ' · premium' : ''}</small>${x.descalificada ? ' <span class="badge badge-danger">Descalificado</span>' : ''}</div></div></td>
+            <td class="hide-sm">${esc(PAIS(x.pais))}</td>
+            <td>${x.en_discord ? '<span class="badge badge-ok">Sí</span>' : x.en_discord === false ? '<span class="badge badge-warn">No</span>' : '<span class="muted">?</span>'}</td>
+            <td class="hide-sm">${num(x.invitados_validos)}${x.invitados > x.invitados_validos ? `<small class="muted"> / ${num(x.invitados)}</small>` : ''}</td>
+            <td><b>${num(x.papeletas)}</b></td>
+            <td class="muted hide-sm">${esc(DX.relTime(x.created_at))}</td></tr>`)
+            .join('')
+        : emptyRow(6, 'No hay inscritos aquí.');
+    };
+    pintar();
+    view.querySelector('#so-q').addEventListener('input', pintar);
+    view.querySelector('#so-f').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-f]');
+      if (!b) return;
+      sorteoFiltro = b.dataset.f;
+      view.querySelectorAll('#so-f [data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      pintar();
+    });
+    body.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-id]');
+      const x = tr && todos.find((i) => i.user_id === tr.dataset.id);
+      if (!x) return;
+      drawer({
+        title: `${x.mc_nombre} · ${x.username || x.user_id}`,
+        subtitle: `Discord ID ${x.user_id} · código ${x.codigo}${x.invitado_por ? ` · invitado por ${x.invitado_por}` : ''}${x.origen ? ` · llegó por ${x.origen}` : ''}`,
+        body: `
+          <p class="panel-sub">${num(x.papeletas)} papeletas · ${num(x.invitados_validos)} invitados válidos de ${num(x.invitados)} · ${esc(PAIS(x.pais))}${x.premium ? ' · premium' : ''}</p>
+          <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="desc" ${x.descalificada ? 'checked' : ''}>Descalificado del sorteo</label>
+          <div class="field"><label for="so-motivo">Motivo (lo ve el staff)</label><textarea id="so-motivo" name="motivo" maxlength="300" placeholder="Cuentas falsas, varias inscripciones...">${esc(x.motivo || '')}</textarea></div>`,
+        async onSave(dr) {
+          await api(`/api/admin/sorteo/${encodeURIComponent(x.user_id)}`, { method: 'PATCH', body: { descalificada: dr.form.elements.desc.checked, motivo: dr.form.elements.motivo.value } });
+          DX.toast('Guardado.');
+          app.rerender();
+        },
+      });
+    });
+    const borrar = view.querySelector('#so-borrar');
+    if (borrar) {
+      borrar.addEventListener('click', async () => {
+        if (!(await DX.confirm(`Se borran las ${num(todos.length)} inscripciones, sus enlaces y sus papeletas. No se puede deshacer.`, { title: '¿Borrar todas las inscripciones?', okLabel: 'Borrar todo' }))) return;
+        try {
+          const r = await api('/api/admin/sorteo', { method: 'DELETE', body: { confirmar: 'BORRAR' } });
+          DX.toast(`Borradas ${num(r.borradas)} inscripciones.`);
+          app.rerender();
+        } catch (e) {
+          DX.toast(e.message, 'error');
+        }
+      });
+    }
+  }
+
+  /* =====================================================================
+     CREADORES (Creador Xtremo)
+     ===================================================================== */
+  async function renderCreadores(view, alive) {
+    const data = await api('/api/admin/creadores');
+    if (!alive()) return;
+    const lista = data.creadores || [];
+    const cand = data.candidatos || [];
+    view.innerHTML = `
+      ${head('Creadores', 'Creador Xtremo: cada creador tiene su enlace de invitación, el rango Creador (no es staff) y la capa Creador en el launcher. Los fundadores llevan además una capa con su nombre.', `<button class="btn btn-accent btn-sm" id="cr-nuevo">${icon('plus')}Añadir creador</button><a class="btn btn-ghost btn-sm" href="/creador" target="_blank" rel="noopener">${icon('ext')}Página pública</a>`)}
+      ${cand.length ? `<section class="panel" style="margin-bottom:22px"><h2>Postulaciones aceptadas sin dar de alta</h2><div class="barlist">${cand
+        .map((c, i) => `<div class="bar-row" style="--w:0"><span>${esc(c.username || c.user_id)}${c.mc_nombre ? ` · ${esc(c.mc_nombre)}` : ''}</span><button class="btn btn-ghost btn-sm" data-cand="${i}">Dar de alta</button></div>`)
+        .join('')}</div></section>` : ''}
+      <div class="table-wrap"><table class="table"><thead><tr><th>Creador</th><th>Código</th><th>Visitas</th><th>Inscritos</th><th class="hide-sm">Estado</th></tr></thead><tbody>
+      ${lista.length
+        ? lista
+            .map((c) => `<tr class="clickable" data-id="${esc(c.user_id)}">
+          <td><div class="cell-title"><img class="face" src="${esc(c.mc_nombre || c.mc_vinculado ? face({ mc_nick: c.mc_nombre || c.mc_vinculado }, 64) : DX.defaultAvatar)}" alt="" loading="lazy"><div><b>${esc(c.nombre)}</b><small class="muted"> · ${esc(c.username || c.user_id)}</small>${c.fundador ? ' <span class="badge badge-accent">Fundador</span>' : ''}</div></div></td>
+          <td><code>${esc(c.codigo)}</code> <button class="icon-btn" data-copiar="${esc(c.enlace)}" title="Copiar enlace" aria-label="Copiar enlace">${icon('link')}</button></td>
+          <td>${num(c.visitas)}</td><td><b>${num(c.inscritos_validos)}</b></td>
+          <td class="hide-sm">${c.activo ? '<span class="badge badge-ok">Activo</span>' : '<span class="badge badge-warn">Inactivo</span>'}</td></tr>`)
+            .join('')
+        : emptyRow(5, 'Todavía no hay creadores.')}
+      </tbody></table></div>`;
+    view.querySelector('#cr-nuevo').addEventListener('click', () => openCreador(null));
+    view.querySelectorAll('[data-cand]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const c = cand[Number(b.dataset.cand)];
+        const canal = ((c.respuestas || '').match(/https:\/\/[^\s"\\]+/) || [''])[0];
+        openCreador(null, { user_id: c.user_id, nombre: c.username || '', mc_nombre: c.mc_nombre || '', canal, codigo: slugify(c.username || c.mc_nombre || '').slice(0, 24) });
+      })
+    );
+    view.querySelector('tbody').addEventListener('click', async (e) => {
+      const cp = e.target.closest('[data-copiar]');
+      if (cp) {
+        e.stopPropagation();
+        try { await navigator.clipboard.writeText(cp.dataset.copiar); DX.toast('Enlace copiado.'); } catch (err) { DX.toast(cp.dataset.copiar, 'info'); }
+        return;
+      }
+      const tr = e.target.closest('tr[data-id]');
+      if (tr) openCreador(lista.find((c) => c.user_id === tr.dataset.id));
+    });
+  }
+
+  function openCreador(c, pre) {
+    const v = c || pre || {};
+    drawer({
+      title: c ? `Creador: ${c.nombre}` : 'Añadir creador',
+      subtitle: c ? `Enlace: ${c.enlace}` : 'La persona tiene que haber iniciado sesión en la web al menos una vez. Su Discord ID está en su postulación.',
+      body: `
+        <div class="field"><label for="cr-uid">Discord ID</label><input id="cr-uid" name="user_id" type="text" inputmode="numeric" value="${esc(v.user_id || '')}" ${c ? 'disabled' : ''}></div>
+        <div class="field"><label for="cr-nombre">Nombre del creador</label><input id="cr-nombre" name="nombre" type="text" maxlength="40" value="${esc(v.nombre || '')}"></div>
+        <div class="field"><label for="cr-codigo">Código del enlace</label><input id="cr-codigo" name="codigo" type="text" maxlength="24" value="${esc(v.codigo || '')}" placeholder="p. ej. nombre-del-canal"><span class="field-hint">desafioxtremo.site/?ref=<b>código</b>&amp;origen=creador</span></div>
+        <div class="field"><label for="cr-canal">Canal principal</label><input id="cr-canal" name="canal" type="url" value="${esc(v.canal || '')}" placeholder="https://..."></div>
+        <div class="field"><label for="cr-mc">Nick de Minecraft (para su capa)</label><input id="cr-mc" name="mc_nombre" type="text" maxlength="16" value="${esc(v.mc_nombre || '')}" placeholder="${esc(v.mc_vinculado || 'Si lo dejas vacío, el vinculado en el launcher')}"></div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="fundador" ${v.fundador ? 'checked' : ''}>Creador fundador (capa con su nombre)</label>
+        ${c ? `<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="activo" ${c.activo ? 'checked' : ''}>Activo (enlace, rango y capa)</label>` : ''}
+        <div class="field"><label for="cr-nota">Nota interna</label><textarea id="cr-nota" name="nota" maxlength="500">${esc(v.nota || '')}</textarea></div>`,
+      async onSave(dr) {
+        const f = dr.form.elements;
+        const body = { nombre: f.nombre.value, codigo: f.codigo.value.toLowerCase(), canal: f.canal.value, mc_nombre: f.mc_nombre.value, fundador: f.fundador.checked, nota: f.nota.value };
+        if (c) {
+          body.activo = f.activo.checked;
+          await api(`/api/admin/creadores/${encodeURIComponent(c.user_id)}`, { method: 'PATCH', body });
+        } else {
+          body.user_id = f.user_id.value.trim();
+          await api('/api/admin/creadores', { method: 'POST', body });
+        }
+        DX.toast('Creador guardado.');
+        app.rerender();
+      },
+      onDelete: c
+        ? async () => {
+            await api(`/api/admin/creadores/${encodeURIComponent(c.user_id)}`, { method: 'DELETE' });
+            DX.toast('Creador dado de baja.');
+            app.rerender();
+          }
+        : null,
+      deleteLabel: 'Dar de baja',
+      deleteTitle: '¿Dar de baja a este creador?',
+      deleteConfirm: 'Pierde el rango Creador, su capa y su enlace deja de contar. Sus inscritos se quedan.',
+    });
+  }
+
+  /* =====================================================================
+     TIENDA (estructura preparada, sin pagos)
+     ===================================================================== */
+  async function renderTienda(view, alive) {
+    const data = await api('/api/admin/tienda');
+    if (!alive()) return;
+    const lista = data.productos || [];
+    view.innerHTML = `
+      ${head('Tienda', 'Estructura lista para cuando se decidan los cosméticos. Todavía no hay pagos: los productos visibles solo se enseñan en /tienda (página sin enlazar desde el menú).', `<button class="btn btn-accent btn-sm" id="ti-nuevo">${icon('plus')}Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`)}
+      <div class="table-wrap"><table class="table"><thead><tr><th>Producto</th><th>Tipo</th><th class="hide-sm">Cosmético</th><th>Precio</th><th>Visible</th></tr></thead><tbody>
+      ${lista.length
+        ? lista
+            .map((p) => `<tr class="clickable" data-id="${p.id}"><td><b>${esc(p.nombre)}</b><small class="muted"> · ${esc(p.slug)}</small></td><td>${esc(p.tipo)}</td><td class="hide-sm"><code>${esc(p.cosmetico || '')}</code></td>
+            <td>${p.precio_centimos == null ? '<span class="muted">sin precio</span>' : esc((p.precio_centimos / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }))}</td>
+            <td>${p.visible ? '<span class="badge badge-ok">Sí</span>' : '<span class="badge badge-warn">No</span>'}</td></tr>`)
+            .join('')
+        : emptyRow(5, 'Todavía no hay productos.')}
+      </tbody></table></div>`;
+    view.querySelector('#ti-nuevo').addEventListener('click', () => openProducto(null, data.tipos));
+    view.querySelector('tbody').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-id]');
+      if (tr) openProducto(lista.find((p) => String(p.id) === tr.dataset.id), data.tipos);
+    });
+  }
+
+  function openProducto(p, tipos) {
+    const v = p || { tipo: 'capa' };
+    drawer({
+      title: p ? `Producto: ${p.nombre}` : 'Nuevo producto',
+      body: `
+        <div class="field"><label for="ti-nombre">Nombre</label><input id="ti-nombre" name="nombre" type="text" maxlength="60" value="${esc(v.nombre || '')}"></div>
+        <div class="field"><label for="ti-slug">Identificador</label><input id="ti-slug" name="slug" type="text" maxlength="40" value="${esc(v.slug || '')}" placeholder="capa-aurora"></div>
+        <div class="field"><label for="ti-tipo">Tipo</label><select id="ti-tipo" name="tipo">${(tipos || []).map((t) => `<option ${t === v.tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+        <div class="field"><label for="ti-cos">Id del cosmético en el launcher</label><input id="ti-cos" name="cosmetico" type="text" maxlength="40" value="${esc(v.cosmetico || '')}" placeholder="capa_camuflaje"></div>
+        <div class="field"><label for="ti-img">Imagen</label><input id="ti-img" name="imagen" type="text" value="${esc(v.imagen || '')}" placeholder="https://media.desafioxtremo.site/... o /assets/..."></div>
+        <div class="field"><label for="ti-precio">Precio en céntimos (vacío = sin decidir)</label><input id="ti-precio" name="precio" type="number" min="0" value="${v.precio_centimos == null ? '' : Number(v.precio_centimos)}"></div>
+        <div class="field"><label for="ti-desc">Descripción</label><textarea id="ti-desc" name="descripcion" maxlength="500">${esc(v.descripcion || '')}</textarea></div>
+        <div class="field"><label for="ti-orden">Orden</label><input id="ti-orden" name="orden" type="number" min="0" max="999" value="${Number(v.orden) || 0}"></div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="visible" ${v.visible ? 'checked' : ''}>Visible en /tienda</label>`,
+      async onSave(dr) {
+        const f = dr.form.elements;
+        const body = { nombre: f.nombre.value, slug: f.slug.value, tipo: f.tipo.value, cosmetico: f.cosmetico.value, imagen: f.imagen.value, precio_centimos: f.precio.value === '' ? null : Number(f.precio.value), descripcion: f.descripcion.value, orden: Number(f.orden.value), visible: f.visible.checked };
+        if (p) await api(`/api/admin/tienda/${p.id}`, { method: 'PATCH', body });
+        else await api('/api/admin/tienda', { method: 'POST', body });
+        DX.toast('Producto guardado.');
+        app.rerender();
+      },
+      onDelete: p
+        ? async () => {
+            await api(`/api/admin/tienda/${p.id}`, { method: 'DELETE' });
+            DX.toast('Producto borrado.');
+            app.rerender();
+          }
+        : null,
+    });
+  }
+
+  /* =====================================================================
      SANCIONES
      ===================================================================== */
   const SANCTION_TYPES = { ban: 'Ban', mute: 'Mute', kick: 'Kick', warn: 'Warn', other: 'Otro' };
@@ -968,6 +1329,7 @@
         <section class="panel"><h2>Páginas más vistas</h2><div class="barlist" id="st-pages"></div></section>
         <section class="panel"><h2>Clics más frecuentes</h2><div class="barlist" id="st-clicks"></div></section>
         <section class="panel"><h2>Origen del tráfico</h2><div class="barlist" id="st-refs"></div></section>
+        <section class="panel"><h2>Campañas (?origen=)</h2><div class="barlist" id="st-origen"></div></section>
         <section class="panel"><h2>Dispositivos</h2><div class="barlist" id="st-dev"></div></section>
         <section class="panel"><h2>Países</h2><div class="barlist" id="st-country"></div></section>
       </div>`;
@@ -1007,6 +1369,8 @@
     bars('#st-pages', data.topPages, 'views', 'path');
     bars('#st-clicks', data.topClicks, 'clicks', 'target');
     bars('#st-refs', data.referrers, 'views', 'referrer', (v) => esc(v === 'direct' ? 'Directo / interno' : v));
+    const ORIGEN = { tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', creador: 'Creadores', discord: 'Discord', twitch: 'Twitch', launcher: 'Launcher' };
+    bars('#st-origen', data.origenes, 'visitas', 'origen', (v) => esc(ORIGEN[v] || v));
     bars('#st-dev', data.devices, 'views', 'device', (v) => (v === 'mobile' ? 'Móvil' : 'Escritorio'));
     bars('#st-country', data.countries, 'views', 'country', (v) => esc(flag(v) + (v || 'Desconocido')));
     view.querySelector('#st-range').addEventListener('click', (e) => {
@@ -1260,6 +1624,15 @@
           items: [
             { id: 'sanciones', label: 'Sanciones', icon: 'gavel', visible: can('sanctions.access'), render: renderSanctions, onSub: (s) => s === 'new' && openSanction() },
             { id: 'postulaciones', label: 'Postulaciones', icon: 'file', visible: can('postulaciones.review'), render: renderPostulaciones },
+          ],
+        },
+        {
+          title: 'Promoción',
+          items: [
+            { id: 'promocion', label: 'Campaña de apertura', icon: 'pin', visible: can('promo.manage') || can('sorteo.manage'), render: renderPromo },
+            { id: 'sorteo', label: 'Sorteo', icon: 'board', visible: can('sorteo.manage'), render: renderSorteo },
+            { id: 'creadores', label: 'Creadores', icon: 'users', visible: can('creadores.manage'), render: renderCreadores },
+            { id: 'tienda', label: 'Tienda', icon: 'scroll', visible: can('tienda.manage'), render: renderTienda },
           ],
         },
         {

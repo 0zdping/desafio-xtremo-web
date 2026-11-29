@@ -3,7 +3,7 @@ import { d1Select } from './db.js';
 export async function getUserRolesAndPermissions(env, discordId) {
   const roles = await d1Select(
     env,
-    `SELECT r.id, r.name, r.color, r.position, r.is_locked
+    `SELECT r.id, r.name, r.color, r.position, r.is_locked, r.team
      FROM roles r
      JOIN user_roles ur ON ur.role_id = r.id
      WHERE ur.user_id = ?
@@ -24,6 +24,11 @@ export async function getUserRolesAndPermissions(env, discordId) {
   );
 
   return { roles, permissions: perms.map((p) => p.key) };
+}
+
+/** Rangos que cuentan como staff/equipo: el rango Creador (team 'creador') no. */
+export function rangosStaff(roles) {
+  return (roles || []).filter((r) => r.team !== 'creador');
 }
 
 export function hasPermission(permissions, key) {

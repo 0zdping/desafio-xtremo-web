@@ -1,4 +1,5 @@
-import { exchangeCodeForToken, fetchDiscordUser, discordAvatarUrl } from '../../../backend/lib/discord.js';
+import { exchangeCodeForToken, fetchDiscordUser, discordAvatarUrl, esMiembroDelServidor } from '../../../backend/lib/discord.js';
+import { DISCORD_GUILD_ID } from '../../../backend/lib/promo.js';
 import { parseCookie, serializeCookie } from '../../../backend/lib/cookies.js';
 import { rateLimit, clientIp } from '../../../backend/lib/rateLimit.js';
 import { withQuotaHandling } from '../../../backend/lib/http.js';
@@ -51,6 +52,15 @@ export const onRequestGet = withQuotaHandling(async (context) => {
        ON CONFLICT(id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, updated_at = datetime('now')`,
       [user.id, user.username, user.avatar]
     );
+
+    // ¿Está en el Discord del Desafío? Se guarda solo el sí/no (inscripción y sorteo).
+    const scopes = String(token.scope || '').split(' ');
+    if (scopes.includes('guilds.members.read')) {
+      const miembro = await esMiembroDelServidor(token.access_token, env.DISCORD_GUILD_ID || DISCORD_GUILD_ID);
+      if (miembro !== null) {
+        await d1Run(env, `UPDATE users SET en_discord = ?, discord_comprobado_at = datetime('now') WHERE id = ?`, [miembro ? 1 : 0, user.id]).catch(() => {});
+      }
+    }
 
     const sessionId = await createSession(env, user);
     // Re-validated here too: the cookie is client-controlled.

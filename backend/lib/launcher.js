@@ -54,7 +54,12 @@ export async function usuarioLauncher(request, env) {
 
 /** Staff o equipo = cualquier rango asignado en la web. Para un jugador, ninguno. */
 export async function esStaff(env, userId) {
-  const fila = await d1First(env, `SELECT 1 AS si FROM user_roles WHERE user_id = ? LIMIT 1`, [userId]);
+  // El rango Creador (team 'creador') no es del staff: no salta el billete ni ve la sección Staff.
+  const fila = await d1First(
+    env,
+    `SELECT 1 AS si FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ? AND COALESCE(r.team, '') <> 'creador' LIMIT 1`,
+    [userId]
+  );
   return Boolean(fila);
 }
 

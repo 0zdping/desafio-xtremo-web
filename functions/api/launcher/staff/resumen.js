@@ -2,14 +2,14 @@
 // cuenta de staff con el permiso sanctions.access (el mismo que el panel de la web).
 import { withQuotaHandling, jsonResponse } from '../../../../backend/lib/http.js';
 import { d1Select } from '../../../../backend/lib/db.js';
-import { getUserRolesAndPermissions, hasPermission, actorRank } from '../../../../backend/lib/permissions.js';
+import { getUserRolesAndPermissions, hasPermission, actorRank, rangosStaff } from '../../../../backend/lib/permissions.js';
 import { conLauncher } from '../../../../backend/lib/launcherHttp.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const { u, error } = await conLauncher(request, env);
   if (error) return error;
   const { roles, permissions } = await getUserRolesAndPermissions(env, u.id);
-  if (!roles.length) return jsonResponse({ error: 'Solo para el staff.' }, 403);
+  if (!rangosStaff(roles).length) return jsonResponse({ error: 'Solo para el staff.' }, 403);
   const puedeSanciones = hasPermission(permissions, 'sanctions.access');
 
   const staff = await d1Select(env, `SELECT nombre, servidor, desde, vanish, modo_staff FROM staff_online ORDER BY nombre`);

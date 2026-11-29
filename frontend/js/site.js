@@ -446,6 +446,7 @@
     const roleColor = DX.safeColor(top && top.color, '#a4f5c9');
     const canPanel = DX.hasPerm(user, 'panel.access');
     const canDev = DX.hasPerm(user, 'devzone.access');
+    const esCreador = (user.roles || []).some((r) => r.team === 'creador');
     const name = DX.escapeHtml(user.username || 'Jugador');
 
     if (slot) {
@@ -466,6 +467,8 @@
             </div>
           </div>
           <div class="account-dropdown-links">
+            <a href="/inscripcion" data-promo hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Mi inscripción</a>
+            ${esCreador ? `<a href="/creador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3"/></svg>Panel de creador</a>` : ''}
             ${canPanel ? `<a href="/admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>Panel de administración</a>` : ''}
             ${canDev ? `<a href="/devzone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>Dev Zone</a>` : ''}
             ${canPanel || canDev ? '<div class="divider"></div>' : ''}
@@ -473,6 +476,7 @@
           </div>
         </div>`;
       slot.appendChild(wrap);
+      DX.promo.then((p) => p && p.publica && wrap.querySelectorAll('[data-promo]').forEach((el) => (el.hidden = false)));
       const chip = wrap.querySelector('.account-chip');
       const setOpen = (open) => {
         wrap.classList.toggle('open', open);
@@ -499,9 +503,12 @@
     if (mobileSlot) {
       mobileSlot.innerHTML = `
         <div class="mobile-account-row"><img src="${avatar}" alt="" data-avatar-id="${DX.escapeHtml(user.id)}"><span>${name}</span></div>
+        <a href="/inscripcion" data-promo hidden>Mi inscripción</a>
+        ${esCreador ? '<a href="/creador">Panel de creador</a>' : ''}
         ${canPanel ? '<a href="/admin.html">Panel de administración</a>' : ''}
         ${canDev ? '<a href="/devzone.html">Dev Zone</a>' : ''}
         <button type="button" data-logout>Cerrar sesión</button>`;
+      DX.promo.then((p) => p && p.publica && mobileSlot.querySelectorAll('[data-promo]').forEach((el) => (el.hidden = false)));
     }
 
     document.addEventListener('click', async (e) => {
@@ -512,4 +519,77 @@
       location.reload();
     });
   }
+})();
+
+/* ---------- campaña de apertura ----------
+ * DX.promo: Promise<{ publica, apertura?, meta?, inscritos? }>. Mientras el panel no la hace
+ * pública, /api/promo solo dice { publica: false } y todo lo marcado con data-promo sigue oculto.
+ * Se guarda 5 minutos en esta pestaña para no repetir la petición en cada página.
+ * DX.cuentaAtras(el, iso, alAcabar): pinta días/horas/min/seg hasta esa fecha en la hora del visitante. */
+(function () {
+  const DX = window.DX;
+  const CLAVE = 'dx-promo';
+  let guardada = null;
+  try {
+    const o = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
+    if (o && Date.now() - o.t < 300000) guardada = o.v;
+  } catch (e) {}
+  DX.promo = guardada
+    ? Promise.resolve(guardada)
+    : fetch('/api/promo')
+        .then((r) => (r.ok ? r.json() : { publica: false }))
+        .catch(() => ({ publica: false }))
+        .then((v) => {
+          try { sessionStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+          return v;
+        });
+
+  DX.promo.then((p) => {
+    if (!p || !p.publica) return;
+    document.querySelectorAll('[data-promo]').forEach((el) => (el.hidden = false));
+    const right = document.querySelector('.site-nav .nav-right');
+    if (right && !right.querySelector('.nav-promo') && !/^\/inscripcion/.test(location.pathname)) {
+      const a = document.createElement('a');
+      a.className = 'nav-promo';
+      a.href = '/inscripcion';
+      a.textContent = 'Inscribirme';
+      right.insertBefore(a, right.querySelector('.nav-cta') || right.firstChild);
+    }
+    const mob = document.querySelector('.mobile-menu nav');
+    if (mob && !mob.querySelector('[href="/inscripcion"]')) {
+      mob.insertAdjacentHTML('afterbegin', '<a href="/inscripcion"><small>★</small>Inscribirme</a>');
+    }
+  });
+
+  const dos = (n) => String(n).padStart(2, '0');
+  DX.cuentaAtras = function (el, iso, alAcabar) {
+    const fin = Date.parse(iso);
+    if (!el || isNaN(fin)) return () => {};
+    el.classList.add('cuenta');
+    el.setAttribute('role', 'timer');
+    el.innerHTML = ['días', 'horas', 'min', 'seg'].map((l) => `<span class="cuenta-u"><b>00</b><small>${l}</small></span>`).join('');
+    const bs = el.querySelectorAll('b');
+    let t = null;
+    function tic() {
+      const ms = Math.max(0, fin - Date.now());
+      const s = Math.floor(ms / 1000);
+      const v = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
+      v.forEach((n, i) => (bs[i].textContent = i === 0 ? String(n) : dos(n)));
+      el.setAttribute('aria-label', `Faltan ${v[0]} días, ${v[1]} horas y ${v[2]} minutos`);
+      if (!ms) {
+        clearInterval(t);
+        if (alAcabar) alAcabar();
+      }
+    }
+    tic();
+    t = setInterval(tic, 1000);
+    return () => clearInterval(t);
+  };
+  /** «sábado, 17 de julio de 2027, 22:00» en la hora y el idioma del visitante. */
+  DX.fechaLocal = function (iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const zona = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } })();
+    return d.toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (zona ? ` (tu hora, ${zona.replace(/_/g, ' ')})` : '');
+  };
 })();

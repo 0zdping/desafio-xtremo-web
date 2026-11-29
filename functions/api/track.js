@@ -3,6 +3,7 @@ import { d1Run } from '../../backend/lib/db.js';
 import { visitorHash, parseDevice, normalizeReferrer, sanitizePath, sanitizeTarget } from '../../backend/lib/analytics.js';
 import { rateLimit, clientIp } from '../../backend/lib/rateLimit.js';
 import { checkQuota, addUsage } from '../../backend/lib/quota.js';
+import { limpiarOrigen, limpiarCodigo } from '../../backend/lib/promo.js';
 
 const MAX_EVENTS_PER_BATCH = 15;
 const TYPES = new Set(['pageview', 'click']);
@@ -56,15 +57,20 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   const device = parseDevice(request.headers.get('user-agent'));
   const country = (request.cf && request.cf.country) || null;
 
-  const rows = valid.map(() => '(?, ?, ?, ?, ?, ?, ?)').join(', ');
+  // ?origen= (tiktok, youtube, instagram, creador...) y ?ref= (código de invitación) solo vienen en
+  // la visita de entrada: así se sabe de dónde llega la gente de cada campaña y de cada creador.
+  const conCampana = valid.some((e) => e.origen || e.ref);
+  const cols = conCampana ? 9 : 7;
+  const rows = valid.map(() => `(${new Array(cols).fill('?').join(', ')})`).join(', ');
   const params = [];
   for (const e of valid) {
     params.push(e.type, sanitizePath(e.path), sanitizeTarget(e.target), hash, referrer, device, country);
+    if (conCampana) params.push(e.type === 'pageview' ? limpiarOrigen(e.origen) : null, e.type === 'pageview' ? limpiarCodigo(e.ref) : null);
   }
 
   await d1Run(
     env,
-    `INSERT INTO analytics_events (type, path, target, visitor_hash, referrer, device, country) VALUES ${rows}`,
+    `INSERT INTO analytics_events (type, path, target, visitor_hash, referrer, device, country${conCampana ? ', origen, ref' : ''}) VALUES ${rows}`,
     params
   );
   await addUsage(env, 'analytics_writes', valid.length);

@@ -197,3 +197,31 @@ body.menu-open{overflow:hidden;}
 
 /* touch devices: skip the full-screen blend layer (costly on low-end phones) */
 @media (hover:none){ .grain{display:none;} }
+
+/* ---------- redes (pie y portada) ---------- */
+.social-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.social-links a{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--glass);color:var(--text-soft);transition:color .2s ease,border-color .2s ease,transform .3s var(--ease),background .2s ease;}
+.social-links a svg{width:17px;height:17px;}
+.social-links a:hover{color:var(--text);border-color:var(--border-strong);background:var(--glass-strong);transform:translateY(-2px);}
+.social-links a[data-red="tiktok"]:hover{color:#fff;border-color:#fe2c55;}
+.social-links a[data-red="youtube"]:hover{color:#ff3d3d;border-color:rgba(255,61,61,.5);}
+.social-links a[data-red="instagram"]:hover{color:#ff6ab0;border-color:rgba(255,106,176,.5);}
+.social-links a[data-red="discord"]:hover{color:#8e97ff;border-color:rgba(88,101,242,.6);}
+.social-links a[data-red="twitch"]:hover{color:#b38bff;border-color:rgba(145,70,255,.6);}
+.footer-bottom a{color:var(--text-soft);text-decoration:none;}
+.footer-bottom a:hover{color:var(--accent);}
+
+/* ---------- campaña de apertura (solo visible cuando el panel la hace pública) ---------- */
+[data-promo][hidden]{display:none !important;}
+.nav-promo{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:var(--radius-pill);background:var(--accent-gradient);color:var(--accent-ink);font-weight:650;font-size:13.5px;text-decoration:none;box-shadow:0 6px 22px var(--accent-glow);white-space:nowrap;}
+.nav-promo:hover{filter:brightness(1.06);}
+@media (max-width:1100px){.nav-promo{display:none;}}
+.preview-ribbon{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:var(--radius-pill);background:rgba(240,176,61,.14);border:1px solid rgba(240,176,61,.45);color:var(--warn);font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:calc(100vw - 32px);}
+
+/* cuenta atrás (portada, inscripción, sorteo) */
+.cuenta{display:inline-flex;align-items:stretch;gap:8px;}
+.cuenta-u{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:68px;padding:10px 8px 8px;border-radius:var(--radius-sm);background:rgba(9,12,12,.55);border:1px solid var(--border-strong);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.cuenta-u b{font-family:var(--f-mono);font-size:clamp(22px,3.2vw,32px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:var(--text);}
+.cuenta-u small{margin-top:6px;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);}
+.cuenta-pie{margin-top:10px;font-size:13px;color:var(--text-soft);}
+@media (max-width:480px){.cuenta{gap:6px}.cuenta-u{min-width:0;flex:1;padding:8px 4px 7px}}

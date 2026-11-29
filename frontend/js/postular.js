@@ -1,4 +1,4 @@
-/* /postular: postulaciones a Staff y al Equipo de Desarrollo. */
+/* /postular: postulaciones a Staff, al Equipo de Desarrollo y a Creador Xtremo. */
 (function () {
   const DX = window.DX;
   const esc = DX.escapeHtml;
@@ -36,6 +36,7 @@
           <span class="pz-estado${p.abierta ? ' abierta' : ''}">${p.abierta ? 'Abierta' : 'Cerrada'}</span>
           <h2>${esc(p.nombre)}</h2>
           <p>${esc(p.descripcion)}</p>
+          ${p.slug === 'creador' ? '<a class="pz-nota" href="/creador" style="color:var(--accent)">Lee antes las bases de Creador Xtremo</a>' : ''}
           ${accion}
         </article>`;
       })
@@ -51,6 +52,13 @@
     root.innerHTML = `<div class="pz-grid">${cartas}</div>
       ${mias ? `<h2 class="pz-h">Tus postulaciones</h2><div class="pz-mias">${mias}</div>` : ''}`;
     root.querySelectorAll('[data-postular]').forEach((b) => b.addEventListener('click', () => formulario(b.dataset.postular)));
+    // /postular#creador (desde /equipo o /creador): abre ese formulario directamente
+    const deseado = decodeURIComponent(location.hash.slice(1));
+    if (deseado && !pintar.hecho) {
+      pintar.hecho = true;
+      const b = root.querySelector(`[data-postular="${CSS.escape(deseado)}"]`);
+      if (b) b.click();
+    }
   }
 
   function formulario(slug) {

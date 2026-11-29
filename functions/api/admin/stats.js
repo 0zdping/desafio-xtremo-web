@@ -93,8 +93,18 @@ export const onRequestGet = withQuotaHandling(async (context) => {
     ),
   ]);
 
+  // ?origen= de las campañas (visitantes únicos por día que entraron con cada origen)
+  const origenes = await d1Select(
+    env,
+    `SELECT origen, COUNT(DISTINCT visitor_hash || date(created_at)) as visitas
+     FROM analytics_events WHERE type = 'pageview' AND origen IS NOT NULL AND created_at >= ?
+     GROUP BY origen ORDER BY visitas DESC`,
+    [cutoff]
+  ).catch(() => []);
+
   return jsonResponse({
     range,
+    origenes,
     totals: {
       pageviews: totals?.pageviews || 0,
       clicks: totals?.clicks || 0,

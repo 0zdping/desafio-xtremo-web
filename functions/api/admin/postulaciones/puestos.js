@@ -5,6 +5,7 @@ import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHan
 import { hasPermission } from '../../../../backend/lib/permissions.js';
 import { d1Select, d1First, d1Run } from '../../../../backend/lib/db.js';
 import { leerPreguntas, validarPreguntas } from '../../../../backend/lib/postulaciones.js';
+import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'postulaciones.review');
@@ -16,7 +17,8 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   });
 });
 
-export const onRequestPut = withQuotaHandling(async ({ request, env }) => {
+export const onRequestPut = withQuotaHandling(async (context) => {
+  const { request, env } = context;
   const guard = await requirePermissionAndCsrf(request, env, 'postulaciones.manage');
   if (!guard.ok) return jsonResponse(guard.body, guard.status);
   const body = await request.json().catch(() => null);
@@ -34,5 +36,7 @@ export const onRequestPut = withQuotaHandling(async ({ request, env }) => {
     `UPDATE postulacion_puestos SET abierta = ?, descripcion = ?, espera_dias = ?, preguntas = ?, updated_by = ?, updated_at = datetime('now') WHERE slug = ?`,
     [body.abierta ? 1 : 0, descripcion, espera, JSON.stringify(preguntas.value), guard.user.id, puesto.slug]
   );
+  // la página /creador dice si se aceptan postulaciones de creador
+  if (puesto.slug === 'creador') await purgeEdgeCache(context, [`${new URL(request.url).origin}/api/creador/info`]);
   return jsonResponse({ ok: true });
 });

@@ -475,60 +475,48 @@
       .catch(() => {});
   })();
 
-  /* ---------------- team ---------------- */
-  (function () {
-    const section = document.getElementById('equipo');
-    const wrap = document.getElementById('team-groups');
-    if (!section || !wrap) return;
-    fetch('/api/team')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data) => {
-        const members = Array.isArray(data && data.members) ? data.members : [];
-        if (!members.length) return;
-        const groups = [
-          { title: 'Staff', list: members.filter((m) => m.team === 'staff') },
-          { title: 'Desarrollo', list: members.filter((m) => m.team === 'dev') },
-          { title: 'Equipo', list: members.filter((m) => m.team !== 'staff' && m.team !== 'dev') },
-        ].filter((g) => g.list.length);
-        wrap.innerHTML = groups
-          .map(
-            (g) => `<div class="team-group"><h3 class="team-group-title" data-reveal="up">${DX.escapeHtml(g.title)}</h3>
-              <div class="team-grid">${g.list.map(teamCard).join('')}</div></div>`
-          )
-          .join('');
-        wrap.querySelectorAll('.team-card-img img').forEach((img) =>
-          img.addEventListener(
-            'error',
-            () => {
-              const box = img.parentElement;
-              img.remove();
-              box.insertAdjacentHTML('beforeend', '<svg class="team-card-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>');
-            },
-            { once: true }
-          )
-        );
-        section.hidden = false;
-        M.refresh();
-        // Arriving via /#equipo from another page: the browser tried to
-        // scroll while the section was still hidden, so do it now.
-        if (location.hash === '#equipo') section.scrollIntoView();
-      })
-      .catch(() => {});
+  /* el equipo lo pinta js/equipo.js (compartido con /equipo) */
+})();
 
-    function teamCard(m, i) {
-      const esc = DX.escapeHtml;
-      const nick = String(m.mc_nick || '');
-      const color = DX.safeColor(m.rank_color, '#37d6b4');
-      const subject = encodeURIComponent(m.mc_uuid || nick);
-      return `
-        <article class="team-card" style="--rank:${color}" data-reveal="up" data-delay="${((i % 4) * 0.06).toFixed(2)}">
-          <div class="team-card-img"><img src="https://vzge.me/full/300/${esc(subject)}" alt="Skin de ${esc(nick)}" loading="lazy" decoding="async"></div>
-          <div class="team-card-body">
-            <h4 class="team-card-name">${esc(nick)}</h4>
-            ${m.rank_label ? `<span class="rank-pill"><span class="rank-swatch"></span>${esc(m.rank_label)}</span>` : ''}
-            ${m.function_text ? `<p class="team-card-fn">${esc(m.function_text)}</p>` : ''}
-          </div>
-        </article>`;
+/* ---------- campaña de apertura (solo si el panel la hizo pública) y último devlog ---------- */
+(function () {
+  const DX = window.DX;
+  const esc = DX.escapeHtml;
+  DX.promo.then((p) => {
+    if (!p || !p.publica) return;
+    const cta = document.getElementById('hero-cta');
+    if (cta) {
+      cta.href = '/inscripcion';
+      cta.removeAttribute('target');
+      cta.removeAttribute('rel');
+      cta.lastChild.textContent = ' Inscribirme';
+      const svg = cta.querySelector('svg');
+      if (svg) svg.remove();
     }
-  })();
+    DX.cuentaAtras(document.getElementById('hero-cuenta'), p.apertura);
+    const fecha = document.getElementById('hero-fecha');
+    if (fecha) fecha.textContent = DX.fechaLocal(p.apertura);
+    const d = new Date(p.apertura);
+    const eyebrow = document.getElementById('cta-eyebrow');
+    if (eyebrow && !isNaN(d)) eyebrow.textContent = 'Abrimos el ' + d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+    const texto = document.getElementById('cta-texto');
+    if (texto) texto.textContent = 'Inscríbete con tu cuenta de Discord, consigue tu enlace para invitar a tu gente y suma papeletas para el sorteo de la apertura.';
+  });
+
+  const caja = document.getElementById('home-video');
+  if (!caja) return;
+  fetch('/api/video')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((v) => {
+      const vid = v && (v.devlog || v.ultimo);
+      if (!vid) return;
+      caja.innerHTML = `<a class="video-card" href="${esc(vid.url)}" target="_blank" rel="noopener">
+        <span class="video-card-img"><img src="${esc(vid.miniatura)}" alt="" loading="lazy" decoding="async"></span>
+        <span class="video-card-body"><span class="pg-kicker">${v.devlog ? 'Último devlog' : 'Último vídeo'} · YouTube</span><h3>${esc(vid.titulo)}</h3>
+        <span class="pg-nota">${vid.fecha ? esc(DX.formatDate(vid.fecha)) : ''}</span></span></a>`;
+      caja.hidden = false;
+      const sec = document.getElementById('anuncios');
+      if (sec) sec.hidden = false;
+    })
+    .catch(() => {});
 })();

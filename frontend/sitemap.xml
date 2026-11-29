@@ -4,4 +4,9 @@
   <url><loc>https://desafioxtremo.site/anuncios.html</loc></url>
   <url><loc>https://desafioxtremo.site/wiki.html</loc></url>
   <url><loc>https://desafioxtremo.site/tv</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://desafioxtremo.site/launcher</loc></url>
+  <url><loc>https://desafioxtremo.site/equipo</loc></url>
+  <url><loc>https://desafioxtremo.site/postular</loc></url>
+  <url><loc>https://desafioxtremo.site/creador</loc></url>
+  <url><loc>https://desafioxtremo.site/privacidad</loc><priority>0.3</priority></url>
 </urlset>
