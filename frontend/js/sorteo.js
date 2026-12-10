@@ -32,6 +32,16 @@
       root.innerHTML = '<div class="pg-vacio"><h2>El sorteo todavía no está abierto</h2><p>Lo anunciaremos en el Discord y en las redes del Desafío.</p><a class="btn btn-discord" href="/invite" target="_blank" rel="noopener">Unirme al Discord</a></div>';
       return;
     }
+    // Dentro de /inscripcion solo hacen falta las bases: el contador y las
+    // papeletas ya salen arriba, en la propia inscripción.
+    if (root.dataset.solo === 'bases') {
+      root.innerHTML = `<article class="pg-texto" id="so-bases"></article>
+        <p class="pg-aviso" style="max-width:760px;margin-top:26px"><b>Aviso:</b> este sorteo lo organiza el equipo de Desafío Xtremo, un proyecto independiente. No está patrocinado, avalado ni administrado por Mojang, Microsoft, Discord, TikTok, YouTube ni Instagram, ni está asociado con ellos.</p>`;
+      document.getElementById('so-bases').innerHTML = await markdown(datos.bases);
+      const max = document.getElementById('so-max');
+      if (max && datos.maxReferidos) max.textContent = datos.maxReferidos;
+      return;
+    }
     const mia = user ? await fetch('/api/inscripcion', { credentials: 'include' }).then((r) => r.json()).catch(() => null) : null;
     const pct = Math.min(100, Math.round(((datos.inscritos || 0) / (datos.meta || 1)) * 100));
     let tus;

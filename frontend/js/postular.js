@@ -36,7 +36,7 @@
           <span class="pz-estado${p.abierta ? ' abierta' : ''}">${p.abierta ? 'Abierta' : 'Cerrada'}</span>
           <h2>${esc(p.nombre)}</h2>
           <p>${esc(p.descripcion)}</p>
-          ${p.slug === 'creador' ? '<a class="pz-nota" href="/creador" style="color:var(--accent)">Lee antes las bases de Creador Xtremo</a>' : ''}
+          ${p.slug === 'creador' ? '<a class="pz-nota" href="#creador" style="color:var(--accent)">Lee antes las bases de Creador Xtremo</a>' : ''}
           ${accion}
         </article>`;
       })
@@ -53,7 +53,7 @@
       ${mias ? `<h2 class="pz-h">Tus postulaciones</h2><div class="pz-mias">${mias}</div>` : ''}`;
     root.querySelectorAll('[data-postular]').forEach((b) => b.addEventListener('click', () => formulario(b.dataset.postular)));
     // /postular#creador (desde /equipo o /creador): abre ese formulario directamente
-    const deseado = decodeURIComponent(location.hash.slice(1));
+    const deseado = new URLSearchParams(location.search).get('puesto') || '';
     if (deseado && !pintar.hecho) {
       pintar.hecho = true;
       const b = root.querySelector(`[data-postular="${CSS.escape(deseado)}"]`);

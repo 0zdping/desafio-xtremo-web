@@ -1,2 +1,15 @@
 /invite https://discord.gg/DTHY4TpKtf 302
 /jugador/* /jugador 200
+/anuncios.html /comunidad#anuncios 301
+/anuncios /comunidad#anuncios 301
+/equipo /comunidad#equipo 301
+/equipo.html /comunidad#equipo 301
+/postular /comunidad#postular 301
+/postular.html /comunidad#postular 301
+/creador /comunidad#creador 301
+/creador.html /comunidad#creador 301
+/sorteo /inscripcion#sorteo 301
+/sorteo.html /inscripcion#sorteo 301
+/tv /launcher#tv 301
+/tv.html /launcher#tv 301
+/wiki.html /wiki 301

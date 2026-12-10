@@ -3,33 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desafio Xtremo · Un mundo nuevo</title>
-<meta name="description" content="Desafio Xtremo es un evento de Minecraft por equipos hecho por y para jugadores: un juego totalmente distinto dentro de Minecraft. Despiertas solo en una isla, sin nada. Inscripción abierta a cualquiera.">
+<title>Desafío Xtremo 2 · Supervivencia estilo Rust dentro de Minecraft</title>
+<meta name="description" content="Desafío Xtremo 2 es un evento gratuito de Minecraft por equipos que se juega como Rust: empiezas con una roca, consigues recursos, fabricas, construyes tu base y la defiendes con tu clan. Inscripción abierta a cualquiera.">
 <meta name="theme-color" content="#090c0c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Desafio Xtremo · Un mundo nuevo">
-<meta property="og:description" content="Un evento de Minecraft por equipos hecho por y para jugadores. Despiertas solo en una isla, sin nada. ¿Encontrarás a tu clan?">
+<meta property="og:title" content="Desafío Xtremo 2 · Supervivencia estilo Rust dentro de Minecraft">
+<meta property="og:description" content="Un evento gratuito de Minecraft por equipos. Empiezas con una roca en una isla. Lo demás, te lo ganas.">
 <meta property="og:image" content="https://desafioxtremo.site/api/og">
 <meta property="og:url" content="https://desafioxtremo.site/">
-<meta property="og:site_name" content="Desafio Xtremo">
+<meta property="og:site_name" content="Desafío Xtremo">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Desafio Xtremo · Un mundo nuevo">
-<meta name="twitter:description" content="Un evento de Minecraft por equipos hecho por y para jugadores. Despiertas solo en una isla, sin nada.">
+<meta name="twitter:title" content="Desafío Xtremo 2 · Supervivencia estilo Rust dentro de Minecraft">
+<meta name="twitter:description" content="Un evento gratuito de Minecraft por equipos. Empiezas con una roca en una isla. Lo demás, te lo ganas.">
 <meta name="twitter:image" content="https://desafioxtremo.site/api/og">
 <link rel="canonical" href="https://desafioxtremo.site/">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..900&family=Geist+Mono:wght@400..700&family=Silkscreen&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" href="assets/escenas/atardecer.webp" as="image" imagesrcset="assets/escenas/atardecer-s.webp 1100w, assets/escenas/atardecer.webp 1920w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/content.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/promo.css">
+<link rel="preload" href="/assets/escenas/atardecer.webp" as="image" imagesrcset="/assets/escenas/atardecer-s.webp 1100w, /assets/escenas/atardecer.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/content.css">
+<link rel="stylesheet" href="/css/promo.css">
+<link rel="stylesheet" href="/css/juego.css">
+<link rel="stylesheet" href="/css/home.css">
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -40,15 +41,13 @@
 
 <header class="site-nav">
   <div class="container">
-    <a href="/" class="nav-logo" aria-label="Desafio Xtremo, inicio"><img src="assets/wordmark.png" alt="Desafio Xtremo" width="148" height="20"></a>
+    <a href="/" class="nav-logo" aria-label="Desafío Xtremo, inicio"><img src="/assets/wordmark.png" alt="Desafío Xtremo" width="148" height="20"></a>
     <ul class="nav-links">
       <li><a href="/">Inicio</a></li>
-      <li><a href="/#recursos">El juego</a></li>
-      <li><a href="/wiki.html">Wiki</a></li>
-      <li><a href="/anuncios.html">Anuncios</a></li>
+      <li><a href="/wiki">Wiki</a></li>
+      <li><a href="/comunidad">Comunidad</a></li>
       <li><a href="/launcher">Launcher</a></li>
-      <li><a href="/tv">DX TV</a></li>
-      <li><a href="/equipo">Equipo</a></li>
+      <li><a href="/tienda">Tienda</a></li>
     </ul>
     <div class="nav-right">
       <div id="account-slot"></div>
@@ -60,42 +59,37 @@
 <div class="mobile-menu" id="mobile-menu">
   <nav aria-label="Menú móvil">
     <a href="/"><small>01</small>Inicio</a>
-    <a href="/#recursos"><small>02</small>El juego</a>
-    <a href="/wiki.html"><small>03</small>Wiki</a>
-    <a href="/anuncios.html"><small>04</small>Anuncios</a>
-    <a href="/equipo"><small>05</small>Equipo</a>
-    <a href="/launcher"><small>06</small>Launcher</a>
-    <a href="/tv"><small>07</small>DX TV</a>
-    <a href="/invite" target="_blank" rel="noopener"><small>08</small>Discord</a>
+    <a href="/wiki"><small>02</small>Wiki</a>
+    <a href="/comunidad"><small>03</small>Comunidad</a>
+    <a href="/launcher"><small>04</small>Launcher</a>
+    <a href="/tienda"><small>05</small>Tienda</a>
+    <a href="/invite" target="_blank" rel="noopener"><small>06</small>Discord</a>
   </nav>
   <div class="mobile-menu-account" id="mobile-account"></div>
 </div>
 
 <main id="main">
 
-  <!-- ============ HERO: despiertas en la isla ============ -->
+  <!-- ============ HERO ============ -->
   <section class="hero" id="inicio" data-scene="pin" aria-label="Portada">
     <div class="hero-sticky">
       <div class="eyelids" aria-hidden="true"><span></span><span></span></div>
       <div class="hero-scenes" id="hero-scenes" aria-hidden="true">
         <img class="hero-scene is-on" src="/assets/escenas/atardecer.webp" srcset="/assets/escenas/atardecer-s.webp 1100w, /assets/escenas/atardecer.webp 1920w" sizes="100vw" alt="" width="1920" height="1079" decoding="async" fetchpriority="high">
         <img class="hero-scene" data-src="/assets/escenas/isla.webp" data-srcset="/assets/escenas/isla-s.webp 1400w, /assets/escenas/isla.webp 2560w" sizes="100vw" alt="" width="2560" height="1080" decoding="async">
-        <img class="hero-scene" data-src="/assets/escenas/lobby.webp" data-srcset="/assets/escenas/lobby-s.webp 1100w, /assets/escenas/lobby.webp 1920w" sizes="100vw" alt="" width="1920" height="1079" decoding="async">
       </div>
       <div class="hero-vignette" aria-hidden="true"></div>
 
       <div class="hero-content container">
-        <p class="eyebrow hero-eyebrow">Evento de Minecraft por equipos · Temporada 2</p>
+        <p class="eyebrow hero-eyebrow">Evento de Minecraft por equipos · Segunda edición</p>
         <h1 class="hero-title">
-          <img src="assets/banner-1640.webp" alt="Desafio Xtremo: Un mundo nuevo" width="1640" height="221">
+          <img src="/assets/banner-1640.webp" alt="Desafío Xtremo: Un mundo nuevo" width="1640" height="221">
         </h1>
-        <p class="hero-lead">Despiertas solo, en algún punto de una isla, sin nada. Tu clan está ahí fuera. <strong>Todo lo demás tendrás que ganártelo.</strong></p>
+        <p class="hero-claim">Supervivencia estilo <b>Rust</b>, dentro de <b>Minecraft</b>.</p>
+        <p class="hero-lead">Empiezas en una isla con una roca en la mano y nada más. Consigue recursos, fabrica tus herramientas, levanta una base y defiéndela con tu clan. <strong>Todo lo que llevas encima lo pierdes al morir.</strong></p>
         <div class="hero-actions">
-          <a href="/invite" target="_blank" rel="noopener" class="btn btn-primary" id="hero-cta">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0015.6 3l-.3.6a14 14 0 014.1 1.6 17 17 0 00-14.8 0A14 14 0 018.7 3.6L8.4 3a19.7 19.7 0 00-4.7 1.4C1 9 .3 13.5.6 18a20 20 0 006 3l1-1.4a12.8 12.8 0 01-1.9-.9l.5-.4a14.3 14.3 0 0011.6 0l.5.4c-.6.4-1.2.6-1.9.9l1 1.4a20 20 0 006-3c.4-5.2-.9-9.7-3.1-13.6zM8.5 15c-1 0-1.8-1-1.8-2s.8-2 1.8-2 1.9 1 1.8 2c0 1-.8 2-1.8 2zm7 0c-1 0-1.8-1-1.8-2s.8-2 1.8-2 1.9 1 1.8 2c0 1-.8 2-1.8 2z"/></svg>
-            Quiero participar
-          </a>
-          <a href="#manifiesto" class="btn btn-ghost">Explorar el mundo</a>
+          <a href="/inscripcion" class="btn btn-primary" id="hero-cta">Inscribirme gratis</a>
+          <a href="#en-30-segundos" class="btn btn-ghost">Cómo se juega</a>
         </div>
         <div class="hero-promo" data-promo hidden>
           <p class="hero-promo-label">Abrimos en</p>
@@ -103,345 +97,433 @@
           <p class="cuenta-pie" id="hero-fecha"></p>
         </div>
         <ul class="hero-facts" aria-label="Datos clave">
-          <li><span class="status-dot ok"></span>Inscripción abierta a cualquiera</li>
+          <li><span class="status-dot ok"></span>Gratis</li>
+          <li><span class="status-dot ok"></span>Abierto a cualquier jugador</li>
+          <li><span class="status-dot ok"></span>Minecraft Java, premium o no premium</li>
           <li><span class="status-dot ok"></span>Transmitir es opcional</li>
         </ul>
-        <div class="social-links hero-redes" aria-label="Redes de Desafío Xtremo">
-          <a href="https://www.tiktok.com/@desafioxtremo" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok" data-red="tiktok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
-          <a href="https://www.youtube.com/@Desaf%C3%ADoXtremoOficial" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" data-red="youtube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
-          <a href="https://www.instagram.com/desafioxtremooficial/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" data-red="instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
-          <a href="/invite" target="_blank" rel="noopener" aria-label="Discord" title="Discord" data-red="discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
-          <a href="https://www.twitch.tv/desafioxtremo" target="_blank" rel="noopener" aria-label="Twitch" title="Twitch" data-red="twitch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a>
-        </div>
       </div>
 
-      <div class="hud hud-coords" aria-hidden="true">
-        <span class="hud-label">Posición</span>
-        <span class="hud-value"><span id="hud-x">X 1204</span> <span id="hud-z">Z -388</span></span>
-        <span class="hud-sub">Bioma · por descubrir</span>
-      </div>
       <div class="hud hud-scroll" aria-hidden="true">
         <span class="hud-mouse"><span></span></span>
-        <span class="hud-label">Desplázate para explorar</span>
+        <span class="hud-label">Desplázate</span>
       </div>
-      <div class="hud hud-dots" id="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
     </div>
   </section>
 
   <!-- ============ ticker ============ -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-row" data-dir="1">
-      <div class="ticker-track"><span>Despiertas solo</span><i></i><span>Encuentra a tu clan</span><i></i><span>Fabrica desde el inventario</span><i></i><span>Mesas de trabajo por niveles</span><i></i><span>Sobrevive al frío y al calor</span><i></i><span>Sacos de dormir</span><i></i><span>Alarmas de colores</span><i></i><span>Muere, espera y vuelve</span><i></i></div>
+      <div class="ticker-track"><span>Sin bloques vanilla</span><i></i><span>Sin minería</span><i></i><span>Sin mesa de crafteo</span><i></i><span>Talas, picas y recolectas</span><i></i><span>Bases pieza a pieza</span><i></i><span>Clanes de hasta 6</span><i></i><span>Tu cuerpo se queda con tu botín</span><i></i><span>Contratos diarios</span><i></i><span>Casino en el mundo</span><i></i></div>
     </div>
   </div>
 
-  <!-- ============ manifiesto ============ -->
-  <section class="manifesto" id="manifiesto" data-chapter="0">
-    <div class="container">
-      <p class="eyebrow" data-reveal="up">El concepto</p>
-      <p class="manifesto-text" data-fill>No es Minecraft con mecánicas extra. Es <em>un juego totalmente distinto</em>, dentro de Minecraft: sin bloques vanilla, sin minería, sin mesa de crafteo. Una isla nueva, construida desde cero, donde cada recurso cuesta y cada decisión pesa.</p>
-      <dl class="manifesto-stats">
-        <div data-reveal="up"><dt>Biomas</dt><dd data-count="3">3</dd></div>
-        <div data-reveal="up" data-delay="0.08"><dt>Jugadores por clan</dt><dd data-count="4">4</dd></div>
-        <div data-reveal="up" data-delay="0.16"><dt>Niveles de mesa</dt><dd data-count="3">3</dd></div>
-        <div data-reveal="up" data-delay="0.24"><dt>Colores de alarma</dt><dd data-count="8">8</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- ============ 01 recursos ============ -->
-  <section class="chapter resources" id="recursos" data-chapter="1" data-achievement="Recursos básicos">
-    <div class="container">
-      <header class="chapter-head">
-        <span class="chapter-num" aria-hidden="true" data-scramble>01</span>
-        <div>
-          <p class="eyebrow" data-reveal="up">Recursos</p>
-          <h2 data-split>Todo sale de <span class="accent">la isla.</span></h2>
-          <p class="section-sub" data-reveal="up" data-delay="0.1">Aquí no se mina ni se rompen bloques. Talas, picas y recolectas nodos repartidos por el mapa, y lo que sacas depende de la herramienta que lleves.</p>
+  <!-- ============ 00 · en 30 segundos (pinned) ============ -->
+  <section class="loop" id="en-30-segundos" data-chapter="0" data-scene="pin" data-achievement="Despierto en la isla" aria-labelledby="loop-title">
+    <div class="loop-sticky">
+      <div class="container loop-layout">
+        <div class="loop-copy">
+          <p class="eyebrow">Cómo se juega, en 30 segundos</p>
+          <h2 id="loop-title" class="loop-title">Una partida en <span class="accent">cinco pasos.</span></h2>
+          <ol class="loop-steps">
+            <li class="loop-step" data-step="0">
+              <span class="loop-n">1</span>
+              <h3>Despiertas</h3>
+              <p>Apareces dormido en un punto al azar de la isla, lejos de tu equipo y solo con una <b>roca</b>. Con ella talas y picas despacio, pero nunca se rompe.</p>
+            </li>
+            <li class="loop-step" data-step="1">
+              <span class="loop-n">2</span>
+              <h3>Recolectas</h3>
+              <p>No se rompen bloques ni se mina. Talas árboles, picas menas y recoges plantas: <b>madera, piedra, mena de metal y tela</b>. Cada nodo vuelve a salir a las 24 horas.</p>
+            </li>
+            <li class="loop-step" data-step="2">
+              <span class="loop-n">3</span>
+              <h3>Fabricas</h3>
+              <p>Fabricas desde tu propio inventario. Primero hacha y pico de piedra, que sacan cuatro veces más. Después, <b>mesas de trabajo</b> donde desbloqueas lo mejor pagando monedas.</p>
+            </li>
+            <li class="loop-step" data-step="3">
+              <span class="loop-n">4</span>
+              <h3>Construyes</h3>
+              <p>Con un <b>plano</b> y un <b>martillo</b> levantas tu base pieza a pieza, la mejoras de madera a piedra y a metal, y la proteges con un armario.</p>
+            </li>
+            <li class="loop-step" data-step="4">
+              <span class="loop-n">5</span>
+              <h3>Sobrevives (o no)</h3>
+              <p>Si caes, quedas tumbado y tu clan puede levantarte. Si mueres, <b>tu cuerpo se queda en el suelo con todo lo que llevabas</b> y esperas un rato antes de volver.</p>
+            </li>
+          </ol>
+          <div class="loop-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         </div>
-      </header>
-      <div class="node-grid">
-        <button type="button" class="node-card spot" data-node="wood" data-reveal="up">
-          <span class="node-icon" data-pixel="wood"></span>
-          <span class="node-name">Madera</span>
-          <span class="node-desc">Tala árboles con herramienta. Un árbol completo da hasta <strong>12</strong>.</span>
-          <span class="node-count" aria-live="polite"><span>0</span> recolectada</span>
-        </button>
-        <button type="button" class="node-card spot" data-node="stone" data-reveal="up" data-delay="0.08">
-          <span class="node-icon" data-pixel="stone"></span>
-          <span class="node-name">Piedra</span>
-          <span class="node-desc">Pica menas de piedra poco a poco. Cuánto sacas depende de tu herramienta.</span>
-          <span class="node-count" aria-live="polite"><span>0</span> recolectada</span>
-        </button>
-        <button type="button" class="node-card spot" data-node="metal" data-reveal="up" data-delay="0.16">
-          <span class="node-icon"><img class="px-icon px-real" src="/assets/items/mena_metal.png" alt="" width="16" height="16" decoding="async"></span>
-          <span class="node-name">Metal</span>
-          <span class="node-desc">Menas de metal. Imprescindible si quieres una base en condiciones.</span>
-          <span class="node-count" aria-live="polite"><span>0</span> recolectado</span>
-        </button>
-        <button type="button" class="node-card spot" data-node="cloth" data-reveal="up" data-delay="0.24">
-          <span class="node-icon" data-pixel="cloth"></span>
-          <span class="node-name">Tela</span>
-          <span class="node-desc">Plantas de tela por toda la isla. Sin herramientas: <strong>5</strong> cada vez. Vital para sobrevivir.</span>
-          <span class="node-count" aria-live="polite"><span>0</span> recolectada</span>
-        </button>
-      </div>
-      <p class="chapter-note" data-reveal="up"><span class="note-dot"></span>Los nodos y árboles reaparecen cada uno o dos días. Pulsa un nodo para recolectar.</p>
-    </div>
-  </section>
 
-  <!-- ============ 02 fabricación (pinned) ============ -->
-  <section class="chapter craft" id="fabricacion" data-chapter="2" data-scene="pin" data-achievement="Mesa de trabajo">
-    <div class="craft-sticky">
-      <div class="container craft-layout">
-        <div class="craft-copy">
-          <header class="chapter-head chapter-head-compact">
-            <span class="chapter-num" aria-hidden="true">02</span>
-            <div>
-              <p class="eyebrow">Fabricación</p>
-              <h2>Adiós a la <span class="accent">mesa de crafteo.</span></h2>
+        <div class="loop-stage" aria-hidden="true">
+          <div class="loop-screen">
+            <div class="loop-show" id="loop-show">
+              <figure class="loop-fig" data-for="0"><img src="/assets/juego/items/roca.png" alt=""><figcaption><b class="r-comun">Roca</b><small>Común · No se rompe</small></figcaption></figure>
+              <figure class="loop-fig" data-for="1"><div class="loop-res">
+                <span><img class="px" src="/assets/juego/items/madera.png" alt=""><b>40</b></span>
+                <span><img class="px" src="/assets/juego/items/piedra.png" alt=""><b>40</b></span>
+                <span><img class="px" src="/assets/juego/items/mena_metal.png" alt=""><b>30</b></span>
+                <span><img class="px" src="/assets/juego/items/tela.png" alt=""><b>20</b></span>
+              </div><figcaption><b>Por árbol, mena o planta</b><small>con herramientas de piedra</small></figcaption></figure>
+              <figure class="loop-fig" data-for="2"><div class="loop-trio"><img src="/assets/juego/items/hacha_piedra.png" alt=""><img src="/assets/juego/items/mesa_1.png" alt=""><img src="/assets/juego/items/pico_piedra.png" alt=""></div><figcaption><b class="r-comun">Hacha · Mesa de trabajo · Pico</b><small>Fabricado desde el inventario</small></figcaption></figure>
+              <figure class="loop-fig" data-for="3"><div class="loop-trio"><img class="px" src="/assets/juego/items/plano.png" alt=""><img src="/assets/juego/items/armario.png" alt=""><img class="px" src="/assets/juego/items/martillo.png" alt=""></div><figcaption><b class="r-comun">Plano · Armario · Martillo</b><small>Tu base, pieza a pieza</small></figcaption></figure>
+              <figure class="loop-fig loop-fig-death" data-for="4"><div class="loop-death"><span class="loop-death-label pixel-font">Has muerto</span><span class="loop-death-timer">Vuelves en <b>15:00</b></span></div><figcaption><b>Tu botín se queda en tu cuerpo</b><small>Cualquiera puede saquearlo</small></figcaption></figure>
             </div>
-          </header>
-          <ol class="craft-steps">
-            <li class="craft-step" data-step="0">
-              <h3>Fabrica desde el inventario</h3>
-              <p>Abre el menú de fabricación en tu propio inventario. Si llevas los materiales, eliges el objeto y en unos segundos lo tienes.</p>
-            </li>
-            <li class="craft-step" data-step="1">
-              <h3>Mesa de trabajo · Nivel 1</h3>
-              <p>La primera se levanta con <strong>20 de madera y 5 de metal</strong>. Cada mesa desbloquea objetos nuevos en tu menú.</p>
-            </li>
-            <li class="craft-step" data-step="2">
-              <h3>Nivel 2 · Planos básicos</h3>
-              <p>Reúne <strong>5 fragmentos de plano básico</strong> y 50 de metal, teniendo ya una mesa de nivel 1.</p>
-            </li>
-            <li class="craft-step" data-step="3">
-              <h3>Nivel 3 · Planos avanzados</h3>
-              <p><strong>5 fragmentos de plano avanzado</strong> y 100 de metal. Aquí empiezan las herramientas épicas.</p>
-            </li>
-          </ol>
-          <div class="craft-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-        </div>
-        <div class="craft-visual" aria-hidden="true">
-          <div class="inv-panel">
-            <div class="inv-head"><span class="pixel">Fabricación</span><span class="inv-level">Nivel <b id="craft-level">0</b></span></div>
-            <ul class="inv-list">
-              <li class="inv-item" data-tier="0"><span class="inv-slot" data-pixel="pickaxe"></span><span>Pico de piedra</span><em class="r-common">Común</em></li>
-              <li class="inv-item" data-tier="0"><span class="inv-slot" data-pixel="axe"></span><span>Hacha de piedra</span><em class="r-common">Común</em></li>
-              <li class="inv-item" data-tier="1"><span class="inv-slot" data-pixel="bench"></span><span>Mesa de trabajo II</span><em class="r-common">Mesa</em></li>
-              <li class="inv-item" data-tier="2"><span class="inv-slot" data-pixel="pickaxe"></span><span>Picahielos</span><em class="r-rare">Raro</em></li>
-              <li class="inv-item" data-tier="2"><span class="inv-slot"><img class="px-icon px-real" src="/assets/items/martillo_construccion.png" alt="" width="16" height="16" decoding="async"></span><span>Martillo</span><em class="r-rare">Raro</em></li>
-              <li class="inv-item" data-tier="3"><span class="inv-slot" data-pixel="pickaxe"></span><span>Motopico</span><em class="r-epic">Épico</em></li>
-              <li class="inv-item" data-tier="3"><span class="inv-slot" data-pixel="axe"></span><span>Sierra eléctrica</span><em class="r-epic">Épico</em></li>
-            </ul>
-            <div class="inv-progress"><span></span></div>
-          </div>
-          <div class="tiers">
-            <div class="tier tier-1"><span class="tier-icon" data-pixel="bench"></span><span class="tier-text"><span class="pixel">Nivel 1</span><small>Mesa básica</small></span></div>
-            <div class="tier tier-2"><span class="tier-icon"><img class="px-icon px-real" src="/assets/items/plano_construccion.png" alt="" width="16" height="16" decoding="async"></span><span class="tier-text"><span class="pixel">Nivel 2</span><small>Planos básicos</small></span></div>
-            <div class="tier tier-3"><span class="tier-icon"><img class="px-icon px-real" src="/assets/items/plano_construccion.png" alt="" width="16" height="16" decoding="async"></span><span class="tier-text"><span class="pixel">Nivel 3</span><small>Planos avanzados</small></span></div>
+            <div class="loop-hotbar">
+              <span class="slot" data-from="0"><img src="/assets/juego/items/roca.png" alt=""></span>
+              <span class="slot" data-from="1"><img class="px" src="/assets/juego/items/madera.png" alt=""><i>40</i></span>
+              <span class="slot" data-from="1"><img class="px" src="/assets/juego/items/piedra.png" alt=""><i>40</i></span>
+              <span class="slot" data-from="1"><img class="px" src="/assets/juego/items/mena_metal.png" alt=""><i>30</i></span>
+              <span class="slot" data-from="1"><img class="px" src="/assets/juego/items/tela.png" alt=""><i>20</i></span>
+              <span class="slot" data-from="2"><img src="/assets/juego/items/hacha_piedra.png" alt=""></span>
+              <span class="slot" data-from="2"><img src="/assets/juego/items/pico_piedra.png" alt=""></span>
+              <span class="slot" data-from="3"><img class="px" src="/assets/juego/items/plano.png" alt=""></span>
+              <span class="slot" data-from="3"><img class="px" src="/assets/juego/items/martillo.png" alt=""></span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 03 biomas (pinned) ============ -->
-  <section class="chapter biomes" id="biomas" data-chapter="3" data-scene="pin" data-achievement="Explorador de biomas">
-    <div class="biomes-sticky">
-      <div class="biomes-map" aria-hidden="true">
-        <img id="map-biomes" src="/assets/mapa.webp" alt="" width="800" height="800" loading="lazy" decoding="async">
-      </div>
-      <div class="biomes-tint" aria-hidden="true"></div>
-      <div class="container biomes-layout">
-        <header class="chapter-head chapter-head-compact">
-          <span class="chapter-num" aria-hidden="true">03</span>
-          <div>
-            <p class="eyebrow">Biomas y temperatura</p>
-            <h2>Dónde vives <span class="accent">lo decide todo.</span></h2>
-          </div>
-        </header>
-        <div class="biome-cards">
-          <article class="biome-card" data-biome="intro">
-            <p class="biome-kicker pixel">Nieve · Bosque · Desierto</p>
-            <h3>Elige bien</h3>
-            <p>Nieve, bosque y desierto. Cada uno tiene sus ventajas y sus problemas, y una mala ubicación puede arruinar todo tu desarrollo.</p>
-            <p class="biome-hint pixel">Sigue bajando para conocerlos</p>
-          </article>
-          <article class="biome-card" data-biome="snow">
-            <p class="biome-kicker pixel">Frío</p>
-            <h3>Nieve</h3>
-            <p>Madera y piedra de sobra, pero casi nada de metal y apenas animales. Comer y avanzar rápido se complica.</p>
-            <dl class="biome-stats">
-              <div><dt>Madera</dt><dd><span style="--v:.85"></span></dd></div>
-              <div><dt>Piedra</dt><dd><span style="--v:.85"></span></dd></div>
-              <div><dt>Metal</dt><dd><span style="--v:.12"></span></dd></div>
-            </dl>
-          </article>
-          <article class="biome-card" data-biome="forest">
-            <p class="biome-kicker pixel">Templado</p>
-            <h3>Bosque</h3>
-            <p>Ni frío ni calor. Un reparto equilibrado de madera, piedra y metal: el más cómodo para empezar.</p>
-            <dl class="biome-stats">
-              <div><dt>Madera</dt><dd><span style="--v:.55"></span></dd></div>
-              <div><dt>Piedra</dt><dd><span style="--v:.55"></span></dd></div>
-              <div><dt>Metal</dt><dd><span style="--v:.55"></span></dd></div>
-            </dl>
-          </article>
-          <article class="biome-card" data-biome="desert">
-            <p class="biome-kicker pixel">Calor</p>
-            <h3>Desierto</h3>
-            <p>Lleno de metal y vacío de piedra y madera. Puedes avanzar muy rápido… si aguantas el calor.</p>
-            <dl class="biome-stats">
-              <div><dt>Madera</dt><dd><span style="--v:.08"></span></dd></div>
-              <div><dt>Piedra</dt><dd><span style="--v:.1"></span></dd></div>
-              <div><dt>Metal</dt><dd><span style="--v:.95"></span></dd></div>
-            </dl>
-          </article>
-        </div>
-        <div class="thermo" aria-hidden="true">
-          <div class="thermo-scale"><span>Frío</span><span>Templado</span><span>Calor</span></div>
-          <div class="thermo-bar"><span class="thermo-needle"></span></div>
-          <p class="thermo-note">Sin la ropa adecuada, el frío o el calor te quitan vida poco a poco.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 04 muerte ============ -->
-  <section class="chapter death" id="muerte" data-chapter="4" data-scene="view" data-achievement="Segunda oportunidad">
+  <!-- ============ 01 · lo que cambia ============ -->
+  <section class="chapter diff" id="diferencias" data-chapter="1" data-achievement="Esto no es Minecraft normal">
     <div class="container">
       <header class="chapter-head">
-        <span class="chapter-num" aria-hidden="true" data-scramble>04</span>
+        <span class="chapter-num" aria-hidden="true">01</span>
         <div>
-          <p class="eyebrow" data-reveal="up">Muerte</p>
-          <h2 data-split>Morir ya no <span class="accent">te echa.</span></h2>
-          <p class="section-sub" data-reveal="up" data-delay="0.1">Se acabó esperar a que alguien te reviva. Al morir esperas un tiempo y vuelves a jugar. Cuantas más veces mueras en el día, más larga la espera.</p>
+          <p class="eyebrow" data-reveal="up">Lo que cambia</p>
+          <h2 data-split>Parece Minecraft. <span class="accent">Se juega como Rust.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Es una conversión total: el mundo y el estilo son de Minecraft, pero las reglas son de un juego de supervivencia. Si nunca has jugado a Rust, esto es lo que tienes que saber.</p>
         </div>
       </header>
-      <div class="death-layout">
-        <div class="death-ladder card" data-reveal="up">
-          <div class="death-clock"><span class="pixel" id="death-clock">00:15:00</span><small>tiempo de espera</small></div>
-          <ol class="ladder">
-            <li style="--w:.125"><span class="ladder-label">1ª muerte</span><span class="ladder-bar"><i></i></span><span class="ladder-time">15 min</span></li>
-            <li style="--w:.25"><span class="ladder-label">2ª muerte</span><span class="ladder-bar"><i></i></span><span class="ladder-time">30 min</span></li>
-            <li style="--w:.375"><span class="ladder-label">3ª muerte</span><span class="ladder-bar"><i></i></span><span class="ladder-time">45 min</span></li>
-            <li style="--w:.5"><span class="ladder-label">4ª muerte</span><span class="ladder-bar"><i></i></span><span class="ladder-time">1 h</span></li>
-            <li style="--w:1"><span class="ladder-label">5ª o más</span><span class="ladder-bar"><i></i></span><span class="ladder-time">2 h</span></li>
-          </ol>
-        </div>
-        <div class="death-perks">
-          <article class="perk card spot" data-reveal="up" data-delay="0.05">
-            <span class="perk-icon" data-pixel="bag"></span>
-            <div><h3>Sacos de dormir</h3><p>Colócalos como puntos de aparición y elige en cuál reaparecer. Sin ninguno, apareces en un lugar aleatorio de la isla.</p></div>
-          </article>
-          <article class="perk card spot" data-reveal="up" data-delay="0.12">
-            <span class="perk-icon" data-pixel="medkit"></span>
-            <div><h3>Medkits</h3><p>¿No puedes esperar? Tu equipo puede revivirte antes con un medkit.</p></div>
-          </article>
-          <article class="perk card spot" data-reveal="up" data-delay="0.19">
-            <span class="perk-icon" data-pixel="heart"></span>
-            <div><h3>Un comienzo con margen</h3><p>Al empezar tienes 3 muertes sin espera, válidas durante tus primeras 4 horas de juego.</p></div>
-          </article>
-        </div>
+      <div class="diff-table" role="table" aria-label="Minecraft normal frente a Desafío Xtremo">
+        <div class="diff-row diff-head" role="row"><span role="columnheader">En Minecraft normal</span><span role="columnheader">En el Desafío</span></div>
+        <div class="diff-row" role="row" data-reveal="up"><span class="diff-old" role="cell">Colocas y rompes bloques</span><span class="diff-new" role="cell"><img class="px" src="/assets/juego/items/plano.png" alt=""><span>Construyes con <b>plano y martillo</b>, pieza a pieza, y mejoras cada pieza de madera a piedra y a metal</span></span></div>
+        <div class="diff-row" role="row" data-reveal="up"><span class="diff-old" role="cell">Bajas a minar cuevas</span><span class="diff-new" role="cell"><img src="/assets/juego/items/pico_piedra.png" alt=""><span>Talas árboles y picas <b>menas que reaparecen</b> a las 24 horas</span></span></div>
+        <div class="diff-row" role="row" data-reveal="up"><span class="diff-old" role="cell">Usas la mesa de crafteo</span><span class="diff-new" role="cell"><img class="px" src="/assets/juego/items/boton_crafteo.png" alt=""><span>Fabricas <b>desde el inventario</b> y desbloqueas recetas en mesas de trabajo</span></span></div>
+        <div class="diff-row" role="row" data-reveal="up"><span class="diff-old" role="cell">Reapareces en tu cama</span><span class="diff-new" role="cell"><img src="/assets/juego/items/saco.png" alt=""><span>Eliges en cuál de tus <b>sacos de dormir</b> despertar, o te toca un sitio al azar</span></span></div>
+        <div class="diff-row" role="row" data-reveal="up"><span class="diff-old" role="cell">Al morir vuelves al momento</span><span class="diff-new" role="cell"><img class="px" src="/assets/juego/items/vendas.png" alt=""><span>Esperas <b>de 15 minutos a 2 horas</b> para volver, y tu cuerpo se queda con tu botín</span></span></div>
+        <div class="diff-row" role="row" data-reveal="up"><span class="diff-old" role="cell">Comercias con esmeraldas</span><span class="diff-new" role="cell"><img class="px" src="/assets/juego/items/moneda.png" alt=""><span>Ganas <b>monedas</b> con contratos diarios, y también las pierdes al morir</span></span></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 05 clanes ============ -->
-  <section class="chapter clans" id="clanes" data-chapter="5" data-scene="view" data-achievement="Clan formado">
+  <!-- ============ 02 · recursos y herramientas ============ -->
+  <section class="chapter res" id="recursos" data-chapter="2" data-scene="view" data-achievement="Primer árbol talado">
+    <div class="container">
+      <header class="chapter-head">
+        <span class="chapter-num" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow" data-reveal="up">Recursos y herramientas</p>
+          <h2 data-split>Cuatro recursos. <span class="accent">Mejor herramienta, más botín.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Mantienes clic sobre un árbol o una mena y el recurso va saliendo poco a poco. Cuánto sacas y cuánto tardas depende de la herramienta que lleves.</p>
+        </div>
+      </header>
+
+      <div class="shots" id="res-shots">
+        <figure class="shot" data-reveal="up"><div class="shot-img"><img src="/assets/juego/capturas/talar-s.webp" srcset="/assets/juego/capturas/talar-s.webp 900w, /assets/juego/capturas/talar.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Un jugador talando un árbol con la barra de progreso «Talando» en pantalla" loading="lazy" decoding="async" width="1600" height="856"></div><figcaption><b>Talando</b> · La barra de abajo enseña el progreso del árbol.</figcaption></figure>
+        <figure class="shot" data-reveal="up" data-delay="0.08"><div class="shot-img"><img src="/assets/juego/capturas/picar-s.webp" srcset="/assets/juego/capturas/picar-s.webp 900w, /assets/juego/capturas/picar.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Un jugador picando una mena de piedra con el motopico" loading="lazy" decoding="async" width="1600" height="856"></div><figcaption><b>Picando</b> · Una mena de piedra, con el motopico.</figcaption></figure>
+        <figure class="shot" data-reveal="up" data-delay="0.16"><div class="shot-img"><img src="/assets/juego/capturas/tela-s.webp" srcset="/assets/juego/capturas/tela-s.webp 900w, /assets/juego/capturas/tela.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Una planta de tela brillando con el aviso RECOGER" loading="lazy" decoding="async" width="1600" height="856"></div><figcaption><b>Tela</b> · Las plantas brillan y te avisan: «RECOGER».</figcaption></figure>
+      </div>
+
+      <div class="res-cards">
+        <article class="res-card card" data-reveal="up"><img class="px" src="/assets/juego/items/madera.png" alt=""><div><h3>Madera</h3><p>Talando árboles.</p></div></article>
+        <article class="res-card card" data-reveal="up" data-delay="0.06"><img class="px" src="/assets/juego/items/piedra.png" alt=""><div><h3>Piedra</h3><p>Picando menas de piedra, que encogen a medida que las picas.</p></div></article>
+        <article class="res-card card" data-reveal="up" data-delay="0.12"><img class="px" src="/assets/juego/items/mena_metal.png" alt=""><div><h3>Mena de metal</h3><p>No es metal todavía: se funde en un horno para sacar <b>metal</b>.</p></div></article>
+        <article class="res-card card" data-reveal="up" data-delay="0.18"><img class="px" src="/assets/juego/items/tela.png" alt=""><div><h3>Tela</h3><p>De plantas que brillan con el aviso «RECOGER». <b>20</b> por planta, sin herramienta.</p></div></article>
+      </div>
+
+      <div class="tools card" data-reveal="up">
+        <div class="tools-tabs" role="tablist" aria-label="Elige una herramienta">
+          <button type="button" role="tab" class="tools-tab" data-tool="0" aria-selected="true"><img src="/assets/juego/items/roca.png" alt=""><span>Roca</span></button>
+          <button type="button" role="tab" class="tools-tab" data-tool="1" aria-selected="false"><img src="/assets/juego/items/hacha_piedra.png" alt=""><span>De piedra</span></button>
+          <button type="button" role="tab" class="tools-tab" data-tool="2" aria-selected="false"><img src="/assets/juego/items/picahielos.png" alt=""><span>Nivel 2</span></button>
+          <button type="button" role="tab" class="tools-tab" data-tool="3" aria-selected="false"><img src="/assets/juego/items/motopico.png" alt=""><span>Eléctricas</span></button>
+        </div>
+        <div class="tools-body" role="tabpanel" aria-live="polite">
+          <div class="tools-info">
+            <p class="tools-rar" id="tool-rar">Común</p>
+            <h3 id="tool-name">Roca</h3>
+            <p id="tool-desc">La que te dan al entrar. Tala y pica, aunque despacio.</p>
+            <dl class="tools-meta">
+              <div><dt>Tiempo por nodo</dt><dd id="tool-time">15 s</dd></div>
+              <div><dt>Durabilidad</dt><dd id="tool-dur">No se rompe</dd></div>
+              <div><dt>Cómo se consigue</dt><dd id="tool-how">Te la dan al entrar</dd></div>
+            </dl>
+          </div>
+          <div class="tools-yield">
+            <p class="tools-yield-title">Lo que sacas por árbol o mena</p>
+            <div class="yield" style="--v:0"><img class="px" src="/assets/juego/items/madera.png" alt=""><span>Madera</span><i><b></b></i><em id="y-madera">10</em></div>
+            <div class="yield" style="--v:0"><img class="px" src="/assets/juego/items/piedra.png" alt=""><span>Piedra</span><i><b></b></i><em id="y-piedra">10</em></div>
+            <div class="yield" style="--v:0"><img class="px" src="/assets/juego/items/mena_metal.png" alt=""><span>Mena de metal</span><i><b></b></i><em id="y-mena">7</em></div>
+          </div>
+        </div>
+      </div>
+      <p class="chapter-note" data-reveal="up"><span class="note-dot"></span>Las herramientas se desgastan poco a poco mientras trabajan. El motopico y la sierra eléctrica no se desgastan: gastan combustible.</p>
+    </div>
+  </section>
+
+  <!-- ============ 03 · fabricación y mesas ============ -->
+  <section class="chapter craft" id="fabricacion" data-chapter="3" data-scene="view" data-achievement="Mesa de trabajo">
+    <div class="container">
+      <header class="chapter-head">
+        <span class="chapter-num" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow" data-reveal="up">Fabricación</p>
+          <h2 data-split>Sin mesa de crafteo. <span class="accent">Todo sale de tu inventario.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Tu inventario tiene botones propios. Con el de Crafteo eliges qué fabricar, entra en una cola y en unos segundos lo tienes. Si lo cancelas, recuperas los materiales.</p>
+        </div>
+      </header>
+
+      <div class="inv-layout">
+        <figure class="inv-shot" data-reveal="scale"><img src="/assets/juego/capturas/inventario.webp" alt="El inventario del Desafío, con sus botones, y la descripción épica del motopico" width="522" height="422" loading="lazy" decoding="async"><figcaption>El inventario de verdad: botones arriba y el motopico con su descripción de rareza.</figcaption></figure>
+        <div class="inv-buttons">
+          <article class="inv-btn" data-reveal="up"><img class="px" src="/assets/juego/items/boton_crafteo.png" alt=""><div><h3>Crafteo</h3><p>Te enseña lo que ya puedes fabricar. «Ver todo» abre el catálogo completo por pestañas.</p></div></article>
+          <article class="inv-btn" data-reveal="up" data-delay="0.06"><img class="px" src="/assets/juego/items/boton_clan.png" alt=""><div><h3>Clan</h3><p>Crea tu clan o gestiona el tuyo.</p></div></article>
+          <article class="inv-btn" data-reveal="up" data-delay="0.12"><img class="px" src="/assets/juego/items/boton_misiones.png" alt=""><div><h3>Misiones</h3><p>Tus contratos del día, para ganar monedas.</p></div></article>
+          <article class="inv-btn" data-reveal="up" data-delay="0.18"><img class="px" src="/assets/juego/items/boton_reciclar.png" alt=""><div><h3>Reciclar</h3><p>Desmonta un objeto y te devuelve la mitad de su receta, según el desgaste.</p></div></article>
+        </div>
+      </div>
+
+      <h3 class="sub-h" data-reveal="up">Mesas de trabajo: desbloquea lo mejor</h3>
+      <p class="sub-p" data-reveal="up">Cada mesa tiene su <b>árbol de recetas</b>. Pagas monedas para desbloquear una receta, solo para ti y para siempre. Para fabricarla tienes que estar cerca de una mesa de ese nivel o superior.</p>
+      <div class="benches" style="--lp:0">
+        <div class="benches-line" aria-hidden="true"><i></i></div>
+        <article class="bench card" data-tier="1" data-reveal="up">
+          <div class="bench-art" style="--arbol:url(/assets/juego/menus/arbol_madera.png)"><img src="/assets/juego/items/mesa_1.png" alt="Mesa de trabajo de nivel 1"></div>
+          <p class="bench-lvl">Nivel 1</p>
+          <h4>Mesa de trabajo 1</h4>
+          <dl><div><dt>Necesitas</dt><dd>Nada</dd></div><div><dt>Cuesta</dt><dd><span class="cost"><img class="px" src="/assets/juego/items/madera.png" alt="">200</span><span class="cost"><img class="px" src="/assets/juego/items/metal.png" alt="">50</span></dd></div></dl>
+        </article>
+        <article class="bench card" data-tier="2" data-reveal="up" data-delay="0.08">
+          <div class="bench-art" style="--arbol:url(/assets/juego/menus/arbol_chapa.png)"><img src="/assets/juego/items/mesa_2.png" alt="Mesa de trabajo de nivel 2"></div>
+          <p class="bench-lvl">Nivel 2</p>
+          <h4>Mesa de trabajo 2</h4>
+          <dl><div><dt>Necesitas</dt><dd>Mesa de nivel 1</dd></div><div><dt>Cuesta</dt><dd><span class="cost"><img class="px" src="/assets/juego/items/fragmento_plano_basico.png" alt="">5</span><span class="cost"><img class="px" src="/assets/juego/items/metal.png" alt="">500</span></dd></div></dl>
+        </article>
+        <article class="bench card" data-tier="3" data-reveal="up" data-delay="0.16">
+          <div class="bench-art" style="--arbol:url(/assets/juego/menus/arbol_militar.png)"><img src="/assets/juego/items/mesa_3.png" alt="Mesa de trabajo de nivel 3"></div>
+          <p class="bench-lvl">Nivel 3</p>
+          <h4>Mesa de trabajo 3</h4>
+          <dl><div><dt>Necesitas</dt><dd>Mesa de nivel 2</dd></div><div><dt>Cuesta</dt><dd><span class="cost"><img class="px" src="/assets/juego/items/fragmento_plano_avanzado.png" alt="">5</span><span class="cost"><img class="px" src="/assets/juego/items/metal.png" alt="">1000</span></dd></div></dl>
+        </article>
+      </div>
+      <p class="bench-key" data-reveal="up"><img class="px" src="/assets/juego/items/fragmento_plano_basico.png" alt=""><img class="px" src="/assets/juego/items/fragmento_plano_avanzado.png" alt="">Los <b>fragmentos de plano</b> básicos y avanzados se ganan, entre otras formas, con los contratos difíciles y de clan.</p>
+
+      <div class="extra-benches">
+        <article class="extra card spot" data-reveal="up"><img src="/assets/juego/items/mesa_investigacion.png" alt=""><div><h4>Mesa de investigación</h4><p>Metes un objeto que hayas encontrado, pagas lo que cuesta su receta y en 10 segundos la aprendes, sin necesitar la rama anterior del árbol.</p></div></article>
+        <article class="extra card spot" data-reveal="up" data-delay="0.06"><img src="/assets/juego/items/mesa_reparacion.png" alt=""><div><h4>Mesa de reparación</h4><p>Repara al instante cualquier objeto desgastado, pagando parte de su receta. Cada reparación le quita un 10 % de durabilidad máxima.</p></div></article>
+        <article class="extra card spot" data-reveal="up" data-delay="0.12"><img src="/assets/juego/items/mesa_ingenieria.png" alt=""><div><h4>Mesa de ingeniería</h4><p>Abre el árbol de Electricidad: puertas eléctricas, puertas de garaje, sensores, torretas, radios y más.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · construcción y armario ============ -->
+  <section class="chapter build" id="construccion" data-chapter="4" data-scene="view" data-achievement="Base levantada">
+    <div class="container">
+      <header class="chapter-head">
+        <span class="chapter-num" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow" data-reveal="up">Construcción</p>
+          <h2 data-split>Tu base, <span class="accent">pieza a pieza.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Con el plano en la mano eliges la pieza (suelo, pared, tejado, escalera, marco de puerta o de ventana), ves una vista previa y la colocas. Las piezas encajan solas entre sí, como en Rust.</p>
+        </div>
+      </header>
+
+      <figure class="shot shot-wide" data-reveal="up"><div class="shot-img"><img src="/assets/juego/capturas/construir-s.webp" srcset="/assets/juego/capturas/construir-s.webp 900w, /assets/juego/capturas/construir.webp 1600w" sizes="100vw" alt="Vista previa en rojo de unas piezas de suelo antes de colocarlas con el plano" loading="lazy" decoding="async" width="1600" height="856"></div><figcaption><b>Vista previa</b> · Antes de colocar ves la pieza. En rojo: ahí no se puede.</figcaption></figure>
+
+      <div class="build-layout">
+        <div class="build-upgrade card" data-reveal="up" style="--u:0">
+          <p class="build-k">Mejora con el martillo</p>
+          <div class="upg-track">
+            <div class="upg" data-m="0"><img class="px" src="/assets/juego/items/madera.png" alt=""><b>Madera</b><span>250 de vida</span></div>
+            <div class="upg" data-m="1"><img class="px" src="/assets/juego/items/piedra.png" alt=""><b>Piedra</b><span>500 de vida</span></div>
+            <div class="upg" data-m="2"><img class="px" src="/assets/juego/items/metal.png" alt=""><b>Metal</b><span>1000 de vida</span></div>
+          </div>
+          <div class="upg-bar" aria-hidden="true"><i></i><span id="upg-hp">250</span></div>
+          <ul class="build-keys">
+            <li><img class="px" src="/assets/juego/items/martillo.png" alt=""><span><b>Clic derecho</b> sobre una pieza dañada la repara; si está entera, la mejora.</span></li>
+            <li><img class="px" src="/assets/juego/items/martillo.png" alt=""><span><b>Doble clic izquierdo</b> la demuele, solo en los 15 minutos siguientes a colocarla o mejorarla.</span></li>
+          </ul>
+        </div>
+
+        <div class="build-tc card" data-reveal="up" data-delay="0.08">
+          <div class="build-tc-head"><img src="/assets/juego/items/armario.png" alt=""><div><p class="build-k">Armario</p><h3>Protege tu base</h3></div></div>
+          <ul class="facts">
+            <li><b>30 bloques</b> de radio a tu alrededor, de arriba abajo. Nadie de fuera puede construir ahí.</li>
+            <li>Una <b>lista de autorizados</b>: solo ellos abren tus puertas. Al ponerlo entra todo tu clan.</li>
+            <li>Cobra un <b>alquiler cada 2 horas</b> en madera, piedra y metal, según el tamaño de tu base.</li>
+          </ul>
+          <div class="decay">
+            <p>Si no pagas, la base se cae sola aunque no haya nadie:</p>
+            <div class="decay-row"><img class="px" src="/assets/juego/items/madera.png" alt=""><span>Madera</span><i style="--w:.375"></i><b>3 h</b></div>
+            <div class="decay-row"><img class="px" src="/assets/juego/items/piedra.png" alt=""><span>Piedra</span><i style="--w:.625"></i><b>5 h</b></div>
+            <div class="decay-row"><img class="px" src="/assets/juego/items/metal.png" alt=""><span>Metal</span><i style="--w:1"></i><b>8 h</b></div>
+            <p class="decay-note">Cuando cae una pieza, cae todo lo que se apoya en ella.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-h" data-reveal="up">Lo que puedes colocar</h3>
+      <div class="placeables">
+        <figure data-reveal="up"><img src="/assets/juego/items/caja_pequena.png" alt=""><figcaption><b>Caja pequeña</b><span>9 huecos</span></figcaption></figure>
+        <figure data-reveal="up" data-delay="0.04"><img src="/assets/juego/items/caja_grande.png" alt=""><figcaption><b>Caja grande</b><span>27 huecos</span></figcaption></figure>
+        <figure data-reveal="up" data-delay="0.08"><img src="/assets/juego/items/horno.png" alt=""><figcaption><b>Horno</b><span>Funde la mena en metal</span></figcaption></figure>
+        <figure data-reveal="up" data-delay="0.12"><img src="/assets/juego/items/saco.png" alt=""><figcaption><b>Saco de dormir</b><span>Tu punto de aparición</span></figcaption></figure>
+        <figure data-reveal="up" data-delay="0.16"><img class="px" src="/assets/juego/items/escalera.png" alt=""><figcaption><b>Escalera de mano</b><span>Sirve hasta en bases ajenas</span></figcaption></figure>
+        <figure data-reveal="up" data-delay="0.2"><img src="/assets/juego/items/barricada.png" alt=""><figcaption><b>Barricada</b><span>No va en el agua ni en bases ajenas</span></figcaption></figure>
+      </div>
+      <p class="chapter-note" data-reveal="up"><span class="note-dot"></span>Las cajas no tienen candado: cualquiera que entre en tu base puede abrirlas.</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 · muerte ============ -->
+  <section class="chapter death" id="muerte" data-chapter="5" data-scene="view" data-achievement="Segunda oportunidad">
+    <div class="container">
+      <header class="chapter-head">
+        <span class="chapter-num" aria-hidden="true">05</span>
+        <div>
+          <p class="eyebrow" data-reveal="up">Muerte y reaparición</p>
+          <h2 data-split>Morir cuesta. <span class="accent">Pero no te echa.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Así funciona, desde el golpe que te tumba hasta que vuelves a despertar.</p>
+        </div>
+      </header>
+
+      <div class="death-layout">
+        <ol class="timeline" style="--tp:0">
+          <li class="tl" data-reveal="up"><span class="tl-dot"></span><div><p class="tl-k">0 s</p><h3>Te tumban</h3><p>Un golpe mortal no te mata al momento: te deja en el suelo <b>30 segundos</b>. Puedes arrastrarte, pero no pegar ni usar nada. Si mantienes agacharte 5 segundos, te rindes.</p></div></li>
+          <li class="tl" data-reveal="up"><span class="tl-dot"></span><div><p class="tl-k">7 s</p><h3>Tu clan te levanta</h3><p>Un compañero se agacha a tu lado y mantiene clic izquierdo <b>7 segundos</b>. Te levantas con 3 corazones. Ojo: cualquier golpe mientras estás tumbado te remata.</p></div></li>
+          <li class="tl" data-reveal="up"><span class="tl-dot"></span><div><p class="tl-k">Al morir</p><h3>Tu cuerpo se queda</h3><p>Tu cuerpo se queda en el suelo <b>con todo lo que llevabas</b>, y cualquiera puede saquearlo. Solo se salva lo que tengas en tus 2 huecos seguros.</p></div></li>
+          <li class="tl" data-reveal="up"><span class="tl-dot"></span><div><p class="tl-k">Espera</p><h3>Esperas en el lobby</h3><p>Cuantas más veces mueras en el día, más tardas en volver:</p>
+            <ol class="ladder">
+              <li style="--w:.125"><span>1.ª muerte</span><i></i><b>15 min</b></li>
+              <li style="--w:.25"><span>2.ª muerte</span><i></i><b>30 min</b></li>
+              <li style="--w:.375"><span>3.ª muerte</span><i></i><b>45 min</b></li>
+              <li style="--w:.5"><span>4.ª muerte</span><i></i><b>1 h</b></li>
+              <li style="--w:1"><span>5.ª o más</span><i></i><b>2 h</b></li>
+            </ol>
+            <p class="tl-note">En tus <b>4 primeras horas</b> de juego tienes 3 muertes sin espera.</p></div></li>
+          <li class="tl" data-reveal="up"><span class="tl-dot"></span><div><p class="tl-k">Vuelta</p><h3>Despiertas en tu saco</h3><p>Eliges en cuál de tus sacos de dormir aparecer (puedes tener hasta 15) o en un sitio al azar de la isla. Sin sacos, te toca al azar.</p></div></li>
+        </ol>
+
+        <aside class="death-side">
+          <article class="med card" data-reveal="up"><img class="px" src="/assets/juego/items/vendas.png" alt=""><div><h4>Vendas</h4><p>30 de tela. En 2 segundos curan 3 corazones.</p></div></article>
+          <article class="med card" data-reveal="up" data-delay="0.06"><img class="px" src="/assets/juego/items/botiquin.png" alt=""><div><h4>Botiquín</h4><p>Cura 8 corazones. Sobre un compañero tumbado lo levanta con 6. Sobre el cuerpo de alguien de tu clan que está esperando, lo trae de vuelta sin esperar.</p></div></article>
+          <article class="med card" data-reveal="up" data-delay="0.12"><img src="/assets/juego/items/saco.png" alt=""><div><h4>Si te desconectas</h4><p>Tu personaje se queda dormido en el mundo. Pueden saquearlo y matarlo, así que desconéctate en un sitio seguro.</p></div></article>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 · clanes ============ -->
+  <section class="chapter clans" id="clanes" data-chapter="6" data-scene="view" data-achievement="Clan formado">
     <div class="container clans-layout">
-      <div class="clans-copy">
+      <div>
         <header class="chapter-head">
-          <span class="chapter-num" aria-hidden="true" data-scramble>05</span>
+          <span class="chapter-num" aria-hidden="true">06</span>
           <div>
             <p class="eyebrow" data-reveal="up">Clanes</p>
             <h2 data-split>Empiezas solo. <span class="accent">Encuentra a los tuyos.</span></h2>
-            <p class="section-sub" data-reveal="up" data-delay="0.1">Cada jugador despierta en un punto aleatorio, lejos de sus compañeros. Recorre la isla, reúnete con ellos y forma un clan desde el propio inventario.</p>
+            <p class="section-sub" data-reveal="up" data-delay="0.1">Cada jugador despierta lejos de sus compañeros, así que lo primero es reencontrarse. Luego creas tu clan desde el botón Clan del inventario o con <code>/clan</code>.</p>
           </div>
         </header>
-        <div class="clan-slots" data-reveal="up" aria-label="Máximo cuatro jugadores por clan">
-          <span class="clan-slot"><i></i></span><span class="clan-slot"><i></i></span><span class="clan-slot"><i></i></span><span class="clan-slot"><i></i></span>
-          <p><strong>Máximo 4</strong> por clan, para que ningún grupo desequilibre el servidor.</p>
-        </div>
+        <ul class="facts facts-lg" data-reveal="up">
+          <li>Nombre, siglas, color y un <b>estandarte</b> que diseñas por capas.</li>
+          <li><b>Chat propio</b> con <code>/cc</code> y tus siglas en el chat general.</li>
+          <li>Rangos de fundador, oficial y miembro, con permisos para invitar, expulsar o abrir puertas.</li>
+          <li>El <b>fuego amigo está siempre activado</b>: cuidado con dónde apuntas.</li>
+        </ul>
       </div>
-      <div class="clans-map card" data-reveal="scale" aria-hidden="true">
-        <div class="clans-map-zoom">
-          <img id="map-clans" src="/assets/mapa.webp" alt="" width="800" height="800" loading="lazy" decoding="async">
-          <div class="clan-markers" id="clan-markers"></div>
+      <div class="clan-side">
+        <figure class="clan-shot" data-reveal="up"><img src="/assets/juego/capturas/clan.webp" alt="Dos jugadores acercándose entre los árboles para reencontrarse" width="720" height="1280" loading="lazy" decoding="async"><figcaption>Reencontrarse ya es la primera misión.</figcaption></figure>
+        <div class="clan-box card" data-reveal="scale" aria-label="Máximo 6 jugadores por clan">
+          <div class="clan-slots" id="clan-slots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="clan-count"><b id="clan-count">1</b>/6</p>
+          <p class="clan-cap">Máximo <b>6 jugadores</b> por clan, para que ningún grupo desequilibre la isla.</p>
         </div>
-        <div class="clans-map-hud"><span class="pixel">Clan · <b id="clan-count">1</b>/4</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 06 alarmas ============ -->
-  <section class="chapter events" id="alarmas" data-chapter="6" data-achievement="Alarma activada">
+  <!-- ============ 07 · economía ============ -->
+  <section class="chapter eco" id="economia" data-chapter="7" data-scene="view" data-achievement="Primeras monedas">
     <div class="container">
       <header class="chapter-head">
-        <span class="chapter-num" aria-hidden="true" data-scramble>06</span>
+        <span class="chapter-num" aria-hidden="true">07</span>
         <div>
-          <p class="eyebrow" data-reveal="up">Alarmas</p>
-          <h2 data-split>Cuando suena la alarma, <span class="accent">todo cambia.</span></h2>
-          <p class="section-sub" data-reveal="up" data-delay="0.1">Cada alarma tiene su color y su efecto, siempre temporal. Cuando salta una, la ves arriba de la pantalla y la oyes estés donde estés. Algunas suenan sin avisar, así que puedes jugar a la hora que quieras sin perderte nada.</p>
+          <p class="eyebrow" data-reveal="up">Monedas, contratos y botín</p>
+          <h2 data-split>El dinero se gana. <span class="accent">Y se pierde.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Las monedas son un objeto que llevas encima: se apilan de 99 en 99, <b>se pierden al morir</b> y no caben en los huecos seguros. Con ellas desbloqueas recetas, investigas, juegas en el casino o te compras el segundo hueco seguro.</p>
         </div>
       </header>
-      <figure class="alarm-screen" id="alarm-screen" style="--c:#FF8A1F" data-reveal="scale">
-        <div class="alarm-sky" aria-hidden="true"></div>
-        <div class="alarm-halo" aria-hidden="true"></div>
-        <video class="alarm-video" id="alarm-video" muted playsinline preload="none" poster="/assets/alarmas/naranja.webp" aria-label="Aviso de alarma tal como se ve en el juego"></video>
-        <span class="alarm-cross" aria-hidden="true"></span>
-        <figcaption class="alarm-caption">
-          <span class="alarm-now pixel"><i class="alarm-dot"></i>Alarma <b id="alarm-name">naranja</b></span>
-          <span class="alarm-note">Grabado del servidor: mismas texturas, animación y sonidos que en el juego.</span>
-          <button type="button" class="alarm-sound btn btn-ghost btn-sm" id="alarm-sound" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6M22 9l-6 6"/></svg>
-            <span>Activar sonido</span>
-          </button>
-        </figcaption>
-      </figure>
-      <ul class="event-list" id="event-list">
-          <li><button type="button" class="event-item" style="--c:#FF8A1F" data-alarm="naranja" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-naranja.png)" aria-hidden="true"></span><span class="event-text"><b>Naranja</b><span>Recursos raros o abundantes aparecen en una zona anunciada.</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#FF3B3B" data-alarm="rojo" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-rojo.png)" aria-hidden="true"></span><span class="event-text"><b>Roja</b><span>Uno de los recursos básicos solo rinde la mitad.</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#3EE06A" data-alarm="verde" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-verde.png)" aria-hidden="true"></span><span class="event-text"><b>Verde</b><span>Efectos positivos: fortuna, más ganancia de recursos…</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#FF5CB8" data-alarm="rosa" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-rosa.png)" aria-hidden="true"></span><span class="event-text"><b>Rosa</b><span>El mercado central abre por tiempo limitado.</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#FFD43B" data-alarm="amarillo" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-amarillo.png)" aria-hidden="true"></span><span class="event-text"><b>Amarilla</b><span>Clima extremo y más criaturas de lo normal.</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#A45CFF" data-alarm="morado" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-morado.png)" aria-hidden="true"></span><span class="event-text"><b>Morada</b><span>Todo el botín de una zona vuelve a aparecer.</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#2EE6D6" data-alarm="turquesa" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-turquesa.png)" aria-hidden="true"></span><span class="event-text"><b>Turquesa</b><span>Aparece un jefe en el mapa.</span></span></button></li>
-          <li><button type="button" class="event-item" style="--c:#3B8BFF" data-alarm="azul" aria-pressed="false"><span class="event-siren" style="background-image:url(/assets/alarmas/sirena-azul.png)" aria-hidden="true"></span><span class="event-text"><b>Azul</b><span>Cambia el clima: niebla, ola de calor, frío…</span></span></button></li>
-      </ul>
+
+      <div class="eco-grid">
+        <article class="eco-card card spot eco-coin" data-reveal="up">
+          <img class="px eco-coin-img" src="/assets/juego/items/moneda.png" alt="">
+          <h3>Contratos</h3>
+          <p>Tus misiones del día, desde el botón Misiones o un tablón del mundo. Recolectar, entregar, fabricar, construir, abrir cajas…</p>
+          <ul class="eco-list"><li><b>3</b> diarios</li><li><b>1</b> difícil</li><li><b>1</b> de clan</li></ul>
+          <p class="eco-small">Se renuevan a medianoche (hora de España). Los difíciles y los de clan dan también fragmentos de plano. Cada día del evento pagan un 20 % más.</p>
+          <img class="eco-shot" src="/assets/juego/capturas/contratos.webp" alt="El libro de contratos abierto: diarios, difícil y de clan" width="514" height="501" loading="lazy" decoding="async">
+        </article>
+        <article class="eco-card card spot" data-reveal="up" data-delay="0.08">
+          <p class="eco-k">Casino</p>
+          <h3>Se juega sentado, en el mundo</h3>
+          <p>Nada de menús: te sientas a la mesa y apuestas con fichas.</p>
+          <ul class="eco-games"><li><b>Blackjack</b><span>Mesa de 4. El blackjack paga ×2,5.</span></li><li><b>Tragaperras</b><span>3 rodillos. El gordo: 3 explosivos.</span></li><li><b>Ruleta</b><span>Rueda gigante, compartida. Gira cada 45 s.</span></li></ul>
+          <p class="eco-small">El casino no es zona segura: al salir con las ganancias, te pueden asaltar.</p>
+          <img class="eco-shot eco-shot-tall" src="/assets/juego/capturas/casino.webp" alt="Dos jugadores apostando con fichas en una mesa del casino junto al mar" width="720" height="1280" loading="lazy" decoding="async">
+        </article>
+      </div>
+
+      <div class="crates card" data-reveal="up">
+        <div class="crates-copy">
+          <p class="eco-k">Cajas de botín y airdrops</p>
+          <h3>Botín repartido por la isla</h3>
+          <p>Hay cajas en puntos fijos del mapa y se rellenan solas cada 10 a 30 minutos. Su contenido es compartido: lo que coge uno ya no lo encuentra el siguiente. De vez en cuando, además, cae un <b>airdrop en paracaídas</b>.</p>
+        </div>
+        <div class="crates-row" aria-hidden="true">
+          <img src="/assets/juego/items/caja_botin.png" alt=""><img src="/assets/juego/items/caja_herramientas.png" alt=""><img src="/assets/juego/items/caja_medica.png" alt=""><img src="/assets/juego/items/caja_militar.png" alt=""><img src="/assets/juego/items/caja_elite.png" alt=""><img src="/assets/juego/items/jaula.png" alt="">
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ============ 07 comunidad ============ -->
-  <section class="chapter craftsmanship" id="comunidad" data-chapter="7" data-achievement="Parte de algo nuevo">
+  <!-- ============ 08 · cómo entrar ============ -->
+  <section class="chapter join" id="como-entrar" data-chapter="8" data-achievement="Inscrito">
     <div class="container">
       <header class="chapter-head">
-        <span class="chapter-num" aria-hidden="true" data-scramble>07</span>
+        <span class="chapter-num" aria-hidden="true">08</span>
         <div>
-          <p class="eyebrow" data-reveal="up">De jugadores para jugadores</p>
-          <h2 data-split>La experiencia de las grandes series, <span class="accent">abierta a cualquiera.</span></h2>
-          <p class="section-sub" data-reveal="up" data-delay="0.1">Hasta ahora, vivir un evento así estaba reservado a unos pocos creadores invitados. Aquí la inscripción está abierta a cualquier jugador, y transmitir es completamente opcional.</p>
+          <p class="eyebrow" data-reveal="up">Cómo apuntarte</p>
+          <h2 data-split>Tres pasos <span class="accent">y estás dentro.</span></h2>
+          <p class="section-sub" data-reveal="up" data-delay="0.1">Participar es gratis y no hace falta tener canal ni seguidores.</p>
         </div>
       </header>
-      <div class="pillars">
-        <article class="pillar card spot" data-reveal="up">
-          <span class="pillar-num pixel">A</span>
-          <h3>Algo nuevo, desde cero</h3>
-          <p>Mapa, reglas y sistemas pensados para esta temporada. Serás de los primeros en pisar la isla.</p>
-        </article>
-        <article class="pillar card spot" data-reveal="up" data-delay="0.08">
-          <span class="pillar-num pixel">B</span>
-          <h3>Plugin y resourcepack propios</h3>
-          <p>Todo lo que ves en el juego está hecho a medida por el equipo: mecánicas, interfaz, texturas y sonidos.</p>
-        </article>
-        <article class="pillar card spot" data-reveal="up" data-delay="0.16">
-          <span class="pillar-num pixel">C</span>
-          <h3>Sin requisitos</h3>
-          <p>No hace falta tener canal ni seguidores. Si quieres jugar, tienes sitio. Si quieres emitirlo, también.</p>
-        </article>
+      <ol class="join-steps">
+        <li class="card" data-reveal="up"><span class="join-n">1</span><h3>Entra con Discord</h3><p>En la página de inscripción, inicia sesión con tu cuenta de Discord. Así sabemos que eres tú.</p></li>
+        <li class="card" data-reveal="up" data-delay="0.08"><span class="join-n">2</span><h3>Únete a nuestro Discord</h3><p>Es donde avisamos de todo, y te da derecho a participar en el sorteo de la apertura.</p></li>
+        <li class="card" data-reveal="up" data-delay="0.16"><span class="join-n">3</span><h3>Pon tu nick y listo</h3><p>Tu nombre de Minecraft, si tu cuenta es premium y tu país. Te llevas un enlace para invitar a tus amigos.</p></li>
+      </ol>
+      <div class="join-need" data-reveal="up">
+        <div><h4>Qué necesitas</h4><ul><li>Minecraft: Java Edition. Vale una cuenta premium o no premium.</li><li>Una cuenta de Discord.</li><li>El <a href="/launcher">launcher del Desafío</a> es opcional.</li></ul></div>
+        <div><h4>Cuánto dura</h4><ul><li>Unos <b>5 días</b>, con unas 4 horas diarias de media por jugador (previsto, aún puede cambiar).</li><li>Puedes jugar a la hora que quieras.</li></ul></div>
+        <a href="/inscripcion" class="btn btn-primary">Ir a la inscripción</a>
       </div>
-      <p class="chapter-note" data-reveal="up"><span class="note-dot"></span>El diseño del juego sigue en desarrollo: nombres y valores pueden cambiar antes del lanzamiento.</p>
+    </div>
+  </section>
+
+  <!-- ============ hecho a mano ============ -->
+  <section class="made" id="hecho-a-mano">
+    <div class="container">
+      <p class="eyebrow" data-reveal="up">De jugadores para jugadores</p>
+      <p class="made-text" data-fill>Hasta ahora, un evento así solo lo vivían unos pocos creadores invitados. Aquí <em>se puede apuntar cualquiera</em>, y todo está hecho a mano por el equipo: plugins, texturas, launcher y web.</p>
+      <div class="made-links">
+        <a class="made-link card spot" href="/wiki" data-reveal="up"><span>Wiki</span><b>Todos los sistemas, explicados</b></a>
+        <a class="made-link card spot" href="/launcher" data-reveal="up" data-delay="0.06"><span>Launcher</span><b>Entra con un clic</b></a>
+        <a class="made-link card spot" href="/comunidad" data-reveal="up" data-delay="0.12"><span>Comunidad</span><b>Anuncios y equipo</b></a>
+      </div>
     </div>
   </section>
 
@@ -453,26 +535,10 @@
           <p class="eyebrow" data-reveal="up">Novedades</p>
           <h2 data-split>Diario de la isla</h2>
         </div>
-        <a href="/anuncios.html" class="btn btn-ghost btn-sm" data-reveal="up">Ver todos los anuncios<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="/comunidad#anuncios" class="btn btn-ghost btn-sm" data-reveal="up">Ver todos los anuncios<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="home-news-grid" id="news-grid"></div>
       <div class="home-video" id="home-video" hidden></div>
-    </div>
-  </section>
-
-  <!-- ============ equipo (dinámico) ============ -->
-  <section class="home-team" id="equipo" hidden>
-    <div class="container">
-      <div class="section-head center">
-        <p class="eyebrow" data-reveal="up">El equipo</p>
-        <h2 data-split>Quién construye <span class="accent">la isla</span></h2>
-        <p class="section-sub" data-reveal="up" data-delay="0.1">Las personas que organizan, moderan y programan Desafio Xtremo.</p>
-      </div>
-      <div id="team-groups"></div>
-      <div class="home-team-cta" data-reveal="up">
-        <p><b>¿Quieres formar parte?</b> Buscamos staff, developers y creadores de contenido.</p>
-        <a href="/equipo#unete" class="btn btn-ghost btn-sm">Únete al equipo</a>
-      </div>
     </div>
   </section>
 
@@ -481,44 +547,44 @@
     <img class="final-scene" src="/assets/escenas/isla-s.webp" srcset="/assets/escenas/isla-s.webp 1400w, /assets/escenas/isla.webp 2560w" sizes="100vw" alt="" width="2560" height="1080" loading="lazy" decoding="async" aria-hidden="true">
     <div class="container">
       <div class="final-cta-inner">
-        <p class="eyebrow" data-reveal="up" id="cta-eyebrow">Todavía sin fecha</p>
+        <p class="eyebrow" data-reveal="up" id="cta-eyebrow">Inscripción abierta</p>
         <h2 class="final-title" data-split>¿Te atreves a <span class="accent">despertar?</span></h2>
-        <p class="section-sub" data-reveal="up" data-delay="0.1" id="cta-texto">Únete al Discord para enterarte antes que nadie de cuándo abren las inscripciones y de cada novedad del desarrollo.</p>
+        <p class="section-sub" data-reveal="up" data-delay="0.1">Apúntate gratis con tu cuenta de Discord. Te llevas un enlace para invitar a tu gente y papeletas para el sorteo de la apertura.</p>
         <div class="final-actions" data-reveal="up" data-delay="0.18">
+          <a href="/inscripcion" class="btn btn-primary">Inscribirme gratis</a>
           <a href="/invite" target="_blank" rel="noopener" class="btn btn-discord">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0015.6 3l-.3.6a14 14 0 014.1 1.6 17 17 0 00-14.8 0A14 14 0 018.7 3.6L8.4 3a19.7 19.7 0 00-4.7 1.4C1 9 .3 13.5.6 18a20 20 0 006 3l1-1.4a12.8 12.8 0 01-1.9-.9l.5-.4a14.3 14.3 0 0011.6 0l.5.4c-.6.4-1.2.6-1.9.9l1 1.4a20 20 0 006-3c.4-5.2-.9-9.7-3.1-13.6zM8.5 15c-1 0-1.8-1-1.8-2s.8-2 1.8-2 1.9 1 1.8 2c0 1-.8 2-1.8 2zm7 0c-1 0-1.8-1-1.8-2s.8-2 1.8-2 1.9 1 1.8 2c0 1-.8 2-1.8 2z"/></svg>
-            Unirse al Discord
+            Unirme al Discord
           </a>
-          <a href="/inscripcion" class="btn btn-primary" data-promo hidden>Inscribirme</a>
-          <a href="/wiki.html" class="btn btn-ghost">Leer la wiki</a>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- hotbar: chapter index styled as the in-game hotbar + XP bar -->
+<!-- hotbar: índice de capítulos con la forma de la hotbar del juego -->
 <nav class="hotbar" id="hotbar" aria-label="Capítulos">
   <div class="xp-bar" aria-hidden="true"><span></span></div>
   <ol>
-    <li><a href="#manifiesto" data-target="0" title="El concepto"><span data-pixel="map"></span><span class="sr-only">El concepto</span></a></li>
-    <li><a href="#recursos" data-target="1" title="Recursos"><span data-pixel="pickaxe"></span><span class="sr-only">Recursos</span></a></li>
-    <li><a href="#fabricacion" data-target="2" title="Fabricación"><span data-pixel="bench"></span><span class="sr-only">Fabricación</span></a></li>
-    <li><a href="#biomas" data-target="3" title="Biomas"><span data-pixel="thermo"></span><span class="sr-only">Biomas</span></a></li>
-    <li><a href="#muerte" data-target="4" title="Muerte"><span data-pixel="hourglass"></span><span class="sr-only">Muerte</span></a></li>
-    <li><a href="#clanes" data-target="5" title="Clanes"><span data-pixel="clan"></span><span class="sr-only">Clanes</span></a></li>
-    <li><a href="#alarmas" data-target="6" title="Alarmas"><span data-pixel="siren"></span><span class="sr-only">Alarmas</span></a></li>
-    <li><a href="#comunidad" data-target="7" title="Comunidad"><span data-pixel="heart"></span><span class="sr-only">Comunidad</span></a></li>
+    <li><a href="#en-30-segundos" data-target="0" title="Cómo se juega"><img src="/assets/juego/items/roca.png" alt=""><span class="sr-only">Cómo se juega</span></a></li>
+    <li><a href="#diferencias" data-target="1" title="Lo que cambia"><img class="px" src="/assets/juego/items/boton_crafteo.png" alt=""><span class="sr-only">Lo que cambia</span></a></li>
+    <li><a href="#recursos" data-target="2" title="Recursos"><img class="px" src="/assets/juego/items/madera.png" alt=""><span class="sr-only">Recursos</span></a></li>
+    <li><a href="#fabricacion" data-target="3" title="Fabricación"><img src="/assets/juego/items/mesa_1.png" alt=""><span class="sr-only">Fabricación</span></a></li>
+    <li><a href="#construccion" data-target="4" title="Construcción"><img class="px" src="/assets/juego/items/martillo.png" alt=""><span class="sr-only">Construcción</span></a></li>
+    <li><a href="#muerte" data-target="5" title="Muerte"><img class="px" src="/assets/juego/items/vendas.png" alt=""><span class="sr-only">Muerte</span></a></li>
+    <li><a href="#clanes" data-target="6" title="Clanes"><img class="px" src="/assets/juego/items/boton_clan.png" alt=""><span class="sr-only">Clanes</span></a></li>
+    <li><a href="#economia" data-target="7" title="Monedas"><img class="px" src="/assets/juego/items/moneda.png" alt=""><span class="sr-only">Monedas</span></a></li>
+    <li><a href="#como-entrar" data-target="8" title="Cómo apuntarte"><img src="/assets/juego/items/saco.png" alt=""><span class="sr-only">Cómo apuntarte</span></a></li>
   </ol>
-  <span class="hotbar-label" id="hotbar-label" aria-hidden="true">El concepto</span>
+  <span class="hotbar-label" id="hotbar-label" aria-hidden="true">Cómo se juega</span>
 </nav>
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <img src="/assets/wordmark.png" alt="Desafio Xtremo" width="163" height="22" loading="lazy">
-        <p>Un evento de Minecraft por equipos, hecho por y para jugadores. Proyecto independiente.</p>
+        <img src="/assets/wordmark.png" alt="Desafío Xtremo" width="163" height="22" loading="lazy">
+        <p>Supervivencia estilo Rust dentro de Minecraft. Un evento por equipos, gratis y hecho por y para jugadores. Proyecto independiente.</p>
         <div class="social-links" aria-label="Redes de Desafío Xtremo">
           <a href="https://www.tiktok.com/@desafioxtremo" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok" data-red="tiktok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
           <a href="https://www.youtube.com/@Desaf%C3%ADoXtremoOficial" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" data-red="youtube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
@@ -528,32 +594,29 @@
         </div>
       </div>
       <div class="footer-col">
-        <h3>Explorar</h3>
-        <ul><li><a href="/#recursos">El juego</a></li><li><a href="/wiki.html">Wiki</a></li><li><a href="/anuncios.html">Anuncios</a></li><li><a href="/launcher">Launcher</a></li><li><a href="/tv">DX TV</a></li></ul>
+        <h3>El juego</h3>
+        <ul><li><a href="/#en-30-segundos">Cómo se juega</a></li><li><a href="/wiki">Wiki</a></li><li><a href="/wiki#primeros-pasos">Tus primeros minutos</a></li><li><a href="/launcher">Launcher</a></li><li><a href="/launcher#tv">DX TV</a></li><li><a href="/tienda">Tienda</a></li></ul>
       </div>
       <div class="footer-col">
         <h3>Comunidad</h3>
-        <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/sorteo">Sorteo</a></li><li><a href="/equipo">Equipo</a></li><li><a href="/postular">Postulaciones</a></li><li><a href="/creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
+        <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/inscripcion#sorteo">Sorteo</a></li><li><a href="/comunidad#anuncios">Anuncios</a></li><li><a href="/comunidad#equipo">Equipo</a></li><li><a href="/comunidad#postular">Postulaciones</a></li><li><a href="/comunidad#creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
       </div>
       <div class="footer-col">
         <h3>Servidor</h3>
         <div class="server-ip"><span class="status-dot"></span><div><p class="server-ip-label">IP del servidor</p><p class="server-ip-value">Próximamente</p></div></div>
       </div>
     </div>
-    <p class="footer-giant" aria-hidden="true">DESAFIO XTREMO</p>
     <div class="footer-bottom">
-      <p>© 2026 Desafio Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+      <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
       <p><a href="/privacidad">Privacidad</a> · Hecho a mano por el equipo.</p>
     </div>
   </div>
 </footer>
 
-<script src="js/site.js"></script>
-<script src="js/motion.js"></script>
-<script src="js/pixel-icons.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/posts.js"></script>
-<script src="js/home.js"></script>
-<script src="js/equipo.js"></script>
+<script src="/js/site.js"></script>
+<script src="/js/motion.js"></script>
+<script src="/js/analytics.js"></script>
+<script src="/js/posts.js"></script>
+<script src="/js/home.js"></script>
 </body>
 </html>

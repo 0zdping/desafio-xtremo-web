@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const CANAL = 'desafioxtremo';
-  const raiz = document.querySelector('main.tv');
+  const raiz = document.querySelector('.tv[data-estado]');
   if (!raiz) return;
   const $ = (id) => document.getElementById(id);
   const pildoraTxt = $('tv-pildora-txt');

@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://desafioxtremo.site/</loc></url>
-  <url><loc>https://desafioxtremo.site/anuncios.html</loc></url>
-  <url><loc>https://desafioxtremo.site/wiki.html</loc></url>
-  <url><loc>https://desafioxtremo.site/tv</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://desafioxtremo.site/</loc><priority>1.0</priority></url>
+  <url><loc>https://desafioxtremo.site/wiki</loc><priority>0.9</priority></url>
+  <url><loc>https://desafioxtremo.site/inscripcion</loc><priority>0.9</priority></url>
+  <url><loc>https://desafioxtremo.site/comunidad</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://desafioxtremo.site/launcher</loc></url>
-  <url><loc>https://desafioxtremo.site/equipo</loc></url>
-  <url><loc>https://desafioxtremo.site/postular</loc></url>
-  <url><loc>https://desafioxtremo.site/creador</loc></url>
+  <url><loc>https://desafioxtremo.site/tienda</loc></url>
   <url><loc>https://desafioxtremo.site/privacidad</loc><priority>0.3</priority></url>
 </urlset>

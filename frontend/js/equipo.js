@@ -76,7 +76,7 @@
       puestos.innerHTML = lista
         .map((p, i) => {
           const esCreador = p.slug === 'creador';
-          const destino = esCreador ? '/creador' : `/postular#${encodeURIComponent(p.slug)}`;
+          const destino = esCreador ? '#creador' : `/comunidad?puesto=${encodeURIComponent(p.slug)}#postular`;
           const boton = esCreador ? 'Ver el programa' : p.abierta ? 'Postularme' : 'Ver postulaciones';
           return `<article class="pg-card pg-puesto${p.abierta ? ' destacada' : ''}" data-reveal="up" data-delay="${(i * 0.06).toFixed(2)}">
             <span class="estado${p.abierta ? ' abierta' : ''}">${p.abierta ? 'Abierta' : 'Cerrada por ahora'}</span>

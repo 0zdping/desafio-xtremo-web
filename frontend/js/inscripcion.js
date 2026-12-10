@@ -66,7 +66,7 @@
             <div class="meta-cifras"><b>${(p.inscritos || 0).toLocaleString('es-ES')}</b><span>de ${(p.meta || 0).toLocaleString('es-ES')}</span></div>
             <div class="meta-barra"><i style="--p:${pct}%"></i></div>
           </div>
-          <p class="pg-nota">Cuando lleguemos a ${(p.meta || 0).toLocaleString('es-ES')} se hace el <a href="/sorteo" style="color:var(--accent)">sorteo</a>.</p>
+          <p class="pg-nota">Cuando lleguemos a ${(p.meta || 0).toLocaleString('es-ES')} se hace el <a href="#sorteo" style="color:var(--accent)">sorteo</a>.</p>
         </div>
       </div>`;
   }
@@ -104,7 +104,7 @@
           <legend>¿Tu cuenta de Minecraft es original (premium)?</legend>
           <div class="pg-opciones">
             <label class="pg-opcion"><input type="radio" name="premium" value="si"${premium === true ? ' checked' : ''} required><b>Sí, es premium</b><span>Compraste Minecraft: Java Edition.</span></label>
-            <label class="pg-opcion"><input type="radio" name="premium" value="no"${premium === false ? ' checked' : ''}><b>No</b><span>También puedes jugar, con el launcher del Desafío.</span></label>
+            <label class="pg-opcion"><input type="radio" name="premium" value="no"${premium === false ? ' checked' : ''}><b>No</b><span>También puedes jugar.</span></label>
           </div>
         </fieldset>
         <div class="field">
@@ -140,7 +140,7 @@
           <div class="pg-num"><b>${bandera(ins.pais)}</b><small>${esc(nombrePais(ins.pais))}${ins.premium ? ' · premium' : ''}</small></div>
         </div>
         ${!d.en_discord && !ins.descalificada ? '<p class="pg-nota">Sin estar en el Discord no tienes papeletas: mira el aviso de arriba.</p>' : ''}
-        <div class="pg-acc"><a class="btn btn-ghost btn-sm" href="/sorteo">Ver el sorteo</a><button class="btn btn-ghost btn-sm" type="button" data-editar>Cambiar mis datos</button></div>
+        <div class="pg-acc"><a class="btn btn-ghost btn-sm" href="#sorteo">Ver el sorteo</a><button class="btn btn-ghost btn-sm" type="button" data-editar>Cambiar mis datos</button></div>
       </div>
       <div class="pg-card">
         <h3>Tu enlace para invitar</h3>
@@ -153,9 +153,25 @@
       <p class="pg-nota">¿Ya no quieres participar? <button type="button" class="btn-link" data-borrar style="background:none;border:0;padding:0;color:var(--danger);cursor:pointer;font:inherit;text-decoration:underline">Borrar mi inscripción</button> (se borran tus datos de la campaña).</p>`;
   }
 
+  /* Pasos visibles de la página (1 Discord · 2 servidor de Discord · 3 datos):
+     se marcan según lo que ya tiene hecho quien visita. */
+  function pasos(d) {
+    const el = document.getElementById('ins-pasos');
+    if (!el) return;
+    const hecho = [!!(d && d.sesion), !!(d && d.en_discord === true), !!(d && d.inscripcion)];
+    const actual = hecho.indexOf(false);
+    el.querySelectorAll('[data-paso]').forEach((li) => {
+      const i = Number(li.dataset.paso);
+      li.classList.toggle('hecho', hecho[i]);
+      li.classList.toggle('actual', i === actual);
+    });
+    el.classList.toggle('completo', actual === -1);
+  }
+
   function pintar() {
     paraCuenta();
     const d = datos;
+    pasos(d);
     if (!d || d.publica === false || !d.promo) {
       root.innerHTML = `<div class="pg-vacio"><h2>La inscripción todavía no está abierta</h2><p>Únete al Discord para enterarte antes que nadie de cuándo abrimos.</p><a class="btn btn-discord" href="/invite" target="_blank" rel="noopener">${ICO.discord}Unirme al Discord</a></div>`;
       return;

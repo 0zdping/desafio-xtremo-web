@@ -43,7 +43,7 @@
     const cta = c
       ? ''
       : abierto
-        ? '<div class="pg-acc" style="margin:26px 0 8px"><a class="btn btn-primary" href="/postular#creador">Postularme como Creador</a></div>'
+        ? '<div class="pg-acc" style="margin:26px 0 8px"><a class="btn btn-primary" href="/comunidad?puesto=creador#postular">Postularme como Creador</a></div>'
         : '<p class="pg-aviso" style="max-width:760px;margin:0 0 26px"><b>Postulaciones cerradas por ahora.</b> Síguenos en las redes o en el Discord para saber cuándo abrimos.</p>';
     const fund = info && info.fundadores && info.fundadores.length
       ? `<h2 class="pg-h">Creadores fundadores</h2><div class="pg-acc">${info.fundadores

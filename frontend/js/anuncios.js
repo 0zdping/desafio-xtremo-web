@@ -71,7 +71,7 @@
     if (cat) p.set('cat', cat);
     else p.delete('cat');
     const qs = p.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
 
   chipsEl.addEventListener('click', (e) => {

@@ -1,21 +1,20 @@
 <!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
-<title>Wiki · Desafio Xtremo</title>
-<meta name="description" content="Wiki de Desafio Xtremo: mecánicas, normas y guías del evento. Se completa a medida que avanza el desarrollo.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Wiki · Desafio Xtremo">
-<meta property="og:description" content="Mecánicas, normas y guías del evento.">
-<meta property="og:image" content="https://desafioxtremo.site/api/og">
-<meta property="og:url" content="https://desafioxtremo.site/wiki.html">
-<meta property="og:site_name" content="Desafio Xtremo">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Wiki · Desafio Xtremo">
-<meta property="og:locale" content="es_ES">
-<link rel="canonical" href="https://desafioxtremo.site/wiki.html">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiki · Desafío Xtremo</title>
+<meta name="description" content="Wiki de Desafío Xtremo 2: cómo se juega, recursos, herramientas, fabricación, mesas de trabajo, construcción, armario, muerte, clanes, monedas, contratos y casino.">
 <meta name="theme-color" content="#090c0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wiki · Desafío Xtremo">
+<meta property="og:description" content="Todo lo que necesitas saber para sobrevivir en la isla, explicado paso a paso.">
+<meta property="og:image" content="https://desafioxtremo.site/api/og">
+<meta property="og:url" content="https://desafioxtremo.site/wiki">
+<meta property="og:site_name" content="Desafío Xtremo">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://desafioxtremo.site/wiki">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -24,9 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..900&family=Geist+Mono:wght@400..700&family=Silkscreen&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/content.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha512-xeUh+KxNyTufZOje++oQHstlMQ8/rpyzPuM+gjMFYK3z5ILJGE7l2NvYL+XfliKURMpBIKKp1XoPN/qswlSMFA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js" integrity="sha512-JatFEe90fJU2nrgf27fUz2hWRvdYrSlTEV8esFuqCtfiqWN8phkS1fUl/xCfYyrLDQcNf3YyS0V9hG7U4RHNmQ==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<link rel="stylesheet" href="/css/juego.css">
+<link rel="stylesheet" href="/css/wiki.css">
 </head>
 <body class="page-wiki">
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -37,15 +35,13 @@
 
 <header class="site-nav">
   <div class="container">
-    <a href="/" class="nav-logo" aria-label="Desafio Xtremo, inicio"><img src="/assets/wordmark.png" alt="Desafio Xtremo" width="148" height="20"></a>
+    <a href="/" class="nav-logo" aria-label="Desafío Xtremo, inicio"><img src="/assets/wordmark.png" alt="Desafío Xtremo" width="148" height="20"></a>
     <ul class="nav-links">
       <li><a href="/">Inicio</a></li>
-      <li><a href="/#recursos">El juego</a></li>
-      <li><a href="/wiki.html">Wiki</a></li>
-      <li><a href="/anuncios.html">Anuncios</a></li>
+      <li><a href="/wiki">Wiki</a></li>
+      <li><a href="/comunidad">Comunidad</a></li>
       <li><a href="/launcher">Launcher</a></li>
-      <li><a href="/tv">DX TV</a></li>
-      <li><a href="/equipo">Equipo</a></li>
+      <li><a href="/tienda">Tienda</a></li>
     </ul>
     <div class="nav-right">
       <div id="account-slot"></div>
@@ -57,74 +53,523 @@
 <div class="mobile-menu" id="mobile-menu">
   <nav aria-label="Menú móvil">
     <a href="/"><small>01</small>Inicio</a>
-    <a href="/#recursos"><small>02</small>El juego</a>
-    <a href="/wiki.html"><small>03</small>Wiki</a>
-    <a href="/anuncios.html"><small>04</small>Anuncios</a>
-    <a href="/equipo"><small>05</small>Equipo</a>
-    <a href="/launcher"><small>06</small>Launcher</a>
-    <a href="/tv"><small>07</small>DX TV</a>
-    <a href="/invite" target="_blank" rel="noopener"><small>08</small>Discord</a>
+    <a href="/wiki"><small>02</small>Wiki</a>
+    <a href="/comunidad"><small>03</small>Comunidad</a>
+    <a href="/launcher"><small>04</small>Launcher</a>
+    <a href="/tienda"><small>05</small>Tienda</a>
+    <a href="/invite" target="_blank" rel="noopener"><small>06</small>Discord</a>
   </nav>
   <div class="mobile-menu-account" id="mobile-account"></div>
 </div>
 
 <main id="main">
-  <section class="page-head" data-escena="isla">
+  <section class="page-head wk-head" data-escena="isla">
     <div class="container">
-      <p class="eyebrow" data-reveal="up">Guía del jugador</p>
-      <h1 data-split>Wiki</h1>
-      <p data-reveal="up" data-delay="0.1">Todo lo que necesitas saber para sobrevivir en la isla. Se va completando a medida que avanza el desarrollo.</p>
+      <p class="eyebrow" data-reveal="up">Wiki</p>
+      <h1 data-split>Todo lo que necesitas <span class="accent">para sobrevivir.</span></h1>
+      <p data-reveal="up" data-delay="0.1">Cada sistema del Desafío, explicado sin rodeos. Si es tu primera vez, empieza por <a href="#primeros-pasos">tus primeros minutos</a>.</p>
+      <div class="wk-search" data-reveal="up" data-delay="0.15" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="wk-q" placeholder="Busca: armario, botiquín, monedas, motopico…" autocomplete="off" aria-label="Buscar en la wiki">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <p class="wk-noresult" id="wk-noresult" hidden>No hay nada con esa palabra. Prueba con otra o pregunta en el <a href="/invite" target="_blank" rel="noopener">Discord</a>.</p>
     </div>
   </section>
 
-  <section class="container">
-    <div class="wiki-shell" id="wiki-shell">
-      <aside class="wiki-side" id="wiki-side" aria-label="Páginas de la wiki">
-        <button type="button" class="wiki-mobile-toggle" aria-expanded="false" aria-controls="wiki-nav">
-          <span>Páginas</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="wiki-nav" id="wiki-nav">
-          <label class="wiki-search">
-            <span class="sr-only">Buscar en la wiki</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input type="search" id="wiki-filter" placeholder="Buscar página…" autocomplete="off">
-            <kbd aria-hidden="true">/</kbd>
-          </label>
-          <nav id="wiki-links"></nav>
+  <div class="container wk-layout">
+    <nav class="wk-side" id="wk-side" aria-label="Secciones de la wiki">
+      <button type="button" class="wk-side-toggle" id="wk-side-toggle" aria-expanded="false" aria-controls="wk-side-list"><span>Secciones</span><b id="wk-side-current">Empezar</b></button>
+      <div class="wk-side-list" id="wk-side-list"></div>
+    </nav>
+
+    <article class="wk-content" id="wk-content">
+
+      <!-- ================= EMPEZAR ================= -->
+      <div class="wk-group" data-group="Empezar">
+
+      <section class="wk-sec" id="que-es" data-k="qué es rust minecraft evento conversión total gratis duración">
+        <h2>Qué es el Desafío Xtremo</h2>
+        <p class="wk-lead">Un evento de Minecraft por equipos que <b>se juega como Rust</b>. Del Rust coge la supervivencia: empiezas sin nada, consigues recursos de árboles y menas, construyes tu base por piezas, desbloqueas recetas con monedas y te juegas lo que llevas encima cada vez que mueres. De Minecraft coge el mundo, el estilo pixel art y la libertad de hacerlo todo dentro de un servidor.</p>
+        <div class="wk-quick">
+          <div><b>Gratis</b><span>y abierto a cualquier jugador</span></div>
+          <div><b>Java</b><span>premium o no premium</span></div>
+          <div><b>6</b><span>jugadores como máximo por clan</span></div>
+          <div><b>~5 días</b><span>de evento, unas 4 h diarias (previsto)</span></div>
         </div>
-      </aside>
+        <p>Es una conversión total: <b>no se colocan bloques, no hay mesa de crafteo ni minería normal</b>. Transmitir es opcional: no hace falta ser creador de contenido.</p>
+      </section>
 
-      <article class="wiki-article" id="wiki-article">
-        <div class="wiki-skeleton" aria-hidden="true">
-          <div class="skeleton" style="height:14px;width:30%"></div>
-          <div class="skeleton" style="height:44px;width:70%"></div>
-          <div class="skeleton" style="height:14px;width:100%"></div>
-          <div class="skeleton" style="height:14px;width:92%"></div>
-          <div class="skeleton" style="height:14px;width:96%"></div>
+      <section class="wk-sec" id="primeros-pasos" data-k="empezar principio inicio primeros pasos qué hago guía novato">
+        <h2>Tus primeros minutos</h2>
+        <p>Así suele ir el principio de una partida. No es obligatorio seguirlo, pero te ahorrará muertes tontas.</p>
+        <ol class="wk-steps">
+          <li><b>Despiertas solo, con una roca.</b> Apareces dormido en un punto al azar de la isla, lejos de tu equipo. Lo primero es explorar y reencontraros.</li>
+          <li><b>Tala y pica con la roca.</b> Mantén clic izquierdo sobre un árbol o una mena. Saca poco (10 de madera por árbol), pero nunca se rompe.</li>
+          <li><b>Fabrica hacha y pico de piedra</b> (30 de madera y 20 de piedra cada uno) desde el botón Crafteo del inventario. Sacan cuatro veces más.</li>
+          <li><b>Recoge tela</b> de las plantas que brillan con el aviso «RECOGER». Con 30 de tela haces vendas.</li>
+          <li><b>Pon un saco de dormir</b> en un sitio escondido. Si mueres, podrás volver ahí en vez de a un sitio al azar.</li>
+          <li><b>Levanta tu primera base</b> con plano y martillo, y protégela con un armario.</li>
+          <li><b>Haz tus contratos del día</b> desde el botón Misiones para ganar monedas y desbloquear recetas en la mesa de trabajo.</li>
+        </ol>
+        <p class="wk-note">Durante tus <b>4 primeras horas</b> de juego tienes 3 muertes sin tiempo de espera. Aprovéchalas para aprender.</p>
+      </section>
+
+      <section class="wk-sec" id="controles" data-k="controles teclas botones clic f agacharse shift comandos">
+        <h2>Controles</h2>
+        <table class="wk-table">
+          <thead><tr><th>Qué quieres hacer</th><th>Cómo</th></tr></thead>
+          <tbody>
+            <tr><td>Talar un árbol o picar una mena</td><td>Mantener <kbd>clic izquierdo</kbd> con la herramienta</td></tr>
+            <tr><td>Recoger tela</td><td><kbd>Clic</kbd> sobre la planta, sin herramienta</td></tr>
+            <tr><td>Abrir el crafteo, el clan, los contratos o el reciclador</td><td>Botones del inventario <kbd>E</kbd></td></tr>
+            <tr><td>Marcar una receta como favorita</td><td><kbd>Clic derecho</kbd> sobre ella en el crafteo</td></tr>
+            <tr><td>Girar un objeto antes de colocarlo</td><td><kbd>F</kbd></td></tr>
+            <tr><td>Colocar un objeto</td><td><kbd>Clic derecho</kbd></td></tr>
+            <tr><td>Reparar o mejorar una pieza</td><td><kbd>Clic derecho</kbd> con el martillo</td></tr>
+            <tr><td>Demoler una pieza (15 min tras ponerla)</td><td><kbd>Doble clic izquierdo</kbd> con el martillo</td></tr>
+            <tr><td>Recoger o mover un objeto colocado</td><td>Con el martillo: <kbd>clic derecho</kbd> lo recoge, <kbd>clic izquierdo</kbd> lo mueve</td></tr>
+            <tr><td>Cargar combustible</td><td><kbd>Agacharse</kbd> + <kbd>clic derecho</kbd> con la herramienta</td></tr>
+            <tr><td>Abrir la mochila</td><td><kbd>Agacharse</kbd> + <kbd>F</kbd>, o <code>/mochila</code></td></tr>
+            <tr><td>Revivir a un compañero</td><td><kbd>Agacharse</kbd> + mantener <kbd>clic izquierdo</kbd> 7 s</td></tr>
+            <tr><td>Rendirte estando tumbado</td><td>Mantener <kbd>agacharse</kbd> 5 s</td></tr>
+            <tr><td>Clan y chat de clan</td><td><code>/clan</code> y <code>/cc</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="wk-sec" id="inventario" data-k="inventario botones huecos seguros hueco mochila 200 monedas">
+        <h2>El inventario</h2>
+        <p>Tu inventario es propio del Desafío y tiene botones para todo lo importante:</p>
+        <figure class="wk-shot wk-shot-sm"><img src="/assets/juego/capturas/inventario.webp" alt="El inventario del Desafío con sus botones" width="522" height="422" loading="lazy" decoding="async"><figcaption>Así se ve el inventario. Al pasar por encima de un objeto ves su rareza y descripción.</figcaption></figure>
+        <div class="wk-items wk-items-4">
+          <div class="wk-item"><img class="px" src="/assets/juego/items/boton_crafteo.png" alt=""><b>Crafteo</b><span>Abre el menú de fabricación.</span></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/boton_clan.png" alt=""><b>Clan</b><span>Crea o gestiona tu clan.</span></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/boton_misiones.png" alt=""><b>Misiones</b><span>Fija, cambia y completa tus contratos.</span></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/boton_reciclar.png" alt=""><b>Reciclar</b><span>Recicla objetos para sacar materiales.</span></div>
         </div>
-      </article>
+        <ul class="facts">
+          <li><b>Hueco de mochila:</b> donde llevas tu mochila (ver <a href="#mochilas">Mochilas</a>).</li>
+          <li><b>2 huecos seguros:</b> lo que metas ahí no se pierde al morir. El primero lo tienes desde el principio; el segundo se desbloquea por <b>200 monedas</b>.</li>
+          <li>Las monedas <b>nunca</b> pueden ir en un hueco seguro.</li>
+        </ul>
+      </section>
+      </div>
 
-      <aside class="wiki-toc" id="wiki-toc" aria-label="En esta página" hidden>
-        <h2>En esta página</h2>
-        <ol id="wiki-toc-list"></ol>
-      </aside>
-    </div>
+      <!-- ================= RECURSOS ================= -->
+      <div class="wk-group" data-group="Recursos y herramientas">
 
-    <div class="empty-state" id="wiki-empty" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3-7 3V5z"/></svg>
-      <strong>Wiki en construcción</strong>
-      <span>Todavía no hay nada confirmado para mostrar aquí. Se irá completando con información real a medida que avance el servidor.</span>
-    </div>
-  </section>
+      <section class="wk-sec" id="recursos" data-k="recursos madera piedra metal mena tela nodos reaparecen 24 horas horno fundir">
+        <h2>Recursos básicos</h2>
+        <p>No hay bloques ni minería de Minecraft. Todo sale de cuatro recursos, que se apilan hasta 99:</p>
+        <div class="wk-items wk-items-4">
+          <div class="wk-item"><img class="px" src="/assets/juego/items/madera.png" alt=""><b>Madera</b><span>Talando árboles.</span></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/piedra.png" alt=""><b>Piedra</b><span>Picando menas de piedra.</span></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/mena_metal.png" alt=""><b>Mena de metal</b><span>Picando menas de metal. Se funde en un horno.</span></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/tela.png" alt=""><b>Tela</b><span>De plantas de tela, sin herramienta.</span></div>
+        </div>
+        <table class="wk-table">
+          <thead><tr><th>Recurso</th><th>Con piedra</th><th>Con nivel 2</th><th>Con eléctricas</th></tr></thead>
+          <tbody>
+            <tr><td>Madera por árbol</td><td>40</td><td>80</td><td>120</td></tr>
+            <tr><td>Piedra por mena</td><td>40</td><td>80</td><td>120</td></tr>
+            <tr><td>Mena de metal por mena</td><td>30</td><td>60</td><td>90</td></tr>
+            <tr><td>Tela por planta</td><td colspan="3">20, sin herramienta</td></tr>
+          </tbody>
+        </table>
+        <ul class="facts">
+          <li>El recurso sale <b>poco a poco</b> mientras talas o picas, y el progreso de cada árbol o mena se guarda si lo dejas a medias.</li>
+          <li>Las menas de piedra y de metal <b>encogen</b> en tres tamaños a medida que las picas.</li>
+          <li>Cada árbol, mena y planta <b>reaparece en su sitio 24 horas</b> después de agotarse.</li>
+          <li>La mena de metal <b>no es metal</b>: hay que fundirla en un <a href="#colocables">horno</a>.</li>
+        </ul>
+        <figure class="wk-shot"><img src="/assets/juego/capturas/talar-s.webp" srcset="/assets/juego/capturas/talar-s.webp 900w, /assets/juego/capturas/talar.webp 1600w" sizes="(max-width:900px) 100vw, 820px" alt="Talando un árbol" width="1600" height="856" loading="lazy" decoding="async"><figcaption>Talando: abajo, la barra con el progreso del árbol.</figcaption></figure>
+        <figure class="wk-shot"><img src="/assets/juego/capturas/tela-s.webp" srcset="/assets/juego/capturas/tela-s.webp 900w, /assets/juego/capturas/tela.webp 1600w" sizes="(max-width:900px) 100vw, 820px" alt="Planta de tela con el aviso RECOGER" width="1600" height="856" loading="lazy" decoding="async"><figcaption>Una planta de tela: brilla y te avisa con «RECOGER».</figcaption></figure>
+        <figure class="wk-shot"><img src="/assets/juego/capturas/picar-s.webp" srcset="/assets/juego/capturas/picar-s.webp 900w, /assets/juego/capturas/picar.webp 1600w" sizes="(max-width:900px) 100vw, 820px" alt="Picando una mena de piedra con el motopico" width="1600" height="856" loading="lazy" decoding="async"><figcaption>Una mena de piedra en el mundo, picada con el motopico.</figcaption></figure>
+      </section>
+
+      <section class="wk-sec" id="herramientas" data-k="herramientas roca pico hacha picahielos martillo motopico sierra eléctrica antorcha velocidad durabilidad rareza">
+        <h2>Herramientas</h2>
+        <p>Cuanto mejor la herramienta, más rápido y más recursos por nodo.</p>
+        <div class="wk-tools">
+          <div class="wk-tool"><img src="/assets/juego/items/roca.png" alt=""><div><b>Roca</b><span class="r-comun">Común</span><p>15 s por nodo · No se rompe · Saca 10 madera, 10 piedra o 7 mena. Te la dan al entrar.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/hacha_piedra.png" alt=""><div><b>Hacha de piedra</b><span class="r-comun">Común</span><p>10 s · Durabilidad 100 · Saca 40. Receta: 30 madera y 20 piedra.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/pico_piedra.png" alt=""><div><b>Pico de piedra</b><span class="r-comun">Común</span><p>10 s · Durabilidad 100 · Saca 40 piedra o 30 mena. Receta: 30 madera y 20 piedra.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/hacha.png" alt=""><div><b>Hacha</b><span class="r-raro">Raro</span><p>6 s · Durabilidad 200 · Saca 80. Mesa de nivel 2 y 200 metal.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/picahielos.png" alt=""><div><b>Picahielos</b><span class="r-raro">Raro</span><p>6 s · Durabilidad 200 · Saca 80 piedra o 60 mena. Mesa de nivel 2 y 200 metal.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/sierra.png" alt=""><div><b>Sierra eléctrica</b><span class="r-epico">Épico</span><p>6 s · Usa combustible · Saca 120. Mesa de nivel 3 y 1000 metal.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/motopico.png" alt=""><div><b>Motopico</b><span class="r-epico">Épico</span><p>6 s · Usa combustible · Saca 120 piedra o 90 mena. Mesa de nivel 3 y 1000 metal.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/antorcha.png" alt=""><div><b>Antorcha</b><span class="r-comun">Común</span><p>Da luz mientras la llevas en la mano. No se puede colocar. Receta: 20 madera.</p></div></div>
+        </div>
+        <p class="wk-note">Los valores de las recetas pueden ajustarse antes de la apertura: en el juego verás siempre los actuales.</p>
+      </section>
+
+      <section class="wk-sec" id="desgaste" data-k="desgaste durabilidad combustible gasolina depósito cargar">
+        <h2>Desgaste y combustible</h2>
+        <ul class="facts">
+          <li>Las herramientas pierden durabilidad <b>poco a poco mientras trabajan</b>, no de golpe al acabar. Las de piedra dan para unos 10 árboles o menas; las de nivel 2, para unos 25.</li>
+          <li>La roca y las herramientas eléctricas <b>no se desgastan</b>.</li>
+          <li>La sierra eléctrica y el motopico gastan <b>combustible</b>: tienen un depósito de 50 y salen de fábrica vacíos. Sin combustible no funcionan, pero tampoco se rompen.</li>
+          <li>Para cargarlas: <kbd>agacharse</kbd> + <kbd>clic derecho</kbd>.</li>
+        </ul>
+        <div class="wk-items wk-items-2"><div class="wk-item wk-item-row"><img class="px" src="/assets/juego/items/combustible.png" alt=""><div><b>Combustible</b><span>Da uso a las máquinas, como el motopico.</span></div></div></div>
+      </section>
+
+      <section class="wk-sec" id="componentes" data-k="componentes explosivos plástico batería cables cobre cuerda muelle kit costura mecánicos eléctricos piezas armas">
+        <h2>Componentes</h2>
+        <p>Materiales para las recetas avanzadas.</p>
+        <div class="wk-items wk-items-6">
+          <div class="wk-item"><img class="px" src="/assets/juego/items/componentes_mecanicos.png" alt=""><b>Componentes mecánicos</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/componentes_electricos.png" alt=""><b>Componentes eléctricos</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/kit_costura.png" alt=""><b>Kit de costura</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/cuerda.png" alt=""><b>Cuerda</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/muelle.png" alt=""><b>Muelle</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/cables_cobre.png" alt=""><b>Cables de cobre</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/bateria.png" alt=""><b>Batería</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/plastico.png" alt=""><b>Plástico</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/explosivos.png" alt=""><b>Explosivos</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/piezas_armas_sencillas.png" alt=""><b>Piezas de armas sencillas</b></div>
+          <div class="wk-item"><img class="px" src="/assets/juego/items/piezas_armas_avanzadas.png" alt=""><b>Piezas de armas avanzadas</b></div>
+        </div>
+      </section>
+      </div>
+
+      <!-- ================= FABRICACIÓN ================= -->
+      <div class="wk-group" data-group="Fabricación">
+
+      <section class="wk-sec" id="crafteo" data-k="crafteo fabricar fabricación menú ver todo pestañas favoritas cola cancelar">
+        <h2>Crafteo</h2>
+        <p>No hay mesa de crafteo: se fabrica desde el <b>botón Crafteo</b> del inventario.</p>
+        <ul class="facts">
+          <li>El menú te enseña <b>solo lo que ya puedes fabricar</b> con lo que llevas.</li>
+          <li>El botón verde <b>«Ver todo»</b> abre el catálogo completo por pestañas: Herramientas, Construcción, Almacén, Mesas y hornos, Descanso y Electricidad.</li>
+          <li>El botón azul filtra tus <b>favoritas</b>. Para marcar una, <kbd>clic derecho</kbd> sobre ella.</li>
+          <li>Al elegir una receta entra en una <b>cola</b> y tarda unos segundos; lo ves en la barra de acción. Si la cancelas, recuperas los materiales.</li>
+          <li>Las recetas de los árboles de las mesas solo aparecen después de desbloquearlas, y para fabricarlas tienes que estar <b>cerca de una mesa</b> de su nivel o superior.</li>
+        </ul>
+      </section>
+
+      <section class="wk-sec" id="reciclador" data-k="reciclar reciclador desmontar devolver materiales 50">
+        <h2>Reciclador</h2>
+        <p>El <b>botón rojo</b> del inventario. Metes un objeto, ves qué te devuelve y confirmas con ✔.</p>
+        <ul class="facts">
+          <li>Devuelve el <b>50 % de su receta</b>, multiplicado por la durabilidad que le quede (redondeando hacia abajo).</li>
+          <li>Solo sirve para objetos que tengan receta.</li>
+          <li>Si lo que devuelve no te cabe en el inventario, cae al suelo.</li>
+        </ul>
+      </section>
+
+      <section class="wk-sec" id="mesas" data-k="mesa de trabajo nivel 1 2 3 árbol recetas desbloquear monedas fragmentos plano básico avanzado">
+        <h2>Mesas de trabajo</h2>
+        <p>Hay tres mesas de trabajo, de nivel 1, 2 y 3, que se colocan en el mundo y se usan de cerca. Cada una tiene un <b>árbol de recetas</b> como el de Rust.</p>
+        <div class="wk-benches">
+          <div class="wk-bench" style="--arbol:url(/assets/juego/menus/arbol_madera.png)"><img src="/assets/juego/items/mesa_1.png" alt=""><b>Nivel 1</b><span>Sin requisitos</span><p><span class="cost"><img class="px" src="/assets/juego/items/madera.png" alt="">200</span><span class="cost"><img class="px" src="/assets/juego/items/metal.png" alt="">50</span></p></div>
+          <div class="wk-bench" style="--arbol:url(/assets/juego/menus/arbol_chapa.png)"><img src="/assets/juego/items/mesa_2.png" alt=""><b>Nivel 2</b><span>Necesitas una mesa de nivel 1</span><p><span class="cost"><img class="px" src="/assets/juego/items/fragmento_plano_basico.png" alt="">5</span><span class="cost"><img class="px" src="/assets/juego/items/metal.png" alt="">500</span></p></div>
+          <div class="wk-bench" style="--arbol:url(/assets/juego/menus/arbol_militar.png)"><img src="/assets/juego/items/mesa_3.png" alt=""><b>Nivel 3</b><span>Necesitas una mesa de nivel 2</span><p><span class="cost"><img class="px" src="/assets/juego/items/fragmento_plano_avanzado.png" alt="">5</span><span class="cost"><img class="px" src="/assets/juego/items/metal.png" alt="">1000</span></p></div>
+        </div>
+        <h3>Cómo funciona el árbol</h3>
+        <ul class="facts">
+          <li>Las recetas del árbol están <b>ocultas</b> hasta que las desbloqueas.</li>
+          <li>Cada receta se desbloquea <b>una sola vez, solo para ti</b>, pagando monedas. Desde ese momento queda siempre en tu menú de crafteo.</li>
+          <li>Una receta puede colgar de varias ramas: basta con tener desbloqueada <b>cualquiera</b> de ellas.</li>
+          <li>Los <b>fragmentos de plano</b> básicos y avanzados se ganan, entre otras formas, con los <a href="#contratos">contratos</a> difíciles y de clan.</li>
+        </ul>
+        <div class="wk-items wk-items-2">
+          <div class="wk-item wk-item-row"><img class="px" src="/assets/juego/items/fragmento_plano_basico.png" alt=""><div><b>Fragmento de plano básico</b><span>Para la mesa de nivel 2.</span></div></div>
+          <div class="wk-item wk-item-row"><img class="px" src="/assets/juego/items/fragmento_plano_avanzado.png" alt=""><div><b>Fragmento de plano avanzado</b><span>Para la mesa de nivel 3.</span></div></div>
+        </div>
+      </section>
+
+      <section class="wk-sec" id="investigacion" data-k="mesa investigación investigar aprender receta objeto encontrado">
+        <h2>Mesa de investigación</h2>
+        <div class="wk-feature"><img src="/assets/juego/items/mesa_investigacion.png" alt=""><div>
+          <p>Como en Rust: metes un objeto que hayas encontrado y pagas <b>lo mismo que cuesta su receta en el árbol</b>. En 10 segundos aprendes la receta, y el objeto se gasta.</p>
+          <ul class="facts"><li>Puedes investigar cualquier cosa de un árbol <b>sin tener la rama anterior</b>.</li><li>Para fabricar lo aprendido sigues necesitando la mesa del nivel que toque.</li></ul>
+          <p class="wk-tag"><span class="r-raro">Rara</span></p>
+        </div></div>
+      </section>
+
+      <section class="wk-sec" id="reparacion" data-k="mesa reparación reparar durabilidad 10">
+        <h2>Mesa de reparación</h2>
+        <div class="wk-feature"><img src="/assets/juego/items/mesa_reparacion.png" alt=""><div>
+          <p>Repara <b>al instante</b> cualquier objeto con durabilidad. Pagas en los mismos materiales de su receta, en proporción al daño (como mucho un 20 % de la receta).</p>
+          <ul class="facts"><li>A cambio, cada reparación le quita <b>un 10 % de durabilidad máxima</b> al objeto.</li><li>Receta: 50 madera y 10 metal, en el árbol de la mesa de nivel 1.</li></ul>
+          <p class="wk-tag"><span class="r-comun">Común</span></p>
+        </div></div>
+      </section>
+
+      <section class="wk-sec" id="ingenieria" data-k="mesa ingeniería electricidad eléctrica árbol puertas garaje torreta sensores radios interruptor">
+        <h2>Mesa de ingeniería y electricidad</h2>
+        <div class="wk-feature"><img src="/assets/juego/items/mesa_ingenieria.png" alt=""><div>
+          <p>Una mesa aparte (no es un cuarto nivel) con su propio <b>árbol de Electricidad</b>. Lo que desbloqueas aparece en la pestaña «Electricidad» del crafteo y solo se fabrica cerca de esta mesa.</p>
+          <ul class="facts"><li>Aparatos que se conectan entre sí: sensores, torretas, puertas eléctricas, <b>puertas de garaje</b>, fundición eléctrica, botones, interruptores y más.</li><li>También hay <b>radios</b> conectadas al chat de voz.</li><li>Receta: 300 madera, 100 metal, 2 componentes mecánicos y 2 eléctricos, en el árbol de la mesa de nivel 2.</li></ul>
+          <p class="wk-tag"><span class="r-raro">Rara</span></p>
+        </div></div>
+      </section>
+      </div>
+
+      <!-- ================= CONSTRUCCIÓN ================= -->
+      <div class="wk-group" data-group="Construcción">
+
+      <section class="wk-sec" id="construccion" data-k="construcción construir plano martillo piezas suelo pared tejado escalera marco puerta ventana mejorar madera piedra metal vida reparar demoler">
+        <h2>Construcción</h2>
+        <div class="wk-items wk-items-2">
+          <div class="wk-item wk-item-row"><img class="px" src="/assets/juego/items/plano.png" alt=""><div><b>Plano</b><span>Eliges la pieza, ves la vista previa y la colocas.</span></div></div>
+          <div class="wk-item wk-item-row"><img class="px" src="/assets/juego/items/martillo.png" alt=""><div><b>Martillo</b><span>Repara, mejora y demuele.</span></div></div>
+        </div>
+        <figure class="wk-shot"><img src="/assets/juego/capturas/construir-s.webp" srcset="/assets/juego/capturas/construir-s.webp 900w, /assets/juego/capturas/construir.webp 1600w" sizes="(max-width:900px) 100vw, 820px" alt="Vista previa en rojo de piezas de suelo" width="1600" height="856" loading="lazy" decoding="async"><figcaption>La vista previa del plano. En rojo, ahí no se puede colocar.</figcaption></figure>
+        <ul class="facts">
+          <li>Piezas: <b>suelo, pared, tejado, medio suelo, escalera, marco de puerta y marco de ventana</b>. Encajan solas entre sí, como en Rust.</li>
+          <li>Todo empieza en madera, y puedes levantar otro piso encima del tejado.</li>
+          <li><b>Clic derecho</b> con el martillo: si la pieza está dañada la repara; si está entera, la <b>mejora</b> (madera, piedra, metal).</li>
+          <li><b>Doble clic izquierdo</b> la demuele, pero solo en los <b>15 minutos</b> siguientes a colocarla o mejorarla. Las puertas se pueden quitar siempre.</li>
+          <li>Reparar cuesta la mitad del coste de su nivel, en proporción a la vida que falta, y no se puede hacer hasta 30 s después de recibir daño.</li>
+        </ul>
+        <table class="wk-table">
+          <thead><tr><th>Material</th><th>Vida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wk-ic"><img class="px" src="/assets/juego/items/madera.png" alt="">Madera</span></td><td>250</td></tr>
+            <tr><td><span class="wk-ic"><img class="px" src="/assets/juego/items/piedra.png" alt="">Piedra</span></td><td>500</td></tr>
+            <tr><td><span class="wk-ic"><img class="px" src="/assets/juego/items/metal.png" alt="">Metal</span></td><td>1000</td></tr>
+          </tbody>
+        </table>
+        <p>La vida de una pieza se ve al mirarla con el martillo.</p>
+      </section>
+
+      <section class="wk-sec" id="puertas" data-k="puertas puerta doble madera chapa garaje abrir autorizados">
+        <h2>Puertas</h2>
+        <ul class="facts">
+          <li>Las puertas son dobles y van en los <b>marcos de puerta</b>. Se mejoran de madera (200 de vida) a chapa (250).</li>
+          <li>Solo las abren los <b>autorizados del armario</b>.</li>
+          <li>Con la <a href="#ingenieria">mesa de ingeniería</a> también hay puertas de garaje, que van en los marcos de puerta.</li>
+        </ul>
+      </section>
+
+      <section class="wk-sec" id="armario" data-k="armario proteger base radio 30 autorizados lista alquiler 2 horas caer decaer">
+        <h2>Armario</h2>
+        <div class="wk-feature"><img src="/assets/juego/items/armario.png" alt=""><div>
+          <p>Protege tu base en un radio de <b>30 bloques</b> a tu alrededor, de arriba abajo. Solo puede haber uno por zona. Se abre con <kbd>clic derecho</kbd> sin el martillo.</p>
+        </div></div>
+        <h3>Autorizados</h3>
+        <ul class="facts">
+          <li>Al ponerlo entra tu clan. Cualquiera de la lista puede autorizar a quien tenga al lado, quitar a alguien o vaciar la lista.</li>
+          <li>Quien sale del clan <b>sigue autorizado</b> hasta que lo quitéis.</li>
+          <li>En la zona de un armario ajeno no se puede construir ni colocar nada, salvo la <a href="#colocables">escalera de mano</a>.</li>
+        </ul>
+        <h3>Alquiler</h3>
+        <p>El armario guarda madera, piedra y metal y, <b>cada 2 horas</b>, cobra según el tamaño de tu base. En su menú ves «Protegido durante X h».</p>
+        <p>Si no está pagado, las piezas pierden vida aunque no haya nadie cerca:</p>
+        <table class="wk-table">
+          <thead><tr><th>Pieza</th><th>Tarda en caer</th></tr></thead>
+          <tbody><tr><td>Madera</td><td>3 horas</td></tr><tr><td>Piedra</td><td>5 horas</td></tr><tr><td>Metal</td><td>8 horas</td></tr></tbody>
+        </table>
+        <p class="wk-note">Cuando cae una pieza, <b>cae todo lo que se apoya en ella</b>.</p>
+      </section>
+
+      <section class="wk-sec" id="colocables" data-k="colocables cajas caja pequeña grande horno fundir carbón horno grande escalera de mano barricada girar f">
+        <h2>Objetos que se colocan</h2>
+        <p>Todos funcionan igual: con el objeto en la mano ves una vista previa, <kbd>F</kbd> lo gira y <kbd>clic derecho</kbd> lo coloca. Con el martillo, <kbd>clic derecho</kbd> lo recoge y <kbd>clic izquierdo</kbd> lo mueve.</p>
+        <div class="wk-tools">
+          <div class="wk-tool"><img src="/assets/juego/items/caja_pequena.png" alt=""><div><b>Caja pequeña</b><p>9 huecos. Sin candado: la abre cualquiera. Solo se recoge vacía.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/caja_grande.png" alt=""><div><b>Caja grande</b><p>27 huecos. Ocupa 2 bloques. Sin candado.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/horno.png" alt=""><div><b>Horno</b><p>Funde la mena de metal en metal quemando madera, y suelta carbón. Sigue fundiendo aunque te vayas. Se apaga solo sin madera o sin menas.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/horno_grande.png" alt=""><div><b>Horno grande</b><p>Ocupa 3×3 bloques y funde 5 menas a la vez.</p></div></div>
+          <div class="wk-tool"><img class="px" src="/assets/juego/items/escalera.png" alt=""><div><b>Escalera de mano</b><p>Se engancha al lateral de cualquier bloque, también en paredes enemigas, y baja hasta 4 tramos. Es lo único que se puede colocar en la zona de un armario ajeno. Tiene 6 de vida.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/barricada.png" alt=""><div><b>Barricada</b><p>No se puede poner en el agua, ni encima de otra, ni en la zona de un armario ajeno.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/saco.png" alt=""><div><b>Saco de dormir</b><p>Tu punto de aparición. Ver <a href="#reaparicion">Reaparición</a>.</p></div></div>
+        </div>
+      </section>
+      </div>
+
+      <!-- ================= SUPERVIVENCIA ================= -->
+      <div class="wk-group" data-group="Supervivencia">
+
+      <section class="wk-sec" id="muerte" data-k="muerte morir tumbado revivir rematar rendirse cuerpo saquear botín">
+        <h2>Muerte</h2>
+        <ol class="wk-steps">
+          <li><b>Tumbado.</b> Un golpe mortal no te mata al momento: te deja en el suelo 30 segundos. Puedes arrastrarte, pero no pegar ni usar nada.</li>
+          <li><b>Revivir.</b> Un compañero se agacha a menos de 3 bloques y mantiene clic izquierdo sobre ti 7 segundos. Te levantas con 3 corazones.</li>
+          <li><b>Rematar o rendirse.</b> Cualquier golpe mientras estás tumbado te remata. También puedes rendirte manteniendo agacharte 5 segundos. Desconectarte estando tumbado cuenta como morir.</li>
+          <li><b>Tu cuerpo.</b> Al morir, tu cuerpo se queda en el suelo con todo lo que llevabas, y cualquiera puede saquearlo. Solo conservas tus huecos seguros.</li>
+        </ol>
+      </section>
+
+      <section class="wk-sec" id="reaparicion" data-k="reaparición reaparecer espera tiempo lobby sacos de dormir 15 aleatorio">
+        <h2>Reaparición</h2>
+        <p>Después de morir esperas en el lobby. El tiempo depende de cuántas veces hayas muerto ese día:</p>
+        <table class="wk-table">
+          <thead><tr><th>Muerte del día</th><th>Espera</th></tr></thead>
+          <tbody><tr><td>1.ª</td><td>15 minutos</td></tr><tr><td>2.ª</td><td>30 minutos</td></tr><tr><td>3.ª</td><td>45 minutos</td></tr><tr><td>4.ª</td><td>1 hora</td></tr><tr><td>5.ª o más</td><td>2 horas</td></tr></tbody>
+        </table>
+        <p class="wk-note">En tus <b>4 primeras horas</b> de juego tienes 3 muertes sin espera.</p>
+        <h3>Sacos de dormir</h3>
+        <div class="wk-feature"><img src="/assets/juego/items/saco.png" alt=""><div>
+          <ul class="facts">
+            <li>Puedes tener hasta <b>15 sacos</b> colocados. Se pueden renombrar y regalar a otro jugador.</li>
+            <li>Al volver, eliges en qué saco despertar o en un <b>sitio al azar</b> de la isla (fuera del agua, de las bases y de los armarios ajenos).</li>
+            <li>Mientras eliges eres invisible, no te puedes mover y no recibes daño.</li>
+            <li>Sin ningún saco, apareces en un sitio al azar.</li>
+          </ul>
+        </div></div>
+      </section>
+
+      <section class="wk-sec" id="medicina" data-k="medicina curar vendas botiquín corazones tela kit costura">
+        <h2>Medicina</h2>
+        <div class="wk-tools">
+          <div class="wk-tool"><img class="px" src="/assets/juego/items/vendas.png" alt=""><div><b>Vendas</b><p>30 de tela. Tardan 2 segundos y curan 3 corazones.</p></div></div>
+          <div class="wk-tool"><img class="px" src="/assets/juego/items/botiquin.png" alt=""><div><b>Botiquín</b><p>100 de tela y un kit de costura, en el árbol de la mesa de nivel 1.</p></div></div>
+        </div>
+        <table class="wk-table">
+          <thead><tr><th>Usas el botiquín…</th><th>Qué pasa</th></tr></thead>
+          <tbody>
+            <tr><td>En ti mismo</td><td>Tarda 5 s y cura 8 corazones en 10 s.</td></tr>
+            <tr><td>En un compañero tumbado</td><td>Tarda 3 s y lo levanta con 6 corazones.</td></tr>
+            <tr><td>En el cuerpo de alguien de tu clan que está esperando</td><td>Mantienes clic derecho 5 s y lo traes desde el lobby sin esperar: aparece en su cuerpo, con lo que quede en él y la vida llena.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="wk-sec" id="desconexion" data-k="desconexión desconectarse salir dormido offline">
+        <h2>Si te desconectas</h2>
+        <p>Tu cuerpo se queda <b>dormido en el mundo</b>. Se puede saquear y matar, y si lo matan, su botín pasa a un cuerpo normal. Desconéctate siempre en un sitio seguro.</p>
+      </section>
+      </div>
+
+      <!-- ================= CLAN ================= -->
+      <div class="wk-group" data-group="Clan y equipo">
+
+      <section class="wk-sec" id="clanes" data-k="clanes clan 6 jugadores siglas color estandarte chat cc rangos fundador oficial miembro invitar fuego amigo">
+        <h2>Clanes</h2>
+        <ul class="facts">
+          <li>Como máximo <b>6 jugadores</b> por clan.</li>
+          <li>Se gestionan con el botón Clan del inventario o con <code>/clan</code>. Al crearlo eliges nombre, siglas, descripción y color.</li>
+          <li>Cada clan tiene un <b>estandarte</b> (editor de 6 capas), un <b>chat propio</b> con <code>/cc</code> y sus siglas en el chat general.</li>
+          <li>Rangos: <b>fundador, oficial y miembro</b>, con permisos para invitar, expulsar, editar, abrir puertas, mejorar y demoler.</li>
+          <li>Las invitaciones llegan al chat con botones [ACEPTAR] y [RECHAZAR] y caducan a los 120 segundos. No puedes entrar en un clan lleno ni si ya estás en otro.</li>
+          <li>El <b>fuego amigo está siempre activado</b>.</li>
+        </ul>
+      </section>
+
+      <section class="wk-sec" id="mochilas" data-k="mochilas mochila pequeña grande huecos espalda">
+        <h2>Mochilas</h2>
+        <div class="wk-tools">
+          <div class="wk-tool"><img src="/assets/juego/items/mochila_pequena.png" alt=""><div><b>Mochila pequeña</b><span class="r-comun">Común</span><p>9 huecos.</p></div></div>
+          <div class="wk-tool"><img src="/assets/juego/items/mochila_grande.png" alt=""><div><b>Mochila grande</b><span class="r-raro">Rara</span><p>18 huecos.</p></div></div>
+        </div>
+        <ul class="facts">
+          <li>Se llevan en el hueco de mochila del inventario y <b>se ven en tu espalda</b>.</li>
+          <li>Se abren con <kbd>clic derecho</kbd> en su hueco, con <code>/mochila</code> o <kbd>agachado</kbd> + <kbd>F</kbd>.</li>
+          <li>No se pueden meter mochilas dentro de mochilas.</li>
+          <li>Al morir <b>se pierden con todo lo que llevan dentro</b>.</li>
+        </ul>
+      </section>
+
+      <section class="wk-sec" id="voz" data-k="voz chat de voz radio walkie hablar">
+        <h2>Chat de voz</h2>
+        <p>El servidor tiene chat de voz de proximidad: oyes a quien tienes cerca. Con las <b>radios</b> de la <a href="#ingenieria">mesa de ingeniería</a> puedes hablar a distancia con tu gente.</p>
+      </section>
+      </div>
+
+      <!-- ================= ECONOMÍA ================= -->
+      <div class="wk-group" data-group="Economía">
+
+      <section class="wk-sec" id="monedas" data-k="monedas dinero moneda perder morir huecos seguros para qué sirven">
+        <h2>Monedas</h2>
+        <div class="wk-feature"><img class="px" src="/assets/juego/items/moneda.png" alt=""><div>
+          <p>Las monedas son el dinero del servidor. Son un <b>objeto físico</b> que llevas encima: se apilan hasta 99, <b>se pierden al morir</b> y no pueden ir en los huecos seguros. Si te pagan y no te caben, caen al suelo.</p>
+        </div></div>
+        <h3>Para qué sirven</h3>
+        <ul class="facts">
+          <li>Desbloquear recetas de los <a href="#mesas">árboles de las mesas</a>.</li>
+          <li><a href="#investigacion">Investigar</a> objetos.</li>
+          <li>Jugar en el <a href="#casino">casino</a>.</li>
+          <li>Cambiar <a href="#contratos">contratos</a>.</li>
+          <li>Desbloquear el segundo hueco seguro (200).</li>
+        </ul>
+        <p>Se ganan sobre todo con los contratos.</p>
+      </section>
+
+      <section class="wk-sec" id="contratos" data-k="contratos misiones diarias difícil clan tablón cobrar cambiar recompensas fragmentos medianoche">
+        <h2>Contratos</h2>
+        <p>Tus misiones del día. Se abren con el <b>botón Misiones</b> o en un tablón del mundo, con forma de libro de supervivencia.</p>
+        <figure class="wk-shot wk-shot-sm"><img src="/assets/juego/capturas/contratos.webp" alt="El libro de contratos" width="514" height="501" loading="lazy" decoding="async"><figcaption>El libro de contratos: diarios, difícil y de clan.</figcaption></figure>
+        <div class="wk-quick wk-quick-3">
+          <div><b>3</b><span>contratos diarios</span></div>
+          <div><b>1</b><span>difícil</span></div>
+          <div><b>1</b><span>de clan, compartido</span></div>
+        </div>
+        <ul class="facts">
+          <li>Se renuevan a <b>medianoche, hora de España</b>. El de clan se reparte según lo que aporta cada miembro.</li>
+          <li>Tipos: recolectar, entregar, fabricar o fundir, construir o mejorar, y abrir cajas.</li>
+          <li>Pagan monedas; los difíciles y los de clan dan también <b>fragmentos de plano</b>. Cada día del evento, cantidades y recompensas suben un 20 %.</li>
+          <li>Hay que ir a <b>cobrarlos</b>: no se cobran solos.</li>
+          <li>Cambiar un contrato: uno gratis al día y después 3, 5 y 10 monedas (se reinicia a medianoche).</li>
+          <li>Puedes marcar hasta 3 para verlos en un panel en la esquina superior izquierda. <kbd>Clic izquierdo</kbd> marca, <kbd>clic derecho</kbd> cambia y, cuando está completo, clic para cobrar.</li>
+        </ul>
+      </section>
+
+      <section class="wk-sec" id="casino" data-k="casino blackjack tragaperras ruleta apostar fichas jugar sentado">
+        <h2>Casino</h2>
+        <p>Se juega <b>sentado, en el mundo</b>, sin menús: botones 3D y teclas (<kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>Espacio</kbd>, y <kbd>Shift</kbd> para levantarte). Se apuesta con fichas y con las monedas que lleves.</p>
+        <table class="wk-table">
+          <thead><tr><th>Juego</th><th>Cómo es</th></tr></thead>
+          <tbody>
+            <tr><td>Blackjack</td><td>Mesa de 4 jugadores, 15 s para apostar. El blackjack paga ×2,5. La banca pide con 17 blando y se baraja en cada mano.</td></tr>
+            <tr><td>Tragaperras</td><td>3 rodillos con los componentes como símbolos. El premio gordo son 3 explosivos. Botón AUTO ×10.</td></tr>
+            <tr><td>Ruleta</td><td>Rueda gigante en la pared, compartida por todos, como la de Rust: 25 casillas ×1, ×3, ×5, ×10 y ×20. Gira cada 45 s, máximo 25 por tirada.</td></tr>
+          </tbody>
+        </table>
+        <p class="wk-note">El casino <b>no es zona segura</b>: al salir te pueden asaltar.</p>
+      </section>
+
+      <section class="wk-sec" id="cajas" data-k="cajas de botín botín loot militar élite jaula comida médica herramientas airdrop paracaídas rellenan">
+        <h2>Cajas de botín y airdrops</h2>
+        <p>Hay cajas de botín en puntos fijos del mapa. Se abren al instante y su contenido es <b>compartido</b>: lo que coge uno ya no lo encuentra el siguiente. Se rellenan solas.</p>
+        <div class="wk-crates">
+          <figure><img src="/assets/juego/items/caja_botin.png" alt=""><figcaption><b>Caja</b><span>10 min</span></figcaption></figure>
+          <figure><img src="/assets/juego/items/caja_lootbox.png" alt=""><figcaption><b>Caja de botín</b></figcaption></figure>
+          <figure><img src="/assets/juego/items/caja_comida.png" alt=""><figcaption><b>Caja de comida</b><span>15 min</span></figcaption></figure>
+          <figure><img src="/assets/juego/items/caja_medica.png" alt=""><figcaption><b>Caja médica</b><span>15 min</span></figcaption></figure>
+          <figure><img src="/assets/juego/items/caja_herramientas.png" alt=""><figcaption><b>Caja de herramientas</b><span>15 min</span></figcaption></figure>
+          <figure><img src="/assets/juego/items/caja_militar.png" alt=""><figcaption><b>Caja militar</b><span>20 min</span></figcaption></figure>
+          <figure><img src="/assets/juego/items/caja_elite.png" alt=""><figcaption><b>Caja de élite</b><span>30 min</span></figcaption></figure>
+          <figure><img src="/assets/juego/items/jaula.png" alt=""><figcaption><b>Jaula</b><span>30 min</span></figcaption></figure>
+        </div>
+        <p>Los <b>airdrops</b> caen en paracaídas y usan estas mismas cajas.</p>
+      </section>
+      </div>
+
+      <!-- ================= OTROS ================= -->
+      <div class="wk-group" data-group="Más">
+
+      <section class="wk-sec" id="rarezas" data-k="rarezas rareza común raro épico legendario mítico">
+        <h2>Rarezas</h2>
+        <p>Cada objeto tiene una rareza, con su propio estilo de descripción en el juego:</p>
+        <div class="wk-rar"><span class="r-comun">Común</span><span class="r-raro">Raro</span><span class="r-epico">Épico</span><span class="r-legendario">Legendario</span><span class="r-mitico">Mítico</span></div>
+      </section>
+
+      <section class="wk-sec" id="faq" data-k="preguntas frecuentes faq dudas premium launcher gratis fecha">
+        <h2>Preguntas frecuentes</h2>
+        <details class="wk-faq"><summary>¿Cuesta algo?</summary><p>No. Inscribirse y jugar es gratis.</p></details>
+        <details class="wk-faq"><summary>¿Necesito Minecraft original?</summary><p>No. Sirve una cuenta de Minecraft: Java Edition premium o no premium.</p></details>
+        <details class="wk-faq"><summary>¿Tengo que usar el launcher del Desafío?</summary><p>Es opcional. Puedes ver lo que aporta en la página del <a href="/launcher">launcher</a>.</p></details>
+        <details class="wk-faq"><summary>¿Tengo que hacer directo o tener canal?</summary><p>No. Transmitir es totalmente opcional.</p></details>
+        <details class="wk-faq"><summary>¿Puedo jugar sin clan?</summary><p>Sí, aunque es más difícil: nadie te podrá levantar si caes. Los clanes son de hasta 6 jugadores.</p></details>
+        <details class="wk-faq"><summary>¿Cómo me apunto?</summary><p>Desde la <a href="/inscripcion">página de inscripción</a>, con tu cuenta de Discord.</p></details>
+      </section>
+      </div>
+
+      <p class="wk-foot">¿Falta algo o algo no cuadra con lo que ves en el juego? Avísanos en el <a href="/invite" target="_blank" rel="noopener">Discord</a>.</p>
+    </article>
+  </div>
 </main>
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <img src="/assets/wordmark.png" alt="Desafio Xtremo" width="163" height="22" loading="lazy">
-        <p>Un evento de Minecraft por equipos, hecho por y para jugadores. Proyecto independiente.</p>
+        <img src="/assets/wordmark.png" alt="Desafío Xtremo" width="163" height="22" loading="lazy">
+        <p>Supervivencia estilo Rust dentro de Minecraft. Un evento por equipos, gratis y hecho por y para jugadores. Proyecto independiente.</p>
         <div class="social-links" aria-label="Redes de Desafío Xtremo">
           <a href="https://www.tiktok.com/@desafioxtremo" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok" data-red="tiktok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
           <a href="https://www.youtube.com/@Desaf%C3%ADoXtremoOficial" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" data-red="youtube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
@@ -134,21 +579,20 @@
         </div>
       </div>
       <div class="footer-col">
-        <h3>Explorar</h3>
-        <ul><li><a href="/#recursos">El juego</a></li><li><a href="/wiki.html">Wiki</a></li><li><a href="/anuncios.html">Anuncios</a></li><li><a href="/launcher">Launcher</a></li><li><a href="/tv">DX TV</a></li></ul>
+        <h3>El juego</h3>
+        <ul><li><a href="/#en-30-segundos">Cómo se juega</a></li><li><a href="/wiki">Wiki</a></li><li><a href="/wiki#primeros-pasos">Tus primeros minutos</a></li><li><a href="/launcher">Launcher</a></li><li><a href="/launcher#tv">DX TV</a></li><li><a href="/tienda">Tienda</a></li></ul>
       </div>
       <div class="footer-col">
         <h3>Comunidad</h3>
-        <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/sorteo">Sorteo</a></li><li><a href="/equipo">Equipo</a></li><li><a href="/postular">Postulaciones</a></li><li><a href="/creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
+        <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/inscripcion#sorteo">Sorteo</a></li><li><a href="/comunidad#anuncios">Anuncios</a></li><li><a href="/comunidad#equipo">Equipo</a></li><li><a href="/comunidad#postular">Postulaciones</a></li><li><a href="/comunidad#creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
       </div>
       <div class="footer-col">
         <h3>Servidor</h3>
         <div class="server-ip"><span class="status-dot"></span><div><p class="server-ip-label">IP del servidor</p><p class="server-ip-value">Próximamente</p></div></div>
       </div>
     </div>
-    <p class="footer-giant" aria-hidden="true">DESAFIO XTREMO</p>
     <div class="footer-bottom">
-      <p>© 2026 Desafio Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+      <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
       <p><a href="/privacidad">Privacidad</a> · Hecho a mano por el equipo.</p>
     </div>
   </div>
@@ -157,6 +601,6 @@
 <script src="/js/site.js"></script>
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
-<script src="/js/wiki.js" defer></script>
+<script src="/js/wiki.js"></script>
 </body>
 </html>

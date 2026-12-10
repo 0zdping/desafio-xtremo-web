@@ -275,7 +275,7 @@
     const href = a.getAttribute('href') || '';
     if (!href || href.includes('#') || href.startsWith('/invite') || /^https?:/.test(href)) return;
     const target = (href.replace(/^\//, '').split('?')[0].replace('.html', '') || 'index');
-    const isPostPage = location.pathname.startsWith('/anuncios/') && target === 'anuncios';
+    const isPostPage = location.pathname.startsWith('/anuncios/') && target === 'comunidad';
     if (target === here || isPostPage) a.setAttribute('aria-current', 'page');
   });
 
@@ -468,7 +468,7 @@
           </div>
           <div class="account-dropdown-links">
             <a href="/inscripcion" data-promo hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Mi inscripción</a>
-            ${esCreador ? `<a href="/creador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3"/></svg>Panel de creador</a>` : ''}
+            ${esCreador ? `<a href="/comunidad#creador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3"/></svg>Panel de creador</a>` : ''}
             ${canPanel ? `<a href="/admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>Panel de administración</a>` : ''}
             ${canDev ? `<a href="/devzone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>Dev Zone</a>` : ''}
             ${canPanel || canDev ? '<div class="divider"></div>' : ''}
@@ -504,7 +504,7 @@
       mobileSlot.innerHTML = `
         <div class="mobile-account-row"><img src="${avatar}" alt="" data-avatar-id="${DX.escapeHtml(user.id)}"><span>${name}</span></div>
         <a href="/inscripcion" data-promo hidden>Mi inscripción</a>
-        ${esCreador ? '<a href="/creador">Panel de creador</a>' : ''}
+        ${esCreador ? '<a href="/comunidad#creador">Panel de creador</a>' : ''}
         ${canPanel ? '<a href="/admin.html">Panel de administración</a>' : ''}
         ${canDev ? '<a href="/devzone.html">Dev Zone</a>' : ''}
         <button type="button" data-logout>Cerrar sesión</button>`;

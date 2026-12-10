@@ -708,7 +708,7 @@
     const nombres = Object.fromEntries((pz.puestos || []).map((p) => [p.slug, p.nombre]));
     const filtros = [['activas', `Por revisar (${porRevisar})`], ['aceptada', `Aceptadas (${c.aceptada || 0})`], ['rechazada', `Rechazadas (${c.rechazada || 0})`], ['todas', 'Todas']];
     view.innerHTML = `
-      ${head('Postulaciones', 'Postulaciones al Staff y al Equipo de Desarrollo desde la web. Aceptar una postulación no da ningún rango: dáselo tú en Rangos y permisos.', '<a class="btn btn-ghost btn-sm" href="/postular" target="_blank" rel="noopener">' + icon('ext') + 'Ver la página pública</a>')}
+      ${head('Postulaciones', 'Postulaciones al Staff y al Equipo de Desarrollo desde la web. Aceptar una postulación no da ningún rango: dáselo tú en Rangos y permisos.', '<a class="btn btn-ghost btn-sm" href="/comunidad#postular" target="_blank" rel="noopener">' + icon('ext') + 'Ver la página pública</a>')}
       <div class="grid-2" style="margin-bottom:22px">${(pz.puestos || [])
         .map((p) => `<section class="panel">
           <h2>${esc(p.nombre)} <span class="badge ${p.abierta ? '' : 'badge-danger'}">${p.abierta ? 'Abierta' : 'Cerrada'}</span></h2>
@@ -861,7 +861,7 @@
       return `<div class="barlist">${rows.map((x) => `<div class="bar-row" style="--w:${((x.n / max) * 100).toFixed(1)}%"><span>${esc(fmt(x.k))}</span><b>${num(x.n)}</b></div>`).join('')}</div>`;
     };
     view.innerHTML = `
-      ${head('Promoción', 'Campaña de apertura de Desafío Xtremo 2: inscripción, referidos, sorteo y cuenta atrás. Mientras sea privada no sale nada en la web ni en el launcher (solo tú la ves como vista previa).', `<a class="btn btn-ghost btn-sm" href="/inscripcion" target="_blank" rel="noopener">${icon('ext')}Inscripción</a><a class="btn btn-ghost btn-sm" href="/sorteo" target="_blank" rel="noopener">${icon('ext')}Sorteo</a>`)}
+      ${head('Promoción', 'Campaña de apertura de Desafío Xtremo 2: inscripción, referidos, sorteo y cuenta atrás. Mientras sea privada no sale nada en la web ni en el launcher (solo tú la ves como vista previa).', `<a class="btn btn-ghost btn-sm" href="/inscripcion" target="_blank" rel="noopener">${icon('ext')}Inscripción</a><a class="btn btn-ghost btn-sm" href="/inscripcion#sorteo" target="_blank" rel="noopener">${icon('ext')}Sorteo</a>`)}
       <section class="panel" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-color:${a.publica ? 'rgba(63,217,138,.45)' : 'rgba(240,176,61,.45)'}">
         <div>
           <h2 style="margin:0 0 6px">Campaña ${a.publica ? '<span class="badge badge-ok">Pública</span>' : '<span class="badge badge-warn">Privada</span>'}</h2>
@@ -891,8 +891,8 @@
         <div class="view-actions"><button class="btn btn-accent btn-sm" type="submit">Guardar ajustes</button></div>
       </form>
       <div class="grid-2" style="margin-top:22px">
-        <section class="panel"><h2>Bases del sorteo</h2><p class="panel-sub">Las ve todo el mundo en /sorteo. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_sorteo">${icon('edit')}Editar</button></section>
-        <section class="panel"><h2>Bases de Creador Xtremo</h2><p class="panel-sub">Las ve todo el mundo en /creador. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_creador">${icon('edit')}Editar</button></section>
+        <section class="panel"><h2>Bases del sorteo</h2><p class="panel-sub">Las ve todo el mundo en /inscripcion. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_sorteo">${icon('edit')}Editar</button></section>
+        <section class="panel"><h2>Bases de Creador Xtremo</h2><p class="panel-sub">Las ve todo el mundo en /comunidad. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_creador">${icon('edit')}Editar</button></section>
       </div>` : ''}`;
     if (!puede) return;
     view.querySelector('#pr-toggle').addEventListener('click', async () => {
@@ -1052,7 +1052,7 @@
     const lista = data.creadores || [];
     const cand = data.candidatos || [];
     view.innerHTML = `
-      ${head('Creadores', 'Creador Xtremo: cada creador tiene su enlace de invitación, el rango Creador (no es staff) y la capa Creador en el launcher. Los fundadores llevan además una capa con su nombre.', `<button class="btn btn-accent btn-sm" id="cr-nuevo">${icon('plus')}Añadir creador</button><a class="btn btn-ghost btn-sm" href="/creador" target="_blank" rel="noopener">${icon('ext')}Página pública</a>`)}
+      ${head('Creadores', 'Creador Xtremo: cada creador tiene su enlace de invitación, el rango Creador (no es staff) y la capa Creador en el launcher. Los fundadores llevan además una capa con su nombre.', `<button class="btn btn-accent btn-sm" id="cr-nuevo">${icon('plus')}Añadir creador</button><a class="btn btn-ghost btn-sm" href="/comunidad#creador" target="_blank" rel="noopener">${icon('ext')}Página pública</a>`)}
       ${cand.length ? `<section class="panel" style="margin-bottom:22px"><h2>Postulaciones aceptadas sin dar de alta</h2><div class="barlist">${cand
         .map((c, i) => `<div class="bar-row" style="--w:0"><span>${esc(c.username || c.user_id)}${c.mc_nombre ? ` · ${esc(c.mc_nombre)}` : ''}</span><button class="btn btn-ghost btn-sm" data-cand="${i}">Dar de alta</button></div>`)
         .join('')}</div></section>` : ''}

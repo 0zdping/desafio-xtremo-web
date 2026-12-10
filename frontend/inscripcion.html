@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
-<title>Inscripción · Desafio Xtremo</title>
-<meta name="description" content="Inscríbete en la apertura de Desafío Xtremo 2: tu cuenta de Discord, tu nick de Minecraft y listo.">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscripción · Desafío Xtremo 2</title>
+<meta name="description" content="Inscríbete gratis en Desafío Xtremo 2 en tres pasos: entra con Discord, únete a nuestro servidor y pon tu nick. Te llevas un enlace para invitar a tus amigos y papeletas para el sorteo de la apertura.">
 <meta name="theme-color" content="#090c0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inscríbete en Desafío Xtremo 2">
+<meta property="og:description" content="Gratis, en tres pasos y con sorteo en la apertura.">
+<meta property="og:image" content="https://desafioxtremo.site/api/og">
+<meta property="og:url" content="https://desafioxtremo.site/inscripcion">
+<meta property="og:site_name" content="Desafío Xtremo">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://desafioxtremo.site/inscripcion">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -16,24 +25,27 @@
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/content.css">
 <link rel="stylesheet" href="/css/promo.css">
+<link rel="stylesheet" href="/css/juego.css">
+<link rel="stylesheet" href="/css/paginas.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha512-xeUh+KxNyTufZOje++oQHstlMQ8/rpyzPuM+gjMFYK3z5ILJGE7l2NvYL+XfliKURMpBIKKp1XoPN/qswlSMFA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js" integrity="sha512-JatFEe90fJU2nrgf27fUz2hWRvdYrSlTEV8esFuqCtfiqWN8phkS1fUl/xCfYyrLDQcNf3YyS0V9hG7U4RHNmQ==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 </head>
-<body>
+<body class="page-inscripcion">
 <a class="skip-link" href="#main">Saltar al contenido</a>
+<div class="scroll-progress" aria-hidden="true"></div>
 <div class="backdrop" aria-hidden="true"></div>
 <canvas id="dust" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 
 <header class="site-nav">
   <div class="container">
-    <a href="/" class="nav-logo" aria-label="Desafio Xtremo, inicio"><img src="/assets/wordmark.png" alt="Desafio Xtremo" width="148" height="20"></a>
+    <a href="/" class="nav-logo" aria-label="Desafío Xtremo, inicio"><img src="/assets/wordmark.png" alt="Desafío Xtremo" width="148" height="20"></a>
     <ul class="nav-links">
       <li><a href="/">Inicio</a></li>
-      <li><a href="/#recursos">El juego</a></li>
-      <li><a href="/wiki.html">Wiki</a></li>
-      <li><a href="/anuncios.html">Anuncios</a></li>
+      <li><a href="/wiki">Wiki</a></li>
+      <li><a href="/comunidad">Comunidad</a></li>
       <li><a href="/launcher">Launcher</a></li>
-      <li><a href="/tv">DX TV</a></li>
-      <li><a href="/equipo">Equipo</a></li>
+      <li><a href="/tienda">Tienda</a></li>
     </ul>
     <div class="nav-right">
       <div id="account-slot"></div>
@@ -45,13 +57,11 @@
 <div class="mobile-menu" id="mobile-menu">
   <nav aria-label="Menú móvil">
     <a href="/"><small>01</small>Inicio</a>
-    <a href="/#recursos"><small>02</small>El juego</a>
-    <a href="/wiki.html"><small>03</small>Wiki</a>
-    <a href="/anuncios.html"><small>04</small>Anuncios</a>
-    <a href="/equipo"><small>05</small>Equipo</a>
-    <a href="/launcher"><small>06</small>Launcher</a>
-    <a href="/tv"><small>07</small>DX TV</a>
-    <a href="/invite" target="_blank" rel="noopener"><small>08</small>Discord</a>
+    <a href="/wiki"><small>02</small>Wiki</a>
+    <a href="/comunidad"><small>03</small>Comunidad</a>
+    <a href="/launcher"><small>04</small>Launcher</a>
+    <a href="/tienda"><small>05</small>Tienda</a>
+    <a href="/invite" target="_blank" rel="noopener"><small>06</small>Discord</a>
   </nav>
   <div class="mobile-menu-account" id="mobile-account"></div>
 </div>
@@ -59,23 +69,74 @@
 <main id="main">
   <section class="page-head" data-escena="isla">
     <div class="container">
-      <p class="eyebrow">Apertura · Desafío Xtremo 2</p>
-      <h1>Inscríbete</h1>
-      <p>Reserva tu sitio en la apertura con tu cuenta de Discord. Te llevas tu propio enlace para invitar a tus amigos y papeletas para el sorteo.</p>
+      <p class="eyebrow" data-reveal="up">Desafío Xtremo 2 · Inscripción</p>
+      <h1 data-split>Apúntate gratis. <span class="accent">Son tres pasos.</span></h1>
+      <p data-reveal="up" data-delay="0.1">Tardas dos minutos. No hace falta tener canal ni seguidores, y vale cualquier cuenta de Minecraft: Java Edition, premium o no premium.</p>
     </div>
   </section>
+
   <section class="pg">
-    <div class="container" id="ins-root"><p class="pg-nota">Cargando…</p></div>
+    <div class="container">
+      <ol class="ins-pasos" id="ins-pasos" aria-label="Pasos para inscribirte">
+        <li data-paso="0"><span class="ins-n"><b>1</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><div><h2>Entra con Discord</h2><p>Inicia sesión con tu cuenta de Discord: así sabemos que eres tú.</p></div></li>
+        <li data-paso="1"><span class="ins-n"><b>2</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><div><h2>Únete a nuestro Discord</h2><p>Ahí avisamos de todo. Y sin estar dentro no tienes papeletas para el sorteo.</p></div></li>
+        <li data-paso="2"><span class="ins-n"><b>3</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><div><h2>Pon tus datos</h2><p>Tu nick de Minecraft, si tu cuenta es premium y tu país. Y ya estás dentro.</p></div></li>
+      </ol>
+
+      <div id="ins-root"><p class="pg-nota">Cargando…</p></div>
+
+      <div class="ins-info">
+        <div class="ins-info-card card">
+          <h2>Qué necesitas</h2>
+          <ul class="facts">
+            <li><b>Minecraft: Java Edition</b>, con cuenta premium o no premium.</li>
+            <li>Una <b>cuenta de Discord</b>.</li>
+            <li>El <a href="/launcher">launcher del Desafío</a> es opcional.</li>
+          </ul>
+        </div>
+        <div class="ins-info-card card">
+          <h2>Qué pasa después</h2>
+          <ul class="facts">
+            <li>Te avisamos por Discord de todo lo importante antes de la apertura.</li>
+            <li>El día de la apertura entras con el nick que hayas puesto aquí.</li>
+            <li>Mientras tanto, lee la <a href="/wiki">wiki</a> para llegar sabiendo jugar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="ins-sorteo" id="sorteo" aria-labelledby="sorteo-titulo">
+        <p class="eyebrow">Extra · Sorteo de la apertura</p>
+        <h2 id="sorteo-titulo" class="pg-h">Invita a tu gente y suma papeletas</h2>
+        <div class="ins-papeletas">
+          <div class="card"><b class="pixel-font">+1</b><p>por inscribirte estando en nuestro Discord.</p></div>
+          <div class="card"><b class="pixel-font">+1</b><p>por cada amigo que se inscriba con tu enlace y entre al Discord, hasta <span id="so-max">10</span>.</p></div>
+          <div class="card"><b class="pixel-font"><img class="px" src="/assets/juego/items/moneda.png" alt="" width="34" height="34"></b><p>El sorteo se hace cuando lleguemos a la meta de inscritos que ves arriba.</p></div>
+        </div>
+        <details class="ins-bases">
+          <summary>Leer las bases completas del sorteo</summary>
+          <div id="sorteo-root" data-solo="bases"><p class="pg-nota">Cargando…</p></div>
+        </details>
+      </section>
+
+      <section class="ins-faq" aria-labelledby="faq-titulo">
+        <h2 id="faq-titulo" class="pg-h">Preguntas frecuentes</h2>
+        <details class="wk-faq"><summary>¿Cuesta algo?</summary><p>No. Inscribirse y jugar es gratis.</p></details>
+        <details class="wk-faq"><summary>¿Y si no tengo Minecraft original?</summary><p>Puedes jugar igual: marca «No» cuando te preguntemos si tu cuenta es premium.</p></details>
+        <details class="wk-faq"><summary>¿Tengo que hacer directo?</summary><p>No. Transmitir es totalmente opcional.</p></details>
+        <details class="wk-faq"><summary>¿Cuánto dura el evento?</summary><p>Está previsto que dure unos 5 días, con unas 4 horas diarias de media por jugador. Puede cambiar antes de la apertura.</p></details>
+        <details class="wk-faq"><summary>¿Puedo apuntarme con mis amigos?</summary><p>Sí: inscríbete y pásales tu enlace. Dentro del juego formáis un clan de hasta 6.</p></details>
+        <details class="wk-faq"><summary>Me he equivocado con mis datos</summary><p>Vuelve a esta página con la misma cuenta de Discord y pulsa «Cambiar mis datos». También puedes borrar tu inscripción cuando quieras.</p></details>
+      </section>
+    </div>
   </section>
-</main>
 </main>
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <img src="/assets/wordmark.png" alt="Desafio Xtremo" width="163" height="22" loading="lazy">
-        <p>Un evento de Minecraft por equipos, hecho por y para jugadores. Proyecto independiente.</p>
+        <img src="/assets/wordmark.png" alt="Desafío Xtremo" width="163" height="22" loading="lazy">
+        <p>Supervivencia estilo Rust dentro de Minecraft. Un evento por equipos, gratis y hecho por y para jugadores. Proyecto independiente.</p>
         <div class="social-links" aria-label="Redes de Desafío Xtremo">
           <a href="https://www.tiktok.com/@desafioxtremo" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok" data-red="tiktok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
           <a href="https://www.youtube.com/@Desaf%C3%ADoXtremoOficial" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" data-red="youtube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
@@ -85,21 +146,20 @@
         </div>
       </div>
       <div class="footer-col">
-        <h3>Explorar</h3>
-        <ul><li><a href="/#recursos">El juego</a></li><li><a href="/wiki.html">Wiki</a></li><li><a href="/anuncios.html">Anuncios</a></li><li><a href="/launcher">Launcher</a></li><li><a href="/tv">DX TV</a></li></ul>
+        <h3>El juego</h3>
+        <ul><li><a href="/#en-30-segundos">Cómo se juega</a></li><li><a href="/wiki">Wiki</a></li><li><a href="/wiki#primeros-pasos">Tus primeros minutos</a></li><li><a href="/launcher">Launcher</a></li><li><a href="/launcher#tv">DX TV</a></li><li><a href="/tienda">Tienda</a></li></ul>
       </div>
       <div class="footer-col">
         <h3>Comunidad</h3>
-        <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/sorteo">Sorteo</a></li><li><a href="/equipo">Equipo</a></li><li><a href="/postular">Postulaciones</a></li><li><a href="/creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
+        <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/inscripcion#sorteo">Sorteo</a></li><li><a href="/comunidad#anuncios">Anuncios</a></li><li><a href="/comunidad#equipo">Equipo</a></li><li><a href="/comunidad#postular">Postulaciones</a></li><li><a href="/comunidad#creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
       </div>
       <div class="footer-col">
         <h3>Servidor</h3>
         <div class="server-ip"><span class="status-dot"></span><div><p class="server-ip-label">IP del servidor</p><p class="server-ip-value">Próximamente</p></div></div>
       </div>
     </div>
-    <p class="footer-giant" aria-hidden="true">DESAFIO XTREMO</p>
     <div class="footer-bottom">
-      <p>© 2026 Desafio Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+      <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
       <p><a href="/privacidad">Privacidad</a> · Hecho a mano por el equipo.</p>
     </div>
   </div>
@@ -109,5 +169,6 @@
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
 <script src="/js/inscripcion.js"></script>
+<script src="/js/sorteo.js"></script>
 </body>
 </html>
