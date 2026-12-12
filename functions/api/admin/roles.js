@@ -6,11 +6,12 @@ import {
 } from '../../../backend/lib/adminGuard.js';
 import { d1Select, d1Run } from '../../../backend/lib/db.js';
 import { actorRank, grantablePermissions } from '../../../backend/lib/permissions.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 async function loadRolesWithPermissions(env) {
   const roles = await d1Select(
     env,
-    `SELECT id, name, color, position, is_locked FROM roles ORDER BY position DESC, name`
+    `SELECT r.id, r.name, r.color, r.position, r.is_locked, (SELECT COUNT(*) FROM user_roles ur WHERE ur.role_id = r.id) AS miembros FROM roles r ORDER BY r.position DESC, r.name`
   );
   if (!roles.length) return [];
 
@@ -83,5 +84,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   }
 
   const roles = await loadRolesWithPermissions(env);
+  await registrar(env, guard, 'rangos', 'crear', name, `${permissionKeys.length} permisos`);
   return jsonResponse({ roles }, 201);
 });

@@ -6,6 +6,7 @@ import {
 import { d1Run, d1First } from '../../../../backend/lib/db.js';
 import { resolveMinecraftUuid } from '../../../../backend/lib/mojang.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 const NICK_RE = /^[A-Za-z0-9_]+$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -65,6 +66,7 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/team`]);
 
+  await registrar(env, guard, 'equipo', 'editar', mc_nick);
   return jsonResponse({ member });
 });
 
@@ -76,13 +78,14 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   const memberId = Number(params.id);
   if (!Number.isInteger(memberId)) return jsonResponse({ error: 'Miembro inválido.' }, 400);
 
-  const existing = await d1First(env, `SELECT id FROM team_members WHERE id = ?`, [memberId]);
+  const existing = await d1First(env, `SELECT id, mc_nick FROM team_members WHERE id = ?`, [memberId]);
   if (!existing) return jsonResponse({ error: 'Miembro no encontrado.' }, 404);
 
   await d1Run(env, `DELETE FROM team_members WHERE id = ?`, [memberId]);
 
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/team`]);
+  await registrar(env, guard, 'equipo', 'quitar', existing.mc_nick);
 
   return jsonResponse({ ok: true });
 });

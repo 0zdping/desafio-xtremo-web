@@ -74,6 +74,12 @@
   }
 
   push({ type: 'pageview', path: location.pathname, origen: campana.origen, ref: campana.ref });
+  // Tiempo de la página anterior de esta web: viaja con esta página vista, sin petición aparte.
+  try {
+    var previa = JSON.parse(sessionStorage.getItem('dx-leave') || 'null');
+    sessionStorage.removeItem('dx-leave');
+    if (previa && previa.path && Date.now() - previa.t < 60000) push({ type: 'leave', path: previa.path, dur: previa.dur, scroll: previa.scroll });
+  } catch (e) {}
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]');
@@ -84,16 +90,71 @@
     try {
       var u = new URL(href, location.href);
       label = u.hostname === location.hostname ? u.pathname : u.hostname;
+      // a otra página de esta misma web, en esta pestaña: el tiempo se manda desde la siguiente
+      if (u.hostname === location.hostname && u.pathname !== location.pathname && !a.target && !a.hasAttribute('download') && u.pathname.indexOf('/api/') !== 0) {
+        navegaInterno = true;
+        setTimeout(function () { navegaInterno = false; }, 3000); // abrió en otra pestaña o no navegó
+      }
     } catch (err) {
       label = href.slice(0, 100);
     }
     push({ type: 'click', path: location.pathname, target: label });
   });
 
+  /* Tiempo en página y profundidad: solo cuenta el tiempo con la pestaña visible. UNA vez por página
+   * (la primera vez que se oculta o se sale), para no gastar escrituras ni peticiones de más: si se va a
+   * otra página de esta web, el dato se guarda en sessionStorage y lo manda la siguiente junto con su
+   * página vista; solo al salir de la web (o cambiar de pestaña) se envía aparte. */
+  var visibleDesde = document.hidden ? 0 : Date.now();
+  var acumulado = 0;
+  var scrollMax = 0;
+  var envios = 0;
+  function medirScroll() {
+    var doc = document.documentElement;
+    var alto = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    var vista = window.innerHeight || doc.clientHeight;
+    var pct = alto <= vista ? 100 : Math.round(((window.scrollY || doc.scrollTop) + vista) / alto * 100);
+    if (pct > scrollMax) scrollMax = Math.min(100, pct);
+  }
+  var scrollPendiente = false;
+  window.addEventListener('scroll', function () {
+    if (scrollPendiente) return;
+    scrollPendiente = true;
+    setTimeout(function () { scrollPendiente = false; medirScroll(); }, 250);
+  }, { passive: true });
+  window.addEventListener('load', medirScroll);
+  var navegaInterno = false;
+  function salir() {
+    if (visibleDesde) {
+      acumulado += Date.now() - visibleDesde;
+      visibleDesde = 0;
+    }
+    var segundos = Math.round(acumulado / 1000);
+    if (envios >= 1 || segundos < 2) return false;
+    envios++;
+    medirScroll();
+    var dato = { path: location.pathname, dur: Math.min(3600, segundos), scroll: scrollMax };
+    if (navegaInterno) {
+      try {
+        dato.t = Date.now();
+        sessionStorage.setItem('dx-leave', JSON.stringify(dato));
+        return false;
+      } catch (e) {}
+    }
+    push({ type: 'leave', path: dato.path, dur: dato.dur, scroll: dato.scroll });
+    return true;
+  }
+
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) flush(true);
+    if (document.hidden) {
+      salir();
+      flush(true);
+    } else if (!visibleDesde) {
+      visibleDesde = Date.now();
+    }
   });
   window.addEventListener('pagehide', function () {
+    if (!document.hidden) salir();
     flush(true);
   });
 })();

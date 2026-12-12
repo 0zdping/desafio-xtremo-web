@@ -6,6 +6,7 @@ import {
 import { d1Run, d1First } from '../../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
 import { sanitizeHtml } from '../../../../backend/lib/sanitizeHtml.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 
@@ -109,6 +110,7 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
   if (slug) purgeUrls.add(`${origin}/anuncios/${slug}`);
   await purgeEdgeCache(context, [...purgeUrls]);
 
+  await registrar(env, guard, 'anuncios', 'editar', title);
   return jsonResponse({ announcement });
 });
 
@@ -120,7 +122,7 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   const announcementId = Number(params.id);
   if (!Number.isInteger(announcementId)) return jsonResponse({ error: 'Anuncio inválido.' }, 400);
 
-  const existing = await d1First(env, `SELECT id, slug FROM announcements WHERE id = ?`, [announcementId]);
+  const existing = await d1First(env, `SELECT id, slug, title FROM announcements WHERE id = ?`, [announcementId]);
   if (!existing) return jsonResponse({ error: 'Anuncio no encontrado.' }, 404);
 
   await d1Run(env, `DELETE FROM announcements WHERE id = ?`, [announcementId]);
@@ -129,6 +131,7 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   const purgeUrls = [`${origin}/api/announcements`];
   if (existing.slug) purgeUrls.push(`${origin}/anuncios/${existing.slug}`);
   await purgeEdgeCache(context, purgeUrls);
+  await registrar(env, guard, 'anuncios', 'borrar', existing.title);
 
   return jsonResponse({ ok: true });
 });

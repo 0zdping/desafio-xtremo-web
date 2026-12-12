@@ -7,6 +7,7 @@ import {
 import { d1Select, d1Run, d1First } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { sanitizeHtml } from '../../../backend/lib/sanitizeHtml.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 
@@ -77,7 +78,7 @@ export const onRequestGet = withQuotaHandling(async (context) => {
 
   const announcements = await d1Select(
     env,
-    `SELECT * FROM announcements ORDER BY pinned DESC, created_at DESC`
+    `SELECT a.*, (SELECT COUNT(*) FROM announcement_likes l WHERE l.announcement_id = a.id) AS likes FROM announcements a ORDER BY a.pinned DESC, a.created_at DESC`
   );
   return jsonResponse({ announcements });
 });
@@ -111,5 +112,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   if (slug) purgeUrls.push(`${origin}/anuncios/${slug}`);
   await purgeEdgeCache(context, purgeUrls);
 
+  await registrar(env, guard, 'anuncios', 'publicar', title);
   return jsonResponse({ announcement }, 201);
 });

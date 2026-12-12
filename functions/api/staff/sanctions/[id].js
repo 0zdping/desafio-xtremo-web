@@ -4,6 +4,7 @@ import {
   withQuotaHandling,
 } from '../../../../backend/lib/adminGuard.js';
 import { d1Select, d1Run, d1First } from '../../../../backend/lib/db.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 export const onRequestDelete = withQuotaHandling(async (context) => {
   const { request, env, params } = context;
@@ -13,7 +14,7 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   const sanctionId = Number(params.id);
   if (!Number.isInteger(sanctionId)) return jsonResponse({ error: 'Sanción inválida.' }, 400);
 
-  const existing = await d1First(env, `SELECT id FROM sanctions WHERE id = ?`, [sanctionId]);
+  const existing = await d1First(env, `SELECT id, target_nick, type FROM sanctions WHERE id = ?`, [sanctionId]);
   if (!existing) return jsonResponse({ error: 'Sanción no encontrada.' }, 404);
 
   const evidence = await d1Select(env, `SELECT r2_key FROM sanction_evidence WHERE sanction_id = ?`, [sanctionId]);
@@ -27,5 +28,6 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
 
   // ON DELETE CASCADE on sanction_evidence takes care of the DB rows.
   await d1Run(env, `DELETE FROM sanctions WHERE id = ?`, [sanctionId]);
+  await registrar(env, guard, 'sanciones', 'borrar', existing.target_nick, existing.type);
   return jsonResponse({ ok: true });
 });

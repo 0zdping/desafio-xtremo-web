@@ -6,6 +6,7 @@ import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHan
 import { d1Select, d1First, d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { statsCodigos, validarCreador, darRolCreador, enlaceCreador } from '../../../backend/lib/creadores.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'creadores.manage');
@@ -59,5 +60,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   await darRolCreador(env, userId);
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/launcher/capas`]);
+  await registrar(env, guard, 'creadores', 'dar de alta', v.nombre, v.codigo);
   return jsonResponse({ ok: true }, 201);
 });

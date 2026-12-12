@@ -5,6 +5,7 @@ import {
 } from '../../../../../backend/lib/adminGuard.js';
 import { d1Select, d1Run, d1First } from '../../../../../backend/lib/db.js';
 import { roleChangeError } from '../../../../../backend/lib/permissions.js';
+import { registrar } from '../../../../../backend/lib/registro.js';
 
 const DISCORD_ID = /^\d{15,25}$/;
 
@@ -42,5 +43,7 @@ export const onRequestPost = withQuotaHandling(async (context) => {
     `SELECT r.id, r.name, r.color FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ?`,
     [userId]
   );
+  const nombreUsuario = await d1First(env, `SELECT username FROM users WHERE id = ?`, [userId]).catch(() => null);
+  await registrar(env, guard, 'rangos', 'asignar rango', (nombreUsuario && nombreUsuario.username) || userId, (roles.find((x) => x.id === roleId) || {}).name);
   return jsonResponse({ roles }, 201);
 });

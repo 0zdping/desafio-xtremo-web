@@ -1,17 +1,24 @@
 /* ==========================================================================
-   admin.js · staff panel (/admin.html), built on app-ui.js.
-   Sections: Resumen, Anuncios, Wiki, Equipo, Sanciones, Estadísticas,
-   Capas del launcher (solo owners), Postulaciones, Promoción (campaña, sorteo, creadores, tienda), Uso de recursos, Rangos y permisos. Every mutation is also enforced
-   server-side; the permission checks here only decide what to show.
+   admin.js · panel de staff (/admin.html), "centro de mando" (2026-12).
+   Usa app-ui.js (shell, drawer, api), panel-ui.js (gráficos) y las secciones
+   grandes en archivos propios: admin-stats.js (Estadísticas) y admin-juego.js
+   (Jugadores, Reportes, Informes, Encuestas).
+   Secciones: Resumen · Estadísticas · Anuncios, Equipo, Capas · Jugadores,
+   Reportes, Informes, Encuestas, Juego limpio · Sanciones, Postulaciones ·
+   Campaña, Sorteo, Creadores, Tienda · Uso de recursos, Rangos, Registro.
+   Todo cambio se comprueba también en el servidor: los permisos de aquí solo
+   deciden qué se enseña.
    ========================================================================== */
 (function () {
   const DX = window.DX;
-  const { api, drawer, shell, icon, mdEditor, MD_TOOLBAR, lineChart, denied } = window.DXApp;
+  const { api, drawer, shell, icon, denied } = window.DXApp;
+  const C = window.DXCharts;
   const esc = DX.escapeHtml;
   const root = document.getElementById('app-root');
   let me = null;
   let app = null;
   const can = (k) => DX.hasPerm(me, k);
+  const TZ = new Date().getTimezoneOffset();
 
   const slugify = (s) =>
     String(s || '')
@@ -23,29 +30,26 @@
       .slice(0, 60);
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const num = (n) => (Number(n) || 0).toLocaleString('es-ES');
-  // Mirrors backend/lib/permissions.js so the UI only offers what the
-  // server will accept (the server still enforces it on every request).
+  // Igual que backend/lib/permissions.js, para no ofrecer lo que el servidor va a rechazar.
   const myRank = () => {
     const roles = (me && me.roles) || [];
     if (!roles.length) return -Infinity;
     if (roles.some((r) => r.is_locked)) return Infinity;
     return Math.max(...roles.map((r) => Number(r.position) || 0));
   };
+  const isOwner = () => myRank() === Infinity;
   const canTouchRole = (r) => myRank() === Infinity || (!r.is_locked && (Number(r.position) || 0) < myRank());
-  // Locked roles (Owner/Co-Owner) can be assigned by their holders but never edited or deleted.
   const canEditRole = (r) => !r.is_locked && canTouchRole(r);
-  // Whether I may change someone's roles at all (never peers or superiors).
   const canTouchUser = (u) => {
     if (myRank() === Infinity || String(u.id) === String(me.id)) return true;
     const ranks = (u.roles || []).map((ur) => rolesCache.find((r) => r.id === ur.id)).filter(Boolean);
     const theirs = ranks.some((r) => r.is_locked) ? Infinity : ranks.length ? Math.max(...ranks.map((r) => Number(r.position) || 0)) : -Infinity;
     return theirs < myRank();
   };
-  // Skin renders by nick can fail (renamed account, renderer hiccup): fall
-  // back to a neutral block instead of a broken-image icon.
+  // Una skin por nick puede fallar (cuenta renombrada, el servicio caído): bloque neutro.
   document.addEventListener('error', (e) => {
     const img = e.target;
-    if (img && img.classList && img.classList.contains('face') && !img.dataset.fallback) {
+    if (img && img.tagName === 'IMG' && (img.classList.contains('face') || img.closest('.srv-names, .person-img, .report, .hbar-l')) && !img.dataset.fallback) {
       img.dataset.fallback = '1';
       img.src = DX.defaultAvatar;
     }
@@ -55,9 +59,10 @@
     return /^#[0-9a-f]{3}$/i.test(v) ? '#' + v.slice(1).split('').map((x) => x + x).join('') : v.slice(0, 7);
   };
   const face = (m, size) => `https://vzge.me/face/${size || 64}/${encodeURIComponent(m.mc_uuid || m.mc_nick || 'steve')}`;
+  const bust = (n, size) => `https://vzge.me/bust/${size || 128}/${encodeURIComponent(n || 'steve')}`;
 
-  function head(title, sub, actions) {
-    return `<div class="view-head"><div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="view-actions">${actions || ''}</div></div>`;
+  function head(title, sub, actions, ico, eyebrow) {
+    return `<div class="view-head"><div>${eyebrow ? `<div class="vh-eyebrow">${esc(eyebrow)}</div>` : ''}<h1>${ico ? `<span class="vh-ico">${icon(ico)}</span>` : ''}${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="view-actions">${actions || ''}</div></div>`;
   }
   function searchBox(id, ph) {
     return `<label class="search-input">${icon('search')}<span class="sr-only">${esc(ph)}</span><input type="search" id="${id}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
@@ -72,59 +77,147 @@
     input.addEventListener('input', upd);
     upd();
   }
+  const kpiBox = (label, value, ico, sub, extra) =>
+    `<div class="kpi no-spark"${extra || ''}><span class="kpi-top"><span class="kpi-ico">${icon(ico)}</span><span class="kpi-label">${esc(label)}</span></span><span class="kpi-value">${value}</span>${sub ? `<span class="kpi-sub">${sub}</span>` : ''}</div>`;
+  const to = (n) => `<span data-to="${Number(n) || 0}"></span>`;
+  // Contexto que reciben las secciones de admin-stats.js y admin-juego.js.
+  const ctx = () => ({ api, can, me, get app() { return app; }, drawer, icon, head, searchBox, esc, num, face });
 
   /* =====================================================================
      RESUMEN
      ===================================================================== */
+  const ESCENAS = ['lobby', 'isla', 'atardecer', 'lobby2'];
+  let countdownTimer = null;
   async function renderOverview(view, alive) {
-    const tasks = [
-      api('/api/admin/announcements').catch(() => null),
-      api('/api/admin/wiki').catch(() => null),
-      api('/api/admin/team').catch(() => null),
-      can('panel.view_stats') ? api('/api/admin/stats?range=7d').catch(() => null) : null,
-      can('sanctions.access') ? api('/api/staff/sanctions').catch(() => null) : null,
-    ];
-    const [ann, wiki, team, stats, sanc] = await Promise.all(tasks);
+    const d = await api(`/api/admin/resumen?tz=${TZ}`);
     if (!alive()) return;
-    const hour = new Date().getHours();
-    const hello = hour < 7 ? 'Buenas noches' : hour < 14 ? 'Buenos días' : hour < 21 ? 'Buenas tardes' : 'Buenas noches';
-    const anns = (ann && ann.announcements) || [];
-    const kpis = [];
-    if (stats) kpis.push(['Visitas · 7 días', num(stats.totals.pageviews), '#estadisticas']);
-    if (stats) kpis.push(['Visitantes únicos', num(stats.totals.uniques), '#estadisticas']);
-    kpis.push(['Anuncios', num(anns.length), '#anuncios']);
-    kpis.push(['Páginas de wiki', num(((wiki && wiki.pages) || []).length), '#wiki']);
-    kpis.push(['Miembros del equipo', num(((team && team.members) || []).length), '#equipo']);
-    if (sanc) kpis.push(['Sanciones', num((sanc.sanctions || []).length), '#sanciones']);
+    const ahora = new Date();
+    const h = ahora.getHours();
+    const hello = h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
+    const escena = h < 9 ? 'lobby' : h < 17 ? 'isla' : h < 21 ? 'atardecer' : 'lobby2';
+    const p = d.pendientes || {};
+    const web = d.web;
+    const j = d.juego || {};
+    const camp = d.campana;
+    setPendientes(p);
 
+    // visitantes de los últimos 14 días (días UTC, como los resúmenes del servidor)
+    const hoyUTC = (web && web.hoy) || new Date().toISOString().slice(0, 10);
+    const dias = [];
+    for (let i = 13; i >= 0; i--) {
+      const x = new Date(Date.parse(hoyUTC + 'T12:00:00Z') - i * 86400000);
+      dias.push({ k: x.toISOString().slice(0, 10), l: x.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }), d: x });
+    }
+    const W = new Map(((web && web.dias) || []).map((r) => [r.d, r]));
+    const I = new Map(((camp && camp.dias) || []).map((r) => [r.d, r.n]));
+    const hoy = W.get(dias[13].k) || { uv: 0, pv: 0 };
+    const ayer = W.get(dias[12].k) || { uv: 0, pv: 0 };
+
+    const stat = (href, ic, val, label) => `<a class="hero-stat" href="${href}">${icon(ic)}<b>${val}</b>${esc(label)}</a>`;
+    const heroStats = [
+      web ? stat('#estadisticas', 'pulse', `${num(web.ahora)}`, 'en la web ahora') : '',
+      web ? stat('#estadisticas', 'users', num(hoy.uv), 'visitantes hoy') : '',
+      j.online != null ? stat(can('sanctions.access') ? '#jugadores' : '#resumen', 'game', num(j.online), 'jugando') : '',
+      camp ? stat('#promocion', 'target', num(camp.inscritos), 'inscritos') : '',
+    ].join('');
     const quick = [
       can('announcements.manage') ? `<a class="btn btn-accent btn-sm" href="#anuncios/new">${icon('plus')}Nuevo anuncio</a>` : '',
-      can('wiki.manage') ? `<a class="btn btn-ghost btn-sm" href="#wiki/new">${icon('book')}Nueva página</a>` : '',
       can('sanctions.access') ? `<a class="btn btn-ghost btn-sm" href="#sanciones/new">${icon('gavel')}Registrar sanción</a>` : '',
+      can('panel.view_stats') ? `<a class="btn btn-ghost btn-sm" href="#estadisticas">${icon('chart')}Estadísticas</a>` : '',
     ].join('');
 
+    const todo = [
+      p.postulaciones != null ? ['#postulaciones', 'file', 'Postulaciones por revisar', 'Staff, Desarrollo y Creador', p.postulaciones] : null,
+      p.reportes != null ? ['#reportes', 'flag', 'Reportes abiertos', 'de jugadores, desde el launcher', p.reportes] : null,
+      p.informes != null ? ['#informes', 'bug', 'Informes de fallo', 'en los últimos 7 días', p.informes, true] : null,
+      p.sanciones24 != null ? ['#sanciones', 'gavel', 'Sanciones', 'en las últimas 24 h', p.sanciones24, true] : null,
+    ].filter(Boolean);
+
     view.innerHTML = `
-      ${head(`${hello}, ${me.username || 'staff'}`, 'Esto es lo que está pasando en la web del evento.', quick)}
-      <div class="kpis">${kpis.map(([l, v, h]) => `<a class="kpi" href="${h}"><span class="kpi-label">${esc(l)}</span><span class="kpi-value">${v}</span></a>`).join('')}</div>
-      <div class="grid-2">
-        <section class="panel">
-          <h2>Últimos anuncios <a class="btn btn-ghost btn-sm" href="#anuncios">Ver todos</a></h2>
-          ${
-            anns.length
-              ? `<div class="barlist">${anns
-                  .slice(0, 5)
-                  .map((a) => `<a class="bar-row" style="--w:0;text-decoration:none" href="/anuncios/${encodeURIComponent(a.slug || '')}" target="_blank" rel="noopener"><span>${a.pinned ? '★ ' : ''}${esc(a.title)}</span><b>${esc(DX.relTime(a.created_at))}</b></a>`)
-                  .join('')}</div>`
-              : '<p class="panel-sub">Todavía no hay anuncios.</p>'
-          }
-        </section>
-        <section class="panel">
-          <h2>Tus rangos</h2>
-          <div>${(me.roles || []).map((r) => `<span class="role-pill"><span class="swatch" style="background:${DX.safeColor(r.color)}"></span>${esc(r.name)}</span>`).join('') || '<p class="panel-sub">Sin rangos asignados.</p>'}</div>
-          <h2 style="margin-top:18px">Permisos activos</h2>
-          <div>${(me.permissions || []).map((p) => `<span class="badge" style="margin:0 4px 4px 0">${esc(p)}</span>`).join('')}</div>
-        </section>
+      <section class="hero">
+        <div class="hero-bg" style="background-image:url('/assets/escenas/${escena}.webp')"></div>
+        <span class="hero-date">${esc(ahora.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))}</span>
+        <h1>${hello}, ${esc(me.username || 'staff')}</h1>
+        <p>${resumenFrase(d, hoy, ayer)}</p>
+        ${heroStats ? `<div class="hero-stats">${heroStats}</div>` : ''}
+        ${quick ? `<div class="hero-actions">${quick}</div>` : ''}
+      </section>
+      <div class="grid-12">
+        ${web ? `<section class="panel c-8"><div class="ph"><span class="ph-ico">${icon('chart')}</span><h2>Visitantes, últimos 14 días</h2><small class="ph-r">${delta2(hoy.uv, ayer.uv)} hoy frente a ayer</small></div><div id="ov-chart"></div></section>` : ''}
+        <section class="panel ${web ? 'c-4' : 'c-6'}"><div class="ph"><span class="ph-ico">${icon('check')}</span><h2>Por hacer</h2></div>
+          <div class="todo-list">${todo.length
+            ? todo.map(([href, ic, t, s, n, info]) => `<a class="todo ${n ? (info ? 'on' : 'alert') : 'zero'}" href="${href}"><span>${icon(ic)}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="n">${num(n)}</span></a>`).join('')
+            : '<p class="panel-sub">Nada que revisar con tus permisos.</p>'}</div></section>
+        ${camp ? `<section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('target')}</span><h2>Campaña de apertura</h2><span class="ph-r">${camp.publica ? '<span class="badge badge-ok">Pública</span>' : '<span class="badge badge-warn">Privada</span>'}</span></div>
+          <div class="camp"><div class="camp-ring">${C.ring((camp.inscritos / camp.meta) * 100)}<div><b>${Math.round((camp.inscritos / camp.meta) * 100)}%</b><small>de ${num(camp.meta)}</small></div></div>
+          <div><div class="countdown" id="ov-cd"></div><p class="panel-sub">${num(camp.inscritos)} inscritos · ${num(camp.ultimas24)} en 24 h</p></div></div></section>` : ''}
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('server')}</span><h2>La red</h2><span class="ph-r">${j.desafio === 'abierto' ? '<span class="badge badge-ok">Desafío abierto</span>' : j.desafio === 'cerrado' ? '<span class="badge badge-warn">Desafío cerrado</span>' : ''}</span></div>
+          ${j.servidores
+            ? `<div class="srv">${Object.entries(j.servidores).map(([k, n]) => `<div class="srv-row"><span class="live-dot${n ? '' : ' off'}"></span><b>${esc(k)}</b><span class="n">${num(n)}</span></div>`).join('')}</div>`
+            : '<div class="srv-row"><span class="live-dot warn"></span><div><b>Sin señal</b><br><small>El proxy no ha publicado en 12 minutos.</small></div></div>'}
+          ${j.jugadores ? `<div class="stat-strip" style="margin:14px -22px -22px;padding:14px 22px"><div><b>${num(j.jugadores.total)}</b>jugadores</div><div><b>${num(j.jugadores.activos1)}</b>activos 24 h</div><div><b>${num(j.jugadores.nuevos7)}</b>nuevos 7 d</div></div>` : ''}</section>
+        ${web ? `<section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('globe')}</span><h2>Webs que traen gente</h2><small class="ph-r">7 días</small></div>
+          ${C.bars((web.refs || []).map((r) => { const c = window.DXPanelStats.canal(r.k); return { label: `<span class="tag-net" style="--c:${c.c}">${esc(c.n[0])}</span>${esc(r.k)}`, value: r.n, color: c.c }; }), { empty: 'Nadie ha llegado desde otra web esta semana.' })}</section>` : ''}
+        <section class="panel ${web ? 'c-6' : 'c-6'}"><div class="ph"><span class="ph-ico">${icon('news')}</span><h2>Últimos anuncios</h2><a class="btn btn-ghost btn-sm ph-r" href="#anuncios">Ver todos</a></div>
+          ${(d.anuncios || []).length
+            ? `<div class="todo-list">${d.anuncios.map((a) => `<a class="todo" href="/anuncios/${encodeURIComponent(a.slug || '')}" target="_blank" rel="noopener"><span style="background:#0d1212 center/cover url('${esc(a.hero_image_url || '')}')">${a.hero_image_url ? '' : icon('news')}</span><div><b>${a.pinned ? '★ ' : ''}${esc(a.title)}</b><small>${esc(DX.relTime(a.created_at))} · ${num(a.views)} visitas · ${num(a.likes)} me gusta</small></div></a>`).join('')}</div>`
+            : '<p class="panel-sub">Todavía no hay anuncios.</p>'}</section>
+        ${d.actividad ? `<section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('history')}</span><h2>Actividad del staff</h2><a class="btn btn-ghost btn-sm ph-r" href="#registro">Ver registro</a></div>
+          ${d.actividad.length ? `<ul class="feed">${d.actividad.map((x) => `<li><div><b>${esc(x.username || '?')}</b> ${esc(x.accion)} ${x.objetivo ? `<b>${esc(x.objetivo)}</b>` : ''} <span class="muted">en ${esc(x.seccion)}</span><small>${esc(DX.relTime(x.created_at))}</small></div></li>`).join('')}</ul>` : '<p class="panel-sub">Aún no hay actividad registrada (o falta aplicar la migración 0024).</p>'}</section>`
+          : `<section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('shield')}</span><h2>Tus rangos</h2></div><div>${(me.roles || []).map((r) => `<span class="role-pill" style="color:${DX.safeColor(r.color)}"><span class="swatch" style="background:${DX.safeColor(r.color)}"></span>${esc(r.name)}</span>`).join('') || '<p class="panel-sub">Sin rangos.</p>'}</div></section>`}
+        ${d.uso && d.uso.some((u) => u.pct >= 50) ? `<section class="panel c-12"><div class="ph"><span class="ph-ico">${icon('gauge')}</span><h2>Cloudflare: lo más gastado hoy</h2><a class="btn btn-ghost btn-sm ph-r" href="#uso">Ver todo</a></div>${C.bars(d.uso.map((u) => ({ label: esc((RESOURCE_LABELS[u.k] || [u.k])[0]), value: Math.round(u.pct), color: u.pct >= 90 ? 'var(--danger)' : u.pct >= 70 ? 'var(--warn)' : 'var(--ok)' })), { fmt: (v) => v + '%', pct: false })}</section>` : ''}
       </div>`;
+
+    if (web) {
+      C.area(view.querySelector('#ov-chart'), {
+        labels: dias.map((x) => x.l),
+        series: [{ name: 'Visitantes', values: dias.map((x) => Number((W.get(x.k) || {}).uv) || 0), color: '#37d6b4' }],
+        bars: camp ? { name: 'Inscripciones', values: dias.map((x) => I.get(x.k) || 0), color: 'rgba(240,176,61,.6)' } : null,
+        height: 220,
+        tip: (i) => `<b>${esc(dias[i].d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }))}</b>
+          <div class="tr"><i style="--c:#37d6b4"></i>Visitantes<span>${num((W.get(dias[i].k) || {}).uv)}</span></div>
+          <div class="tr"><i style="--c:#7cc4ff"></i>Páginas vistas<span>${num((W.get(dias[i].k) || {}).pv)}</span></div>
+          ${camp ? `<div class="tr"><i style="--c:#f0b03d"></i>Inscripciones<span>${num(I.get(dias[i].k))}</span></div>` : ''}`,
+      });
+    }
+    if (camp) {
+      const cd = view.querySelector('#ov-cd');
+      const objetivo = Date.parse(camp.apertura);
+      const pinta = () => {
+        if (!cd.isConnected) return clearInterval(countdownTimer);
+        const s = Math.max(0, Math.floor((objetivo - Date.now()) / 1000));
+        if (!s) {
+          cd.innerHTML = '<div style="flex:1"><b>¡Abierto!</b><small>apertura</small></div>';
+          return;
+        }
+        const parts = [[Math.floor(s / 86400), 'días'], [Math.floor((s % 86400) / 3600), 'h'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 's']];
+        cd.innerHTML = parts.map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+      };
+      clearInterval(countdownTimer);
+      pinta();
+      countdownTimer = setInterval(pinta, 1000);
+    }
+  }
+  function delta2(c, p) {
+    c = Number(c) || 0;
+    p = Number(p) || 0;
+    if (!p) return c ? '<b style="color:var(--ok)">nuevo</b>' : 'sin datos';
+    const d = ((c - p) / p) * 100;
+    return `<b style="color:${d >= 0 ? 'var(--ok)' : 'var(--danger)'}">${d > 0 ? '+' : ''}${d.toFixed(0)}%</b>`;
+  }
+  function resumenFrase(d, hoy, ayer) {
+    const partes = [];
+    if (d.web) partes.push(`${num(hoy.uv)} ${hoy.uv === 1 ? 'persona ha' : 'personas han'} visitado la web hoy${ayer.uv ? ` (ayer, ${num(ayer.uv)})` : ''}`);
+    if (d.juego && d.juego.online != null) partes.push(`${num(d.juego.online)} ${d.juego.online === 1 ? 'está' : 'están'} jugando`);
+    const pend = d.pendientes || {};
+    const n = (pend.postulaciones || 0) + (pend.reportes || 0);
+    if (n) partes.push(`tienes ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} por revisar`);
+    return partes.length ? esc(partes.join(' · ')) + '.' : 'Esto es lo que está pasando en Desafío Xtremo.';
+  }
+  function setPendientes(p) {
+    if (!app || !p) return;
+    if (p.postulaciones != null) app.setCount('postulaciones', p.postulaciones, true);
+    if (p.reportes != null) app.setCount('reportes', p.reportes, true);
   }
 
   /* =====================================================================
@@ -138,49 +231,65 @@
     app.setCount('anuncios', annCache.length);
     const manage = can('announcements.manage');
     const cats = [...new Set(annCache.map((a) => a.category || 'Anuncio'))];
+    const totalViews = annCache.reduce((a, b) => a + (Number(b.views) || 0), 0);
+    const totalLikes = annCache.reduce((a, b) => a + (Number(b.likes) || 0), 0);
+    const top = annCache.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0];
     view.innerHTML = `
-      ${head('Anuncios', 'Posts del diario público. Los fijados aparecen primero en la web.', manage ? `<button class="btn btn-ghost btn-sm" data-act="cleanup">${icon('broom')}Limpiar imágenes</button><button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Nuevo anuncio</button>` : '')}
-      <div class="toolbar">${searchBox('ann-q', 'Buscar anuncios…')}
-        <select class="input" id="ann-cat" style="max-width:200px"><option value="">Todas las categorías</option>${cats.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
+      ${head('Anuncios', 'Las noticias de la web (Comunidad). Los fijados salen primero.', manage ? `<button class="btn btn-ghost btn-sm" data-act="cleanup">${icon('broom')}Limpiar imágenes</button><button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Nuevo anuncio</button>` : '', 'news', 'Contenido')}
+      <div class="kpis">
+        ${kpiBox('Anuncios', to(annCache.length), 'news', `${num(annCache.filter((a) => a.pinned).length)} fijados`)}
+        ${kpiBox('Visitas totales', to(totalViews), 'eye', annCache.length ? `${num(Math.round(totalViews / annCache.length))} de media` : '')}
+        ${kpiBox('Me gusta', to(totalLikes), 'heart', totalViews ? `${((totalLikes / totalViews) * 100).toFixed(1)}% de las visitas` : '')}
+        ${kpiBox('El más leído', top ? `<span style="font-size:16px;line-height:1.3;display:block">${esc(top.title)}</span>` : '·', 'star', top ? `${num(top.views)} visitas` : '')}
       </div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Anuncio</th><th class="hide-sm">Categoría</th><th class="hide-sm">Publicado</th><th class="num">Visitas</th><th class="actions"></th></tr></thead><tbody id="ann-rows"></tbody></table></div>`;
-    const rows = view.querySelector('#ann-rows');
+      <div class="toolbar">${searchBox('ann-q', 'Buscar anuncios…')}
+        <div class="chips" id="ann-cat"><button type="button" class="chip" data-c="" aria-pressed="true">Todas</button>${cats.map((c) => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>
+      </div>
+      <div class="cards" id="ann-cards"></div>`;
+    C.countUp(view);
+    const box = view.querySelector('#ann-cards');
     const q = view.querySelector('#ann-q');
-    const cat = view.querySelector('#ann-cat');
+    let cat = '';
+    const maxV = Math.max(1, ...annCache.map((a) => Number(a.views) || 0));
     function draw() {
       const needle = norm(q.value.trim());
-      const list = annCache.filter((a) => (!cat.value || (a.category || 'Anuncio') === cat.value) && (!needle || norm(a.title + ' ' + a.slug).includes(needle)));
-      rows.innerHTML = list.length
+      const list = annCache.filter((a) => (!cat || (a.category || 'Anuncio') === cat) && (!needle || norm(a.title + ' ' + a.slug).includes(needle)));
+      box.innerHTML = list.length
         ? list
             .map(
-              (a) => `<tr class="${manage ? 'clickable' : ''}" data-id="${a.id}">
-            <td><div class="cell-title">${a.hero_image_url ? `<img class="thumb" src="${esc(a.hero_image_url)}" alt="" loading="lazy">` : '<span class="thumb thumb-ph">DX</span>'}<div><b>${esc(a.title)}</b><small>/anuncios/${esc(a.slug || '')}</small></div></div></td>
-            <td class="hide-sm"><span class="badge badge-accent">${esc(a.category || 'Anuncio')}</span></td>
-            <td class="hide-sm muted" title="${esc(DX.formatDate(a.created_at))}">${esc(DX.relTime(a.created_at))}</td>
-            <td class="num">${num(a.views)}</td>
-            <td class="actions">
-              ${manage ? `<button class="icon-btn" data-edit="${a.id}" title="Editar" aria-label="Editar ${esc(a.title)}">${icon('edit')}</button>` : ''}
+              (a, i) => `<article class="card${manage ? ' clickable' : ''}" data-id="${a.id}" style="--i:${i}">
+            <div class="card-img" style="${a.hero_image_url ? `background-image:url('${esc(a.hero_image_url)}')` : ''}">${a.hero_image_url ? '' : '<span class="ph-dx">DX</span>'}
+              <div class="card-badges"><span class="badge badge-accent">${esc(a.category || 'Anuncio')}</span>${a.pinned ? `<span class="badge card-pin">${icon('pin')}Fijado</span>` : ''}</div></div>
+            <div class="card-actions">
               ${manage ? `<button class="icon-btn" data-pin="${a.id}" aria-pressed="${a.pinned ? 'true' : 'false'}" title="${a.pinned ? 'Quitar de fijados' : 'Fijar'}">${icon('pin')}</button>` : ''}
               ${a.slug ? `<a class="icon-btn" href="/anuncios/${encodeURIComponent(a.slug)}" target="_blank" rel="noopener" title="Ver en la web">${icon('ext')}</a>` : ''}
-              ${manage ? `<button class="icon-btn danger" data-del="${a.id}" title="Eliminar">${icon('trash')}</button>` : ''}
-            </td></tr>`
+              ${manage ? `<button class="icon-btn danger" data-del="${a.id}" title="Eliminar">${icon('trash')}</button>` : ''}</div>
+            <div class="card-body"><h3>${esc(a.title)}</h3>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}
+              <div class="hbar-track" title="${num(a.views)} visitas" style="margin-top:6px"><i style="--w:${(((Number(a.views) || 0) / maxV) * 100).toFixed(1)}%;--c:var(--accent)"></i></div>
+              <div class="card-meta"><span title="${esc(DX.formatDate(a.created_at))}">${icon('clock')}${esc(DX.relTime(a.created_at))}</span><span>${icon('eye')}${num(a.views)}</span><span>${icon('heart')}${num(a.likes)}</span></div></div>
+          </article>`
             )
             .join('')
-        : emptyRow(5, annCache.length ? 'Ningún anuncio coincide con el filtro.' : 'Todavía no hay anuncios.');
+        : `<div class="empty-state">${annCache.length ? 'Ningún anuncio coincide con el filtro.' : 'Todavía no hay anuncios.'}</div>`;
     }
     q.addEventListener('input', draw);
-    cat.addEventListener('change', draw);
+    view.querySelector('#ann-cat').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-c]');
+      if (!b) return;
+      cat = b.dataset.c;
+      view.querySelectorAll('#ann-cat [data-c]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      draw();
+    });
     draw();
-    rows.addEventListener('click', async (e) => {
+    box.addEventListener('click', async (e) => {
+      if (e.target.closest('a')) return;
       const pin = e.target.closest('[data-pin]');
       const del = e.target.closest('[data-del]');
-      if (e.target.closest('a')) return;
       if (pin) {
         const a = annCache.find((x) => x.id === Number(pin.dataset.pin));
         try {
           await api(`/api/admin/announcements/${a.id}`, { method: 'PATCH', body: annPayload(a, { pinned: !a.pinned }) });
-          a.pinned = a.pinned ? 0 : 1;
-          DX.toast(a.pinned ? 'Anuncio fijado.' : 'Anuncio desfijado.');
+          DX.toast(a.pinned ? 'Anuncio desfijado.' : 'Anuncio fijado.');
           renderAnnouncements(view, alive);
         } catch (err) {
           DX.toast(err.message, 'error');
@@ -199,11 +308,10 @@
         }
         return;
       }
-      const tr = e.target.closest('[data-edit]') || e.target.closest('tr[data-id]');
-      if (tr && manage) openAnnouncement(annCache.find((x) => x.id === Number(tr.dataset.edit || tr.dataset.id)));
+      const card = e.target.closest('[data-id]');
+      if (card && manage) openAnnouncement(annCache.find((x) => x.id === Number(card.dataset.id)));
     });
-    const act = view.querySelector('.view-actions');
-    act.addEventListener('click', (e) => {
+    view.querySelector('.view-actions').addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
       if (b.dataset.act === 'new') openAnnouncement(null);
@@ -247,9 +355,9 @@
     let heroUrl = (a && a.hero_image_url) || null;
     let slugTouched = isEdit;
     let quill = null;
-    const d = drawer({
+    return drawer({
       title: isEdit ? 'Editar anuncio' : 'Nuevo anuncio',
-      subtitle: isEdit ? (a.slug ? `/anuncios/${a.slug}` : 'Sin URL todavía') : 'Se publica en cuanto guardes.',
+      subtitle: isEdit ? (a.slug ? `/anuncios/${a.slug} · ${num(a.views)} visitas · ${num(a.likes)} me gusta` : 'Sin URL todavía') : 'Se publica en cuanto guardes.',
       wide: true,
       saveLabel: isEdit ? 'Guardar cambios' : 'Publicar',
       body: `
@@ -335,8 +443,7 @@
             DX.toast(err.message, 'error');
           }
         }
-        // Pasted/dropped images would otherwise be embedded as huge base64
-        // strings; route them through the R2 upload instead.
+        // Las imágenes pegadas o arrastradas irían como base64 enorme: se suben a R2.
         const intercept = (e) => {
           const files = (e.clipboardData || e.dataTransfer || {}).files;
           const img = files && Array.from(files).find((x) => x.type.startsWith('image/'));
@@ -351,9 +458,7 @@
       async onSave(dr) {
         const f = dr.form;
         if (!quill) throw new Error('El editor no está disponible.');
-        // getSemanticHTML() turns Quill 2's internal <ol><li data-list="bullet">
-        // into real <ul>/<ol>; the server strips data-* attributes, so the raw
-        // editor HTML would publish every bullet list as a numbered one.
+        // getSemanticHTML() convierte las listas internas de Quill 2 en <ul>/<ol> reales.
         const html = typeof quill.getSemanticHTML === 'function' ? quill.getSemanticHTML() : quill.root.innerHTML;
         const payload = {
           title: f.elements.title.value.trim(),
@@ -381,119 +486,6 @@
         : null,
       deleteTitle: '¿Eliminar anuncio?',
     });
-    return d;
-  }
-
-  /* =====================================================================
-     WIKI
-     ===================================================================== */
-  let wikiCache = [];
-  async function renderWiki(view, alive) {
-    const data = await api('/api/admin/wiki');
-    if (!alive()) return;
-    wikiCache = data.pages || [];
-    app.setCount('wiki', wikiCache.length);
-    const manage = can('wiki.manage');
-    view.innerHTML = `
-      ${head('Wiki', 'Páginas en Markdown agrupadas por categoría. Admite callouts: <code>&gt; [!TIP]</code>, <code>[!WARNING]</code>, <code>[!NOTE]</code>, <code>[!DANGER]</code>.', manage ? `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Nueva página</button>` : '')}
-      <div class="toolbar">${searchBox('wiki-q', 'Buscar páginas…')}</div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Página</th><th>Categoría</th><th class="num hide-sm">Orden</th><th class="hide-sm">Actualizada</th><th class="actions"></th></tr></thead><tbody id="wiki-rows"></tbody></table></div>`;
-    const rows = view.querySelector('#wiki-rows');
-    const q = view.querySelector('#wiki-q');
-    function draw() {
-      const needle = norm(q.value.trim());
-      const list = wikiCache.filter((p) => !needle || norm(p.title + ' ' + p.slug + ' ' + p.category).includes(needle));
-      rows.innerHTML = list.length
-        ? list
-            .map(
-              (p) => `<tr class="${manage ? 'clickable' : ''}" data-id="${p.id}">
-          <td><div class="cell-title"><div><b>${esc(p.title)}</b><small>?p=${esc(p.slug)}</small></div></div></td>
-          <td><span class="badge">${esc(p.category || 'General')}</span></td>
-          <td class="num hide-sm">${Number(p.position) || 0}</td>
-          <td class="muted hide-sm" title="${esc(DX.formatDate(p.updated_at))}">${esc(DX.relTime(p.updated_at))}</td>
-          <td class="actions"><a class="icon-btn" href="/wiki.html?p=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" title="Ver en la web">${icon('ext')}</a>
-          ${manage ? `<button class="icon-btn" data-edit="${p.id}" title="Editar" aria-label="Editar ${esc(p.title)}">${icon('edit')}</button><button class="icon-btn danger" data-del="${p.id}" title="Eliminar">${icon('trash')}</button>` : ''}</td></tr>`
-            )
-            .join('')
-        : emptyRow(5, wikiCache.length ? 'Ninguna página coincide.' : 'Todavía no hay páginas.');
-    }
-    q.addEventListener('input', draw);
-    draw();
-    rows.addEventListener('click', async (e) => {
-      if (e.target.closest('a')) return;
-      const del = e.target.closest('[data-del]');
-      if (del) {
-        const p = wikiCache.find((x) => x.id === Number(del.dataset.del));
-        if (!(await DX.confirm(`Se eliminará "${p.title}" de la wiki pública.`, { title: '¿Eliminar página?' }))) return;
-        try {
-          await api(`/api/admin/wiki/${p.id}`, { method: 'DELETE' });
-          DX.toast('Página eliminada.');
-          renderWiki(view, alive);
-        } catch (err) {
-          DX.toast(err.message, 'error');
-        }
-        return;
-      }
-      const tr = e.target.closest('[data-edit]') || e.target.closest('tr[data-id]');
-      if (tr && manage) openWikiPage(wikiCache.find((x) => x.id === Number(tr.dataset.edit || tr.dataset.id)));
-    });
-    const newBtn = view.querySelector('[data-act="new"]');
-    if (newBtn) newBtn.addEventListener('click', () => openWikiPage(null));
-  }
-
-  function openWikiPage(p) {
-    const isEdit = !!p;
-    const cats = [...new Set(wikiCache.map((x) => x.category || 'General'))];
-    let slugTouched = isEdit;
-    drawer({
-      title: isEdit ? 'Editar página' : 'Nueva página',
-      subtitle: isEdit ? `wiki.html?p=${p.slug}` : '',
-      wide: true,
-      body: `
-        <div class="field-row-2">
-          <div class="field"><label for="w-title">Título</label><input id="w-title" name="title" type="text" maxlength="120" value="${esc(p ? p.title : '')}"></div>
-          <div class="field"><label for="w-slug">Slug</label><input id="w-slug" name="slug" type="text" maxlength="60" value="${esc(p ? p.slug : '')}" placeholder="reglas-generales"></div>
-        </div>
-        <div class="field-row-2">
-          <div class="field"><label for="w-cat">Categoría</label><input id="w-cat" name="category" type="text" maxlength="60" list="wcat" value="${esc(p ? p.category || '' : '')}" placeholder="General"><datalist id="wcat">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
-          <div class="field"><label for="w-pos">Orden dentro de la categoría</label><input id="w-pos" name="position" type="number" value="${p ? Number(p.position) || 0 : 0}"></div>
-        </div>
-        <div class="field"><span class="field-label">Contenido (Markdown)</span>
-          <div class="md-editor"><div>${MD_TOOLBAR}<textarea name="content" spellcheck="true">${esc(p ? p.content || '' : '')}</textarea></div><div class="md-preview md-content" aria-label="Vista previa"></div></div>
-        </div>`,
-      onOpen(dr) {
-        const f = dr.form;
-        f.elements.title.addEventListener('input', () => {
-          if (!slugTouched) f.elements.slug.value = slugify(f.elements.title.value);
-        });
-        f.elements.slug.addEventListener('input', () => (slugTouched = true));
-        mdEditor(f.elements.content, f.querySelector('.md-preview'));
-      },
-      async onSave(dr) {
-        const f = dr.form;
-        const payload = {
-          title: f.elements.title.value.trim(),
-          slug: f.elements.slug.value.trim(),
-          category: f.elements.category.value.trim(),
-          position: Number(f.elements.position.value) || 0,
-          content: f.elements.content.value,
-        };
-        if (!payload.title) throw new Error('Falta el título.');
-        if (!/^[a-z0-9-]+$/.test(payload.slug)) throw new Error('Slug inválido: solo minúsculas, números y guiones.');
-        if (isEdit) await api(`/api/admin/wiki/${p.id}`, { method: 'PATCH', body: payload });
-        else await api('/api/admin/wiki', { method: 'POST', body: payload });
-        DX.toast(isEdit ? 'Página actualizada.' : 'Página creada.');
-        app.rerender();
-      },
-      onDelete: isEdit
-        ? async () => {
-            await api(`/api/admin/wiki/${p.id}`, { method: 'DELETE' });
-            DX.toast('Página eliminada.');
-            app.rerender();
-          }
-        : null,
-      deleteTitle: '¿Eliminar página?',
-    });
   }
 
   /* =====================================================================
@@ -510,28 +502,30 @@
       .sort((a, b) => (TEAM_ORDER[a.team] ?? 9) - (TEAM_ORDER[b.team] ?? 9) || (Number(b.position) || 0) - (Number(a.position) || 0));
     app.setCount('equipo', teamCache.length);
     const manage = can('team.manage');
+    const grupos = ['staff', 'dev'].map((t) => [t, teamCache.filter((m) => m.team === t)]).filter(([, l]) => l.length);
+    const otros = teamCache.filter((m) => !TEAM_ORDER.hasOwnProperty(m.team));
+    if (otros.length) grupos.push(['otros', otros]);
     view.innerHTML = `
-      ${head('Equipo', 'Tarjetas de la sección "El equipo" de la home. Dentro de cada equipo, el orden va de mayor a menor posición.', manage ? `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Añadir miembro</button>` : '')}
-      <div class="table-wrap"><table class="table"><thead><tr><th>Miembro</th><th>Rango</th><th class="hide-sm">Función</th><th>Equipo</th><th class="num hide-sm">Posición</th><th class="actions"></th></tr></thead><tbody>
-      ${
-        teamCache.length
-          ? teamCache
-              .map((m) => {
-                const c = DX.safeColor(m.rank_color);
-                return `<tr class="${manage ? 'clickable' : ''}" data-id="${m.id}">
-            <td><div class="cell-title"><img class="face" src="${esc(face(m, 64))}" alt="" loading="lazy"><div><b>${esc(m.mc_nick)}</b><small>${m.mc_uuid ? 'UUID resuelto' : 'sin UUID (skin por nick)'}</small></div></div></td>
-            <td><span class="role-pill" style="color:${c}"><span class="swatch" style="background:${c}"></span>${esc(m.rank_label)}</span></td>
-            <td class="muted hide-sm">${esc(m.function_text || '')}</td>
-            <td><span class="badge">${esc(TEAM_LABEL[m.team] || m.team)}</span></td>
-            <td class="num hide-sm">${Number(m.position) || 0}</td>
-            <td class="actions">${manage ? `<button class="icon-btn" data-edit="${m.id}" title="Editar" aria-label="Editar ${esc(m.mc_nick)}">${icon('edit')}</button><button class="icon-btn danger" data-del="${m.id}" title="Eliminar">${icon('trash')}</button>` : ''}</td></tr>`;
-              })
-              .join('')
-          : emptyRow(6, 'Todavía no hay miembros.')
-      }</tbody></table></div>`;
-    view.querySelector('tbody').addEventListener('click', async (e) => {
+      ${head('Equipo', 'Las tarjetas de "El equipo" en Comunidad. Dentro de cada equipo, de mayor a menor posición.', manage ? `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Añadir miembro</button>` : '', 'users', 'Contenido')}
+      ${grupos.length
+        ? grupos
+            .map(([t, l]) => `<div class="ph" style="margin:6px 0 12px"><h2>${esc(TEAM_LABEL[t] || 'Otros')}</h2><small class="ph-r">${num(l.length)}</small></div>
+          <div class="cards" style="margin-bottom:24px">${l
+            .map((m, i) => {
+              const c = DX.safeColor(m.rank_color);
+              return `<article class="card${manage ? ' clickable' : ''}" data-id="${m.id}" style="--i:${i}">
+                <div class="card-actions">${manage ? `<button class="icon-btn danger" data-del="${m.id}" title="Quitar">${icon('trash')}</button>` : ''}</div>
+                <div class="person"><div class="person-img" style="--c:${c}"><img src="${esc(bust(m.mc_uuid || m.mc_nick, 128))}" alt="" loading="lazy"></div>
+                <div style="min-width:0"><b>${esc(m.mc_nick)}</b><small>${esc(m.function_text || '')}</small><span class="role-pill" style="color:${c}"><span class="swatch" style="background:${c}"></span>${esc(m.rank_label)}</span></div></div>
+                <div class="stat-strip"><div><b>${Number(m.position) || 0}</b>posición</div><div><b style="font-size:13px;margin-top:4px">${m.mc_uuid ? 'UUID resuelto' : 'por nick'}</b>skin</div></div></article>`;
+            })
+            .join('')}</div>`)
+            .join('')
+        : '<div class="empty-state">Todavía no hay miembros.</div>'}`;
+    view.onclick = async (e) => {
       const del = e.target.closest('[data-del]');
       if (del) {
+        e.stopPropagation();
         const m = teamCache.find((x) => x.id === Number(del.dataset.del));
         if (!(await DX.confirm(`${m.mc_nick} dejará de aparecer en la web.`, { title: '¿Quitar del equipo?', okLabel: 'Quitar' }))) return;
         try {
@@ -543,11 +537,10 @@
         }
         return;
       }
-      const tr = e.target.closest('[data-edit]') || e.target.closest('tr[data-id]');
-      if (tr && manage) openMember(teamCache.find((x) => x.id === Number(tr.dataset.edit || tr.dataset.id)));
-    });
-    const nb = view.querySelector('[data-act="new"]');
-    if (nb) nb.addEventListener('click', () => openMember(null));
+      if (e.target.closest('[data-act="new"]')) return openMember(null);
+      const card = e.target.closest('.card[data-id]');
+      if (card && manage) openMember(teamCache.find((x) => x.id === Number(card.dataset.id)));
+    };
   }
 
   function openMember(m) {
@@ -615,36 +608,23 @@
   /* =====================================================================
      CAPAS DEL LAUNCHER (solo owners)
      ===================================================================== */
-  const CAPA_INFO = {
-    dev: { nombre: 'Capa del Equipo', desc: 'Para el equipo de desarrollo, el staff y quien elijáis.' },
-  };
+  const CAPA_INFO = { dev: { nombre: 'Capa del Equipo', desc: 'Para el equipo de desarrollo, el staff y quien elijáis.' } };
   async function renderCapas(view, alive) {
     const data = await api('/api/admin/capas');
     if (!alive()) return;
     const filas = data.capas || [];
     app.setCount('capas', filas.length);
     view.innerHTML = `
-      ${head('Capas del launcher', 'Capas exclusivas que se ven en el juego con el launcher. Se dan por nombre de Minecraft; solo los owners pueden darlas o quitarlas.', `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Dar capa</button>`)}
-      <div class="grid-2">
-        <section class="panel">
-          <h2>${esc(CAPA_INFO.dev.nombre)}</h2>
-          <p class="panel-sub">${esc(CAPA_INFO.dev.desc)} Quien la tenga la verá en la sección Capas del launcher (puede tardar unos 2 minutos).</p>
-        </section>
-      </div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Jugador</th><th>Capa</th><th class="hide-sm">Dada por</th><th class="hide-sm">Fecha</th><th class="actions"></th></tr></thead><tbody>
-      ${
-        filas.length
-          ? filas
-              .map((f) => `<tr>
-            <td><div class="cell-title"><img class="face" src="${esc(face({ mc_nick: f.nombre }, 64))}" alt="" loading="lazy"><div><b>${esc(f.nombre)}</b></div></div></td>
-            <td><span class="badge">${esc((CAPA_INFO[f.capa] || {}).nombre || f.capa)}</span></td>
-            <td class="muted hide-sm">${esc(f.dado_por || '')}</td>
-            <td class="muted hide-sm">${esc(DX.relTime(f.created_at))}</td>
-            <td class="actions"><button class="icon-btn danger" data-del="${esc(f.nombre)}" data-capa="${esc(f.capa)}" title="Quitar">${icon('trash')}</button></td></tr>`)
-              .join('')
-          : emptyRow(5, 'Nadie tiene todavía una capa exclusiva.')
-      }</tbody></table></div>`;
-    view.querySelector('tbody').addEventListener('click', async (e) => {
+      ${head('Capas del launcher', 'Capas exclusivas que se ven en el juego con el launcher. Se dan por nombre de Minecraft; solo los owners pueden darlas o quitarlas. Tardan unos 2 minutos en llegar.', `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Dar capa</button>`, 'shield', 'Contenido')}
+      <section class="panel" style="display:flex;gap:16px;align-items:center"><span class="vh-ico">${icon('star')}</span><div><h2 style="font-size:15px;margin:0">${esc(CAPA_INFO.dev.nombre)}</h2><p class="panel-sub" style="margin:4px 0 0">${esc(CAPA_INFO.dev.desc)} La ven en la sección Capas del launcher.</p></div><b style="margin-left:auto;font-family:var(--f-display);font-size:26px">${num(filas.length)}</b></section>
+      <div class="cards">${filas.length
+        ? filas
+            .map((f, i) => `<article class="card" style="--i:${i}"><div class="card-actions"><button class="icon-btn danger" data-del="${esc(f.nombre)}" data-capa="${esc(f.capa)}" title="Quitar">${icon('trash')}</button></div>
+              <div class="person"><div class="person-img"><img src="${esc(bust(f.nombre, 128))}" alt="" loading="lazy"></div><div><b>${esc(f.nombre)}</b><small>${esc((CAPA_INFO[f.capa] || {}).nombre || f.capa)}</small><small>por ${esc(f.dado_por || '?')} · ${esc(DX.relTime(f.created_at))}</small></div></div></article>`)
+            .join('')
+        : '<div class="empty-state">Nadie tiene todavía una capa exclusiva.</div>'}</div>`;
+    view.onclick = async (e) => {
+      if (e.target.closest('[data-act="new"]')) return openCapa();
       const del = e.target.closest('[data-del]');
       if (!del) return;
       if (!(await DX.confirm(`${del.dataset.del} dejará de llevar la ${(CAPA_INFO[del.dataset.capa] || {}).nombre || 'capa'}.`, { title: '¿Quitar la capa?', okLabel: 'Quitar' }))) return;
@@ -655,8 +635,7 @@
       } catch (err) {
         DX.toast(err.message, 'error');
       }
-    });
-    view.querySelector('[data-act="new"]').addEventListener('click', () => openCapa());
+    };
   }
 
   function openCapa() {
@@ -693,10 +672,10 @@
   }
 
   /* =====================================================================
-     POSTULACIONES (Staff / Desarrollo)
+     POSTULACIONES
      ===================================================================== */
   const POST_ESTADOS = { pendiente: 'Pendiente', en_revision: 'En revisión', aceptada: 'Aceptada', rechazada: 'Rechazada' };
-  const POST_BADGE = { pendiente: 'badge-accent', en_revision: 'badge-warn', aceptada: '', rechazada: 'badge-danger' };
+  const POST_BADGE = { pendiente: 'badge-accent', en_revision: 'badge-warn', aceptada: 'badge-ok', rechazada: 'badge-danger' };
   let postFiltro = 'activas';
   async function renderPostulaciones(view, alive) {
     const [data, pz] = await Promise.all([api(`/api/admin/postulaciones?estado=${encodeURIComponent(postFiltro)}`), api('/api/admin/postulaciones/puestos')]);
@@ -704,17 +683,24 @@
     const lista = data.postulaciones || [];
     const c = data.cuentas || {};
     const porRevisar = (c.pendiente || 0) + (c.en_revision || 0);
-    app.setCount('postulaciones', porRevisar);
+    app.setCount('postulaciones', porRevisar, true);
     const nombres = Object.fromEntries((pz.puestos || []).map((p) => [p.slug, p.nombre]));
     const filtros = [['activas', `Por revisar (${porRevisar})`], ['aceptada', `Aceptadas (${c.aceptada || 0})`], ['rechazada', `Rechazadas (${c.rechazada || 0})`], ['todas', 'Todas']];
     view.innerHTML = `
-      ${head('Postulaciones', 'Postulaciones al Staff y al Equipo de Desarrollo desde la web. Aceptar una postulación no da ningún rango: dáselo tú en Rangos y permisos.', '<a class="btn btn-ghost btn-sm" href="/comunidad#postular" target="_blank" rel="noopener">' + icon('ext') + 'Ver la página pública</a>')}
-      <div class="grid-2" style="margin-bottom:22px">${(pz.puestos || [])
-        .map((p) => `<section class="panel">
-          <h2>${esc(p.nombre)} <span class="badge ${p.abierta ? '' : 'badge-danger'}">${p.abierta ? 'Abierta' : 'Cerrada'}</span></h2>
-          <p class="panel-sub">${esc(p.descripcion)} · ${p.preguntas.length} preguntas · espera tras un rechazo: ${Number(p.espera_dias) || 0} días</p>
-          ${pz.puedeGestionar ? `<button class="btn btn-ghost btn-sm" data-puesto="${esc(p.slug)}">${icon('edit')}Editar puesto y preguntas</button>` : ''}
-        </section>`)
+      ${head('Postulaciones', 'Al Staff, al Equipo de Desarrollo y a Creador Xtremo, desde Comunidad. Aceptar no da ningún rango: dáselo tú en Rangos y permisos.', '<a class="btn btn-ghost btn-sm" href="/comunidad#postular" target="_blank" rel="noopener">' + icon('ext') + 'Página pública</a>', 'file', 'Moderación')}
+      <div class="kpis">
+        ${kpiBox('Pendientes', to(c.pendiente), 'clock', 'sin abrir')}
+        ${kpiBox('En revisión', to(c.en_revision), 'eye', '')}
+        ${kpiBox('Aceptadas', to(c.aceptada), 'check', '')}
+        ${kpiBox('Rechazadas', to(c.rechazada), 'close', '')}
+      </div>
+      <div class="cards" style="margin-bottom:22px">${(pz.puestos || [])
+        .map((p, i) => `<article class="card" style="--i:${i}"><div class="card-body">
+          <div style="display:flex;align-items:center;gap:8px"><h3>${esc(p.nombre)}</h3><span class="badge ${p.abierta ? 'badge-ok' : 'badge-danger'}" style="margin-left:auto">${p.abierta ? 'Abierta' : 'Cerrada'}</span></div>
+          <p>${esc(p.descripcion)}</p>
+          <div class="card-meta"><span>${icon('file')}${p.preguntas.length} preguntas</span><span>${icon('clock')}${Number(p.espera_dias) || 0} días de espera</span></div>
+          ${pz.puedeGestionar ? `<button class="btn btn-ghost btn-sm" data-puesto="${esc(p.slug)}" style="align-self:flex-start;margin-top:8px">${icon('edit')}Editar puesto y preguntas</button>` : ''}
+        </div></article>`)
         .join('')}</div>
       <div class="toolbar"><div class="seg" id="pz-f" role="group" aria-label="Estado">${filtros
         .map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === postFiltro}">${esc(l)}</button>`)
@@ -724,13 +710,14 @@
         lista.length
           ? lista
               .map((x) => `<tr class="clickable" data-id="${x.id}">
-            <td><div class="cell-title"><img class="face" src="${esc(x.mc_nombre ? face({ mc_nick: x.mc_nombre }, 64) : DX.defaultAvatar)}" alt="" loading="lazy"><div><b>${esc(x.username || x.user_id)}</b>${x.mc_nombre ? `<small class="muted"> · ${esc(x.mc_nombre)}</small>` : ''}</div></div></td>
+            <td><div class="cell-title"><img class="face" src="${esc(x.mc_nombre ? face({ mc_nick: x.mc_nombre }, 64) : DX.defaultAvatar)}" alt="" loading="lazy"><div><b>${esc(x.username || x.user_id)}</b>${x.mc_nombre ? `<small>${esc(x.mc_nombre)}</small>` : ''}</div></div></td>
             <td>${esc(nombres[x.puesto] || x.puesto)}</td>
             <td><span class="badge ${POST_BADGE[x.estado] || ''}">${esc(POST_ESTADOS[x.estado] || x.estado)}</span></td>
             <td class="muted hide-sm">${esc(DX.relTime(x.created_at))}</td></tr>`)
               .join('')
-          : emptyRow(4, postFiltro === 'activas' ? 'No hay postulaciones por revisar.' : 'No hay postulaciones aquí.')
+          : emptyRow(4, postFiltro === 'activas' ? '¡Al día! No hay postulaciones por revisar.' : 'No hay postulaciones aquí.')
       }</tbody></table></div>`;
+    C.countUp(view);
     view.querySelector('#pz-f').addEventListener('click', (e) => {
       const b = e.target.closest('[data-f]');
       if (!b) return;
@@ -751,12 +738,21 @@
       subtitle: `Enviada ${DX.relTime(x.created_at)}${x.mc_nombre ? ` · Minecraft: ${x.mc_nombre}` : ' · sin cuenta de Minecraft vinculada'} · Discord ID ${x.user_id}`,
       wide: true,
       body: `
-        ${(x.respuestas || []).map((r) => `<div class="field"><span class="field-label">${esc(r.texto)}</span><div class="panel" style="white-space:pre-wrap;margin:0">${r.respuesta ? esc(r.respuesta) : '<span class="muted">(sin respuesta)</span>'}</div></div>`).join('')}
-        <div class="field"><label for="pz-estado">Estado</label><select id="pz-estado" name="estado">${Object.entries(POST_ESTADOS)
-          .map(([k, v]) => `<option value="${k}" ${k === x.estado ? 'selected' : ''}>${v}</option>`)
-          .join('')}</select></div>
-        <div class="field"><label for="pz-resp">Respuesta para la persona</label><textarea id="pz-resp" name="respuesta" maxlength="1000" placeholder="La verá en la página de postulaciones.">${esc(x.respuesta || '')}</textarea></div>
-        <div class="field"><label for="pz-nota">Nota interna</label><textarea id="pz-nota" name="nota_interna" maxlength="2000" placeholder="Solo la ve quien revisa postulaciones.">${esc(x.nota_interna || '')}</textarea>${x.revisado_por_nombre ? `<span class="field-hint">Último cambio: ${esc(x.revisado_por_nombre)} · ${esc(DX.relTime(x.updated_at))}</span>` : ''}</div>`,
+        ${(x.respuestas || []).map((r) => `<div class="qa"><b>${esc(r.texto)}</b><div>${r.respuesta ? esc(r.respuesta) : '<span class="muted">(sin respuesta)</span>'}</div></div>`).join('')}
+        <span class="field-label">Estado</span>
+        <div class="quick" id="pz-q">${Object.entries(POST_ESTADOS).map(([k, v]) => `<button type="button" class="chip" data-e="${k}" aria-pressed="${k === x.estado}">${v}</button>`).join('')}</div>
+        <input type="hidden" name="estado" value="${esc(x.estado)}">
+        <div class="field"><label for="pz-resp">Respuesta para la persona</label><textarea id="pz-resp" name="respuesta" maxlength="1000" style="font-family:var(--f-body)" placeholder="La verá en la página de postulaciones.">${esc(x.respuesta || '')}</textarea></div>
+        <div class="field"><label for="pz-nota">Nota interna</label><textarea id="pz-nota" name="nota_interna" maxlength="2000" style="font-family:var(--f-body)" placeholder="Solo la ve quien revisa postulaciones.">${esc(x.nota_interna || '')}</textarea>${x.revisado_por_nombre ? `<span class="field-hint">Último cambio: ${esc(x.revisado_por_nombre)} · ${esc(DX.relTime(x.updated_at))}</span>` : ''}</div>`,
+      onOpen(dr) {
+        dr.form.querySelector('#pz-q').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-e]');
+          if (!b) return;
+          dr.form.elements.estado.value = b.dataset.e;
+          dr.form.querySelectorAll('#pz-q [data-e]').forEach((y) => y.setAttribute('aria-pressed', y === b));
+          dr.markDirty();
+        });
+      },
       async onSave(dr) {
         const f = dr.form;
         await api(`/api/admin/postulaciones/${x.id}`, { method: 'PATCH', body: { estado: f.elements.estado.value, respuesta: f.elements.respuesta.value, nota_interna: f.elements.nota_interna.value } });
@@ -768,7 +764,7 @@
 
   function openPuesto(p) {
     if (!p) return;
-    const fila = (q) => `<div class="pz-q panel" style="margin:0 0 10px;display:grid;gap:8px">
+    const fila = (q) => `<div class="pz-q panel" style="margin:0 0 10px;display:grid;gap:8px;padding:14px">
         <input type="text" class="input" data-k="texto" maxlength="300" value="${esc(q.texto || '')}" placeholder="Texto de la pregunta">
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <select class="input" data-k="tipo" style="width:auto"><option value="corto" ${q.tipo === 'corto' ? 'selected' : ''}>Respuesta corta</option><option value="largo" ${q.tipo !== 'corto' ? 'selected' : ''}>Respuesta larga</option></select>
@@ -783,8 +779,8 @@
       subtitle: 'Los cambios en las preguntas solo afectan a las postulaciones nuevas.',
       wide: true,
       body: `
-        <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="abierta" ${p.abierta ? 'checked' : ''}>Postulaciones abiertas</label>
-        <div class="field"><label for="pp-desc">Descripción del puesto</label><textarea id="pp-desc" name="descripcion" maxlength="500">${esc(p.descripcion)}</textarea></div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:14px"><input type="checkbox" name="abierta" ${p.abierta ? 'checked' : ''}>Postulaciones abiertas</label>
+        <div class="field"><label for="pp-desc">Descripción del puesto</label><textarea id="pp-desc" name="descripcion" maxlength="500" style="font-family:var(--f-body)">${esc(p.descripcion)}</textarea></div>
         <div class="field"><label for="pp-espera">Días de espera tras un rechazo</label><input id="pp-espera" name="espera_dias" type="number" min="0" max="365" value="${Number(p.espera_dias) || 0}"></div>
         <div class="field"><span class="field-label">Preguntas</span><div id="pp-qs">${p.preguntas.map(fila).join('')}</div>
         <button type="button" class="btn btn-ghost btn-sm" data-anade style="align-self:flex-start">${icon('plus')}Añadir pregunta</button></div>`,
@@ -824,9 +820,8 @@
   }
 
   /* =====================================================================
-     PROMOCIÓN (campaña de apertura: interruptor, fecha, meta y bases)
+     PROMOCIÓN (campaña de apertura)
      ===================================================================== */
-  // datetime-local <-> ISO en UTC, en la hora de quien edita
   const isoALocal = (iso) => {
     const d = new Date(iso);
     if (isNaN(d)) return '';
@@ -845,6 +840,7 @@
       return (c) => c;
     }
   })();
+  const flag = (c) => (c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) : '');
   const ORIGEN_NOMBRE = { directo: 'Directo', tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', creador: 'Creadores', discord: 'Discord', twitch: 'Twitch', launcher: 'Launcher' };
 
   async function renderPromo(view, alive) {
@@ -855,34 +851,42 @@
     const puede = data.puedeGestionar;
     const fechaEs = new Date(a.apertura).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'full', timeStyle: 'short' });
     const pendiente = /\[POR DECIDIR/i.test(a.basesSorteo);
-    const barras = (rows, fmt) => {
-      if (!rows || !rows.length) return '<p class="panel-sub">Todavía sin inscritos.</p>';
-      const max = Math.max(1, ...rows.map((x) => x.n));
-      return `<div class="barlist">${rows.map((x) => `<div class="bar-row" style="--w:${((x.n / max) * 100).toFixed(1)}%"><span>${esc(fmt(x.k))}</span><b>${num(x.n)}</b></div>`).join('')}</div>`;
-    };
+    const pctMeta = Math.min(100, ((Number(r.validas) || 0) / a.meta) * 100);
+    const diasM = new Map((r.dias || []).map((x) => [x.d, x.n]));
+    const dias30 = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      dias30.push({ k: d.toISOString().slice(0, 10), l: d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) });
+    }
     view.innerHTML = `
-      ${head('Promoción', 'Campaña de apertura de Desafío Xtremo 2: inscripción, referidos, sorteo y cuenta atrás. Mientras sea privada no sale nada en la web ni en el launcher (solo tú la ves como vista previa).', `<a class="btn btn-ghost btn-sm" href="/inscripcion" target="_blank" rel="noopener">${icon('ext')}Inscripción</a><a class="btn btn-ghost btn-sm" href="/inscripcion#sorteo" target="_blank" rel="noopener">${icon('ext')}Sorteo</a>`)}
-      <section class="panel" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-color:${a.publica ? 'rgba(63,217,138,.45)' : 'rgba(240,176,61,.45)'}">
-        <div>
-          <h2 style="margin:0 0 6px">Campaña ${a.publica ? '<span class="badge badge-ok">Pública</span>' : '<span class="badge badge-warn">Privada</span>'}</h2>
-          <p class="panel-sub" style="margin:0">Apertura: <b>${esc(fechaEs)}</b> (hora de España) · meta ${num(a.meta)} inscritos · hasta ${num(a.maxReferidos)} invitados con papeleta.</p>
-          ${pendiente ? '<p class="panel-sub" style="margin:6px 0 0;color:var(--warn)">Las bases del sorteo tienen partes [POR DECIDIR] (el premio): complétalas para poder hacerla pública.</p>' : ''}
+      ${head('Campaña de apertura', 'Inscripción, referidos, sorteo y cuenta atrás de Desafío Xtremo 2. Mientras sea privada no sale nada en la web ni en el launcher (solo quien tiene permiso lo ve como vista previa).', `<a class="btn btn-ghost btn-sm" href="/inscripcion" target="_blank" rel="noopener">${icon('ext')}Inscripción</a><a class="btn btn-ghost btn-sm" href="/inscripcion#sorteo" target="_blank" rel="noopener">${icon('ext')}Sorteo</a>`, 'target', 'Promoción')}
+      <section class="hero" style="min-height:0">
+        <div class="hero-bg" style="background-image:url('/assets/escenas/atardecer.webp')"></div>
+        <div class="camp" style="grid-template-columns:150px 1fr">
+          <div class="camp-ring" style="width:150px;height:150px">${C.ring(pctMeta, { width: 9 })}<div><b style="font-size:30px">${Math.round(pctMeta)}%</b><small>${num(r.validas)} de ${num(a.meta)}</small></div></div>
+          <div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:22px;margin:0">Campaña ${a.publica ? 'pública' : 'privada'}</h2>${a.publica ? '<span class="badge badge-ok">Se ve en la web</span>' : '<span class="badge badge-warn">Solo vista previa</span>'}</div>
+            <div class="countdown" id="pr-cd"></div>
+            <p style="font-size:13.5px">Apertura: <b>${esc(fechaEs)}</b> (hora de España) · hasta ${num(a.maxReferidos)} invitados con papeleta.</p>
+            ${pendiente ? '<p style="margin-top:6px;color:var(--warn);font-size:13px">Las bases del sorteo tienen partes [POR DECIDIR] (el premio): complétalas antes de hacerla pública.</p>' : ''}
+            ${puede ? `<div class="hero-actions"><button type="button" class="btn ${a.publica ? 'btn-danger' : 'btn-accent'} btn-sm" id="pr-toggle">${a.publica ? 'Volver a privada' : 'Hacer pública'}</button></div>` : ''}
+          </div>
         </div>
-        ${puede ? `<button type="button" class="btn ${a.publica ? 'btn-danger' : 'btn-accent'}" id="pr-toggle">${a.publica ? 'Volver a privada' : 'Hacer pública'}</button>` : ''}
       </section>
       <div class="kpis">
-        <div class="kpi"><span class="kpi-label">Inscritos</span><span class="kpi-value">${num(r.validas)}</span></div>
-        <div class="kpi"><span class="kpi-label">En el Discord</span><span class="kpi-value">${num(r.en_discord)}</span></div>
-        <div class="kpi"><span class="kpi-label">Con invitación</span><span class="kpi-value">${num(r.invitados)}</span></div>
-        <div class="kpi"><span class="kpi-label">Premium</span><span class="kpi-value">${num(r.premium)}</span></div>
+        ${kpiBox('Inscritos', to(r.validas), 'target', `${num((r.total || 0) - (r.validas || 0))} descalificados`)}
+        ${kpiBox('En el Discord', to(r.en_discord), 'users', r.validas ? `${Math.round(((r.en_discord || 0) / r.validas) * 100)}% de los inscritos` : '')}
+        ${kpiBox('Con invitación', to(r.invitados), 'link', r.validas ? `${Math.round(((r.invitados || 0) / r.validas) * 100)}% vienen invitados` : '')}
+        ${kpiBox('Premium', to(r.premium), 'star', r.validas ? `${Math.round(((r.premium || 0) / r.validas) * 100)}% con Minecraft comprado` : '')}
       </div>
-      <div class="grid-2">
-        <section class="panel"><h2>De dónde llegan (?origen=)</h2>${barras(r.origenes, (k) => ORIGEN_NOMBRE[k] || k)}</section>
-        <section class="panel"><h2>Países</h2>${barras(r.paises, (k) => PAIS(k))}</section>
+      <section class="panel"><div class="ph"><span class="ph-ico">${icon('chart')}</span><h2>Inscripciones por día</h2><small class="ph-r">últimos 30 días</small></div><div id="pr-dias"></div></section>
+      <div class="grid-12">
+        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('globe')}</span><h2>De dónde llegan</h2><small class="ph-r">?origen= del enlace</small></div>${C.bars((r.origenes || []).map((x) => ({ label: esc(ORIGEN_NOMBRE[x.k] || x.k), value: x.n, color: (window.DXPanelStats && x.k !== 'directo') ? undefined : '#808d8a' })), { empty: 'Todavía sin inscritos.' })}</section>
+        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('flag')}</span><h2>Países</h2></div>${C.bars((r.paises || []).map((x) => ({ label: `<span>${flag(x.k)}</span>${esc(PAIS(x.k))}`, value: x.n, color: '#7cc4ff' })), { empty: 'Todavía sin inscritos.' })}</section>
       </div>
       ${puede ? `
-      <form class="panel" id="pr-form" novalidate style="margin-top:22px">
-        <h2>Ajustes</h2>
+      <form class="panel" id="pr-form" novalidate>
+        <div class="ph"><span class="ph-ico">${icon('edit')}</span><h2>Ajustes</h2></div>
         <div class="grid-3">
           <div class="field"><label for="pr-fecha">Apertura (tu hora)</label><input id="pr-fecha" type="datetime-local" class="input" value="${esc(isoALocal(a.apertura))}"></div>
           <div class="field"><label for="pr-meta">Meta de inscritos</label><input id="pr-meta" type="number" min="1" class="input" value="${Number(a.meta)}"></div>
@@ -890,10 +894,24 @@
         </div>
         <div class="view-actions"><button class="btn btn-accent btn-sm" type="submit">Guardar ajustes</button></div>
       </form>
-      <div class="grid-2" style="margin-top:22px">
-        <section class="panel"><h2>Bases del sorteo</h2><p class="panel-sub">Las ve todo el mundo en /inscripcion. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_sorteo">${icon('edit')}Editar</button></section>
-        <section class="panel"><h2>Bases de Creador Xtremo</h2><p class="panel-sub">Las ve todo el mundo en /comunidad. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_creador">${icon('edit')}Editar</button></section>
+      <div class="grid-2">
+        <section class="panel"><div class="ph"><span class="ph-ico">${icon('scroll')}</span><h2>Bases del sorteo</h2></div><p class="panel-sub" style="margin-bottom:12px">Las ve todo el mundo en /inscripcion. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_sorteo">${icon('edit')}Editar</button></section>
+        <section class="panel"><div class="ph"><span class="ph-ico">${icon('scroll')}</span><h2>Bases de Creador Xtremo</h2></div><p class="panel-sub" style="margin-bottom:12px">Las ve todo el mundo en /comunidad. Markdown.</p><button class="btn btn-ghost btn-sm" data-bases="bases_creador">${icon('edit')}Editar</button></section>
       </div>` : ''}`;
+    C.countUp(view);
+    C.columns(view.querySelector('#pr-dias'), dias30.map((x) => ({ label: x.l, value: diasM.get(x.k) || 0 })), { height: 130, maxLabels: 10, empty: 'Sin inscripciones en los últimos 30 días.' });
+    const cd = view.querySelector('#pr-cd');
+    const objetivo = Date.parse(a.apertura);
+    const pinta = () => {
+      if (!cd.isConnected) return clearInterval(countdownTimer);
+      const s = Math.max(0, Math.floor((objetivo - Date.now()) / 1000));
+      cd.innerHTML = s
+        ? [[Math.floor(s / 86400), 'días'], [Math.floor((s % 86400) / 3600), 'horas'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 'seg']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('')
+        : '<div><b>¡Ya!</b><small>abierto</small></div>';
+    };
+    clearInterval(countdownTimer);
+    pinta();
+    countdownTimer = setInterval(pinta, 1000);
     if (!puede) return;
     view.querySelector('#pr-toggle').addEventListener('click', async () => {
       const ok = await DX.confirm(
@@ -950,7 +968,7 @@
   }
 
   /* =====================================================================
-     SORTEO (inscritos, papeletas, descalificar, exportar)
+     SORTEO
      ===================================================================== */
   let sorteoFiltro = 'todos';
   async function renderSorteo(view, alive) {
@@ -964,21 +982,31 @@
       ['sindiscord', `Sin Discord (${validos.filter((x) => !x.en_discord).length})`],
       ['descalificados', `Descalificados (${todos.length - validos.length})`],
     ];
+    const top = validos.slice().sort((a, b) => (b.invitados_validos || 0) - (a.invitados_validos || 0)).filter((x) => x.invitados_validos > 0).slice(0, 5);
+    const dist = new Map();
+    validos.forEach((x) => dist.set(Math.min(6, x.papeletas || 0), (dist.get(Math.min(6, x.papeletas || 0)) || 0) + 1));
     view.innerHTML = `
-      ${head('Sorteo', 'Inscritos en la apertura y sus papeletas: 1 por estar en el Discord y +1 por cada invitado válido.', `
-        <a class="btn btn-accent btn-sm" href="/api/admin/sorteo/exportar?modo=papeletas" download>${icon('file')}Exportar papeletas</a>
+      ${head('Sorteo', 'Inscritos y sus papeletas: 1 por estar en el Discord y +1 por cada invitado válido.', `
+        <a class="btn btn-accent btn-sm" href="/api/admin/sorteo/exportar?modo=papeletas" download>${icon('download')}Exportar papeletas</a>
         <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar" download>Exportar inscritos</a>
-        <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar?modo=todos" download>Exportar todo</a>`)}
+        <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar?modo=todos" download>Exportar todo</a>`, 'board', 'Promoción')}
       <div class="kpis">
-        <div class="kpi"><span class="kpi-label">Inscritos válidos</span><span class="kpi-value">${num(validos.length)}</span></div>
-        <div class="kpi"><span class="kpi-label">Papeletas en juego</span><span class="kpi-value">${num(data.totalPapeletas)}</span></div>
-        <div class="kpi"><span class="kpi-label">Máx. invitados</span><span class="kpi-value">${num(data.maxReferidos)}</span></div>
+        ${kpiBox('Inscritos válidos', to(validos.length), 'users', `${num(todos.length - validos.length)} descalificados`)}
+        ${kpiBox('Papeletas en juego', to(data.totalPapeletas), 'star', validos.length ? `${(data.totalPapeletas / validos.length).toFixed(2)} por persona` : '')}
+        ${kpiBox('Máx. invitados', to(data.maxReferidos), 'link', 'con papeleta por persona')}
       </div>
-      <div class="toolbar">${searchBox('so-q', 'Buscar por Discord, nick o código')}<div class="seg" id="so-f" role="group">${filtros
+      <div class="grid-12">
+        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('star')}</span><h2>Quien más invita</h2></div>
+          ${top.length ? `<div class="todo-list">${top.map((x, i) => `<div class="todo rank-${i + 1}"><span class="rank-n" style="background:none">${i + 1}</span><div><b>${esc(x.mc_nombre)}</b><small>${esc(x.username || '')}</small></div><span class="n">${num(x.invitados_validos)}</span></div>`).join('')}</div>` : '<p class="panel-sub">Nadie ha invitado todavía.</p>'}</section>
+        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('poll')}</span><h2>Papeletas por persona</h2></div><div id="so-dist"></div></section>
+      </div>
+      <div class="toolbar mt">${searchBox('so-q', 'Buscar por Discord, nick o código')}<div class="seg" id="so-f" role="group">${filtros
         .map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === sorteoFiltro}">${esc(l)}</button>`)
         .join('')}</div></div>
       <div class="table-wrap"><table class="table"><thead><tr><th>Persona</th><th class="hide-sm">País</th><th>Discord</th><th class="hide-sm">Invitados</th><th>Papeletas</th><th class="hide-sm">Inscrito</th></tr></thead><tbody id="so-body"></tbody></table></div>
-      ${can('promo.manage') ? `<section class="panel" style="margin-top:28px;border-color:rgba(255,93,93,.35)"><h2>Después del sorteo</h2><p class="panel-sub">El aviso de privacidad promete borrar las inscripciones como mucho 30 días después del sorteo. Exporta antes lo que necesites del ganador.</p><button class="btn btn-danger btn-sm" id="so-borrar">${icon('trash')}Borrar todas las inscripciones</button></section>` : ''}`;
+      ${can('promo.manage') ? `<section class="panel" style="margin-top:28px;border-color:rgba(255,93,93,.35)"><div class="ph"><span class="ph-ico" style="color:var(--danger)">${icon('trash')}</span><h2>Después del sorteo</h2></div><p class="panel-sub" style="margin-bottom:12px">El aviso de privacidad promete borrar las inscripciones como mucho 30 días después del sorteo. Exporta antes lo que necesites del ganador.</p><button class="btn btn-danger btn-sm" id="so-borrar">${icon('trash')}Borrar todas las inscripciones</button></section>` : ''}`;
+    C.countUp(view);
+    C.columns(view.querySelector('#so-dist'), Array.from({ length: 7 }, (_, i) => ({ label: i === 6 ? '6+' : String(i), value: dist.get(i) || 0 })), { height: 120, empty: 'Sin inscritos.' });
     const body = view.querySelector('#so-body');
     const pintar = () => {
       const q = norm(view.querySelector('#so-q').value);
@@ -992,8 +1020,8 @@
         ? lista
             .slice(0, 500)
             .map((x) => `<tr class="clickable" data-id="${esc(x.user_id)}">
-            <td><div class="cell-title"><img class="face" src="${esc(face({ mc_nick: x.mc_nombre }, 64))}" alt="" loading="lazy"><div><b>${esc(x.mc_nombre)}</b><small class="muted"> · ${esc(x.username || x.user_id)}${x.premium ? ' · premium' : ''}</small>${x.descalificada ? ' <span class="badge badge-danger">Descalificado</span>' : ''}</div></div></td>
-            <td class="hide-sm">${esc(PAIS(x.pais))}</td>
+            <td><div class="cell-title"><img class="face" src="${esc(face({ mc_nick: x.mc_nombre }, 64))}" alt="" loading="lazy"><div><b>${esc(x.mc_nombre)}</b><small>${esc(x.username || x.user_id)}${x.premium ? ' · premium' : ''}</small>${x.descalificada ? ' <span class="badge badge-danger">Descalificado</span>' : ''}</div></div></td>
+            <td class="hide-sm">${flag(x.pais)} ${esc(PAIS(x.pais))}</td>
             <td>${x.en_discord ? '<span class="badge badge-ok">Sí</span>' : x.en_discord === false ? '<span class="badge badge-warn">No</span>' : '<span class="muted">?</span>'}</td>
             <td class="hide-sm">${num(x.invitados_validos)}${x.invitados > x.invitados_validos ? `<small class="muted"> / ${num(x.invitados)}</small>` : ''}</td>
             <td><b>${num(x.papeletas)}</b></td>
@@ -1018,9 +1046,9 @@
         title: `${x.mc_nombre} · ${x.username || x.user_id}`,
         subtitle: `Discord ID ${x.user_id} · código ${x.codigo}${x.invitado_por ? ` · invitado por ${x.invitado_por}` : ''}${x.origen ? ` · llegó por ${x.origen}` : ''}`,
         body: `
-          <p class="panel-sub">${num(x.papeletas)} papeletas · ${num(x.invitados_validos)} invitados válidos de ${num(x.invitados)} · ${esc(PAIS(x.pais))}${x.premium ? ' · premium' : ''}</p>
-          <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="desc" ${x.descalificada ? 'checked' : ''}>Descalificado del sorteo</label>
-          <div class="field"><label for="so-motivo">Motivo (lo ve el staff)</label><textarea id="so-motivo" name="motivo" maxlength="300" placeholder="Cuentas falsas, varias inscripciones...">${esc(x.motivo || '')}</textarea></div>`,
+          <div class="facts"><div><small>Papeletas</small><b>${num(x.papeletas)}</b></div><div><small>Invitados válidos</small><b>${num(x.invitados_validos)} de ${num(x.invitados)}</b></div><div><small>País</small><b>${flag(x.pais)} ${esc(PAIS(x.pais))}</b></div><div><small>Cuenta</small><b>${x.premium ? 'Premium' : 'No premium'}</b></div></div>
+          <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" name="desc" ${x.descalificada ? 'checked' : ''}>Descalificado del sorteo</label>
+          <div class="field"><label for="so-motivo">Motivo (lo ve el staff)</label><textarea id="so-motivo" name="motivo" maxlength="300" style="font-family:var(--f-body)" placeholder="Cuentas falsas, varias inscripciones...">${esc(x.motivo || '')}</textarea></div>`,
         async onSave(dr) {
           await api(`/api/admin/sorteo/${encodeURIComponent(x.user_id)}`, { method: 'PATCH', body: { descalificada: dr.form.elements.desc.checked, motivo: dr.form.elements.motivo.value } });
           DX.toast('Guardado.');
@@ -1044,29 +1072,37 @@
   }
 
   /* =====================================================================
-     CREADORES (Creador Xtremo)
+     CREADORES
      ===================================================================== */
   async function renderCreadores(view, alive) {
     const data = await api('/api/admin/creadores');
     if (!alive()) return;
-    const lista = data.creadores || [];
+    const lista = (data.creadores || []).slice().sort((a, b) => (b.inscritos_validos || 0) - (a.inscritos_validos || 0) || (b.visitas || 0) - (a.visitas || 0));
     const cand = data.candidatos || [];
+    const tv = lista.reduce((a, c) => a + (c.visitas || 0), 0);
+    const ti = lista.reduce((a, c) => a + (c.inscritos_validos || 0), 0);
+    const maxI = Math.max(1, ...lista.map((c) => c.inscritos_validos || 0));
     view.innerHTML = `
-      ${head('Creadores', 'Creador Xtremo: cada creador tiene su enlace de invitación, el rango Creador (no es staff) y la capa Creador en el launcher. Los fundadores llevan además una capa con su nombre.', `<button class="btn btn-accent btn-sm" id="cr-nuevo">${icon('plus')}Añadir creador</button><a class="btn btn-ghost btn-sm" href="/comunidad#creador" target="_blank" rel="noopener">${icon('ext')}Página pública</a>`)}
-      ${cand.length ? `<section class="panel" style="margin-bottom:22px"><h2>Postulaciones aceptadas sin dar de alta</h2><div class="barlist">${cand
-        .map((c, i) => `<div class="bar-row" style="--w:0"><span>${esc(c.username || c.user_id)}${c.mc_nombre ? ` · ${esc(c.mc_nombre)}` : ''}</span><button class="btn btn-ghost btn-sm" data-cand="${i}">Dar de alta</button></div>`)
+      ${head('Creadores', 'Creador Xtremo: cada creador tiene su enlace de invitación, el rango Creador (no es staff) y la capa Creador en el launcher. Los fundadores llevan además una capa con su nombre.', `<button class="btn btn-accent btn-sm" id="cr-nuevo">${icon('plus')}Añadir creador</button><a class="btn btn-ghost btn-sm" href="/comunidad#creador" target="_blank" rel="noopener">${icon('ext')}Página pública</a>`, 'star', 'Promoción')}
+      <div class="kpis">
+        ${kpiBox('Creadores activos', to(lista.filter((c) => c.activo).length), 'star', `${num(lista.filter((c) => c.fundador).length)} fundadores`)}
+        ${kpiBox('Visitas con su enlace', to(tv), 'eye', 'desde siempre')}
+        ${kpiBox('Inscritos con su enlace', to(ti), 'target', tv ? `${((ti / tv) * 100).toFixed(1)}% de conversión` : '')}
+      </div>
+      ${cand.length ? `<section class="panel"><div class="ph"><span class="ph-ico">${icon('file')}</span><h2>Postulaciones aceptadas sin dar de alta</h2><small class="ph-r">${num(cand.length)}</small></div><div class="todo-list">${cand
+        .map((c, i) => `<div class="todo on"><span>${icon('star')}</span><div><b>${esc(c.username || c.user_id)}</b><small>${c.mc_nombre ? esc(c.mc_nombre) : 'sin Minecraft'}</small></div><button class="btn btn-accent btn-sm" data-cand="${i}">Dar de alta</button></div>`)
         .join('')}</div></section>` : ''}
-      <div class="table-wrap"><table class="table"><thead><tr><th>Creador</th><th>Código</th><th>Visitas</th><th>Inscritos</th><th class="hide-sm">Estado</th></tr></thead><tbody>
-      ${lista.length
+      <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${lista.length
         ? lista
-            .map((c) => `<tr class="clickable" data-id="${esc(c.user_id)}">
-          <td><div class="cell-title"><img class="face" src="${esc(c.mc_nombre || c.mc_vinculado ? face({ mc_nick: c.mc_nombre || c.mc_vinculado }, 64) : DX.defaultAvatar)}" alt="" loading="lazy"><div><b>${esc(c.nombre)}</b><small class="muted"> · ${esc(c.username || c.user_id)}</small>${c.fundador ? ' <span class="badge badge-accent">Fundador</span>' : ''}</div></div></td>
-          <td><code>${esc(c.codigo)}</code> <button class="icon-btn" data-copiar="${esc(c.enlace)}" title="Copiar enlace" aria-label="Copiar enlace">${icon('link')}</button></td>
-          <td>${num(c.visitas)}</td><td><b>${num(c.inscritos_validos)}</b></td>
-          <td class="hide-sm">${c.activo ? '<span class="badge badge-ok">Activo</span>' : '<span class="badge badge-warn">Inactivo</span>'}</td></tr>`)
+            .map((c, i) => `<article class="card clickable rank-${i + 1}" data-id="${esc(c.user_id)}" style="--i:${i}">
+          <div class="person"><span class="rank-n">${i + 1}</span><div class="person-img"><img src="${esc(c.mc_nombre || c.mc_vinculado ? bust(c.mc_nombre || c.mc_vinculado, 128) : DX.defaultAvatar)}" alt="" loading="lazy"></div>
+            <div style="min-width:0"><b>${esc(c.nombre)}</b><small>${esc(c.username || c.user_id)}</small><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${c.fundador ? '<span class="badge badge-accent">Fundador</span>' : ''}${c.activo ? '<span class="badge badge-ok">Activo</span>' : '<span class="badge badge-warn">Inactivo</span>'}</div></div></div>
+          <div style="padding:0 16px 12px"><div class="hbar-track"><i style="--w:${(((c.inscritos_validos || 0) / maxI) * 100).toFixed(1)}%;--c:#f0b03d"></i></div></div>
+          <div class="stat-strip"><div><b>${num(c.visitas)}</b>visitas</div><div><b>${num(c.inscritos_validos)}</b>inscritos</div><div><b>${c.visitas ? ((c.inscritos_validos / c.visitas) * 100).toFixed(1) + '%' : '·'}</b>conversión</div>
+            <button class="icon-btn" style="margin-left:auto" data-copiar="${esc(c.enlace)}" title="Copiar enlace ${esc(c.codigo)}" aria-label="Copiar enlace">${icon('copy')}</button></div></article>`)
             .join('')
-        : emptyRow(5, 'Todavía no hay creadores.')}
-      </tbody></table></div>`;
+        : '<div class="empty-state">Todavía no hay creadores.</div>'}</div>`;
+    C.countUp(view);
     view.querySelector('#cr-nuevo').addEventListener('click', () => openCreador(null));
     view.querySelectorAll('[data-cand]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -1075,50 +1111,99 @@
         openCreador(null, { user_id: c.user_id, nombre: c.username || '', mc_nombre: c.mc_nombre || '', canal, codigo: slugify(c.username || c.mc_nombre || '').slice(0, 24) });
       })
     );
-    view.querySelector('tbody').addEventListener('click', async (e) => {
+    view.querySelector('.cards').addEventListener('click', async (e) => {
       const cp = e.target.closest('[data-copiar]');
       if (cp) {
         e.stopPropagation();
         try { await navigator.clipboard.writeText(cp.dataset.copiar); DX.toast('Enlace copiado.'); } catch (err) { DX.toast(cp.dataset.copiar, 'info'); }
         return;
       }
-      const tr = e.target.closest('tr[data-id]');
-      if (tr) openCreador(lista.find((c) => c.user_id === tr.dataset.id));
+      const card = e.target.closest('[data-id]');
+      if (card) openCreador(lista.find((c) => c.user_id === card.dataset.id));
     });
   }
 
-  /* ---------- Juego limpio (launcher) ---------- */
-  const LIMPIO_TIPO = { modrinth: 'Modrinth', mod: 'Id de mod', palabra: 'Palabra', permitido: 'Aprobado a mano' };
+  function openCreador(c, pre) {
+    const v = c || pre || {};
+    drawer({
+      title: c ? `Creador: ${c.nombre}` : 'Añadir creador',
+      subtitle: c ? `Enlace: ${c.enlace}` : 'La persona tiene que haber iniciado sesión en la web al menos una vez. Su Discord ID está en su postulación.',
+      body: `
+        <div class="field"><label for="cr-uid">Discord ID</label><input id="cr-uid" name="user_id" type="text" inputmode="numeric" value="${esc(v.user_id || '')}" ${c ? 'disabled' : ''}></div>
+        <div class="field"><label for="cr-nombre">Nombre del creador</label><input id="cr-nombre" name="nombre" type="text" maxlength="40" value="${esc(v.nombre || '')}"></div>
+        <div class="field"><label for="cr-codigo">Código del enlace</label><input id="cr-codigo" name="codigo" type="text" maxlength="24" value="${esc(v.codigo || '')}" placeholder="p. ej. nombre-del-canal"><span class="field-hint">desafioxtremo.site/?ref=<b>código</b>&amp;origen=creador</span></div>
+        <div class="field"><label for="cr-canal">Canal principal</label><input id="cr-canal" name="canal" type="url" value="${esc(v.canal || '')}" placeholder="https://..."></div>
+        <div class="field"><label for="cr-mc">Nick de Minecraft (para su capa)</label><input id="cr-mc" name="mc_nombre" type="text" maxlength="16" value="${esc(v.mc_nombre || '')}" placeholder="${esc(v.mc_vinculado || 'Si lo dejas vacío, el vinculado en el launcher')}"></div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:10px"><input type="checkbox" name="fundador" ${v.fundador ? 'checked' : ''}>Creador fundador (capa con su nombre)</label>
+        ${c ? `<label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:14px"><input type="checkbox" name="activo" ${c.activo ? 'checked' : ''}>Activo (enlace, rango y capa)</label>` : ''}
+        <div class="field"><label for="cr-nota">Nota interna</label><textarea id="cr-nota" name="nota" maxlength="500" style="font-family:var(--f-body)">${esc(v.nota || '')}</textarea></div>`,
+      async onSave(dr) {
+        const f = dr.form.elements;
+        const body = { nombre: f.nombre.value, codigo: f.codigo.value.toLowerCase(), canal: f.canal.value, mc_nombre: f.mc_nombre.value, fundador: f.fundador.checked, nota: f.nota.value };
+        if (c) {
+          body.activo = f.activo.checked;
+          await api(`/api/admin/creadores/${encodeURIComponent(c.user_id)}`, { method: 'PATCH', body });
+        } else {
+          body.user_id = f.user_id.value.trim();
+          await api('/api/admin/creadores', { method: 'POST', body });
+        }
+        DX.toast('Creador guardado.');
+        app.rerender();
+      },
+      onDelete: c
+        ? async () => {
+            await api(`/api/admin/creadores/${encodeURIComponent(c.user_id)}`, { method: 'DELETE' });
+            DX.toast('Creador dado de baja.');
+            app.rerender();
+          }
+        : null,
+      deleteLabel: 'Dar de baja',
+      deleteTitle: '¿Dar de baja a este creador?',
+      deleteConfirm: 'Pierde el rango Creador, su capa y su enlace deja de contar. Sus inscritos se quedan.',
+    });
+  }
+
+  /* =====================================================================
+     JUEGO LIMPIO
+     ===================================================================== */
+  const LIMPIO_TIPO = { modrinth: ['Modrinth', '#37d6b4'], mod: ['Id de mod', '#7cc4ff'], palabra: ['Palabra', '#f0b03d'], permitido: ['Aprobado a mano', '#3fd98a'] };
   async function renderJuegoLimpio(view, alive) {
     const data = await api('/api/admin/juego-limpio');
     if (!alive()) return;
     const lista = data.lista || [];
+    const cuenta = (t) => lista.filter((j) => j.tipo === t).length;
     view.innerHTML = `
-      ${head('Juego limpio', 'Los jugadores pueden poner sus propios mods, paquetes de texturas y shaders en el launcher. Al pulsar JUGAR, el launcher los mira por dentro (no por el nombre) y aparta lo que da ventaja. Aquí se prohíbe algo más, al momento y sin sacar otra versión.', `<button class="btn btn-accent btn-sm" id="jl-nuevo">${icon('plus')}Prohibir algo</button>`)}
-      <section class="panel" style="margin-bottom:22px"><h2>Lo que el launcher ya aparta siempre</h2>
-        <p class="muted" style="margin:0;line-height:1.6">Paquetes de texturas con <b>piedra o tierra transparente</b>, bloques macizos sin modelo o de cristal, <b>menas visibles a través de la piedra</b> y cualquier paquete con <b>shaders</b> (brillo total, contornos o niebla), salvo los que solo cambian el color del texto. Mods y shaders que <b>no están en Modrinth</b> (no se pueden comprobar), copias de los que ya trae el launcher y los que no son para Fabric 1.21.11. Y una lista fija: rayos X, cámara libre, brillo total, ESP y contornos, radares y minimapas con radar (Xaero's Minimap Fair-Play sí vale), autoclickers, impresoras de Litematica, Tweakeroo, indicadores de vida de otros jugadores y clientes de trampas. Esa lista va dentro del launcher: desde aquí solo se puede añadir.</p>
+      ${head('Juego limpio', 'Los jugadores pueden poner sus propios mods, paquetes de texturas y shaders en el launcher. Al pulsar JUGAR, el launcher los mira por dentro (no por el nombre) y aparta lo que da ventaja. Aquí se prohíbe algo más, al momento y sin sacar otra versión.', `<button class="btn btn-accent btn-sm" id="jl-nuevo">${icon('plus')}Prohibir algo</button>`, 'shield', 'Juego')}
+      <div class="kpis">${Object.entries(LIMPIO_TIPO).map(([k, [l]]) => kpiBox(l, to(cuenta(k)), k === 'permitido' ? 'check' : 'close', k === 'permitido' ? 'archivos permitidos' : 'prohibidos')).join('')}</div>
+      <section class="panel"><div class="ph"><span class="ph-ico">${icon('shield')}</span><h2>Lo que el launcher ya aparta siempre</h2></div>
+        <p class="muted" style="margin:0;line-height:1.65;font-size:13.5px">Paquetes de texturas con <b>piedra o tierra transparente</b>, bloques macizos sin modelo o de cristal, <b>menas visibles a través de la piedra</b> y cualquier paquete con <b>shaders</b> (brillo total, contornos o niebla), salvo los que solo cambian el color del texto. Mods y shaders que <b>no están en Modrinth</b> (no se pueden comprobar), copias de los que ya trae el launcher y los que no son para Fabric 1.21.11. Y una lista fija: rayos X, cámara libre, brillo total, ESP y contornos, radares y minimapas con radar (Xaero's Minimap Fair-Play sí vale), autoclickers, impresoras de Litematica, Tweakeroo, indicadores de vida de otros jugadores y clientes de trampas. Esa lista va dentro del launcher: desde aquí solo se puede añadir.</p>
       </section>
       <div class="table-wrap"><table class="table"><thead><tr><th>Prohibido</th><th>Tipo</th><th class="hide-sm">Motivo</th><th class="hide-sm">Por</th><th></th></tr></thead><tbody>
       ${lista.length
         ? lista
             .map((j) => `<tr data-id="${j.id}">
           <td><b>${esc(j.nombre || j.valor)}</b>${j.tipo === 'permitido' ? ' <span class="badge badge-ok">Permitido</span>' : ''}<br><small class="muted"><code>${esc(j.tipo === 'permitido' ? j.valor.slice(0, 16) + '…' : j.valor)}</code></small></td>
-          <td>${esc(LIMPIO_TIPO[j.tipo] || j.tipo)}</td>
+          <td><span class="badge" style="color:${(LIMPIO_TIPO[j.tipo] || [, '#fff'])[1]}">${esc((LIMPIO_TIPO[j.tipo] || [j.tipo])[0])}</span></td>
           <td class="hide-sm">${esc(j.motivo || '')}</td>
-          <td class="hide-sm">${esc(j.autor || '')}</td>
+          <td class="hide-sm muted">${esc(j.autor || '')}</td>
           <td class="actions"><button class="icon-btn danger" data-quitar="${j.id}" title="Quitar de la lista" aria-label="Quitar de la lista">${icon('trash')}</button></td></tr>`)
             .join('')
         : emptyRow(5, 'Nada añadido todavía: solo se aplica lo de arriba.')}
       </tbody></table></div>`;
+    C.countUp(view);
     view.querySelector('#jl-nuevo').addEventListener('click', () => openJuegoLimpio());
     view.querySelector('tbody').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-quitar]');
       if (!b) return;
       const j = lista.find((x) => String(x.id) === b.dataset.quitar);
-      if (!j || !confirm(`¿Quitar «${j.nombre || j.valor}» de la lista? Se podrá volver a usar en cuanto el launcher lo vea (unos minutos).`)) return;
-      await api(`/api/admin/juego-limpio/${j.id}`, { method: 'DELETE' });
-      DX.toast('Quitado de la lista.');
-      app.rerender();
+      if (!j || !(await DX.confirm(`Se podrá volver a usar en cuanto el launcher lo vea (unos minutos).`, { title: `¿Quitar «${j.nombre || j.valor}» de la lista?`, okLabel: 'Quitar' }))) return;
+      try {
+        await api(`/api/admin/juego-limpio/${j.id}`, { method: 'DELETE' });
+        DX.toast('Quitado de la lista.');
+        app.rerender();
+      } catch (err) {
+        DX.toast(err.message, 'error');
+      }
     });
   }
 
@@ -1163,68 +1248,30 @@
     });
   }
 
-  function openCreador(c, pre) {
-    const v = c || pre || {};
-    drawer({
-      title: c ? `Creador: ${c.nombre}` : 'Añadir creador',
-      subtitle: c ? `Enlace: ${c.enlace}` : 'La persona tiene que haber iniciado sesión en la web al menos una vez. Su Discord ID está en su postulación.',
-      body: `
-        <div class="field"><label for="cr-uid">Discord ID</label><input id="cr-uid" name="user_id" type="text" inputmode="numeric" value="${esc(v.user_id || '')}" ${c ? 'disabled' : ''}></div>
-        <div class="field"><label for="cr-nombre">Nombre del creador</label><input id="cr-nombre" name="nombre" type="text" maxlength="40" value="${esc(v.nombre || '')}"></div>
-        <div class="field"><label for="cr-codigo">Código del enlace</label><input id="cr-codigo" name="codigo" type="text" maxlength="24" value="${esc(v.codigo || '')}" placeholder="p. ej. nombre-del-canal"><span class="field-hint">desafioxtremo.site/?ref=<b>código</b>&amp;origen=creador</span></div>
-        <div class="field"><label for="cr-canal">Canal principal</label><input id="cr-canal" name="canal" type="url" value="${esc(v.canal || '')}" placeholder="https://..."></div>
-        <div class="field"><label for="cr-mc">Nick de Minecraft (para su capa)</label><input id="cr-mc" name="mc_nombre" type="text" maxlength="16" value="${esc(v.mc_nombre || '')}" placeholder="${esc(v.mc_vinculado || 'Si lo dejas vacío, el vinculado en el launcher')}"></div>
-        <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="fundador" ${v.fundador ? 'checked' : ''}>Creador fundador (capa con su nombre)</label>
-        ${c ? `<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="activo" ${c.activo ? 'checked' : ''}>Activo (enlace, rango y capa)</label>` : ''}
-        <div class="field"><label for="cr-nota">Nota interna</label><textarea id="cr-nota" name="nota" maxlength="500">${esc(v.nota || '')}</textarea></div>`,
-      async onSave(dr) {
-        const f = dr.form.elements;
-        const body = { nombre: f.nombre.value, codigo: f.codigo.value.toLowerCase(), canal: f.canal.value, mc_nombre: f.mc_nombre.value, fundador: f.fundador.checked, nota: f.nota.value };
-        if (c) {
-          body.activo = f.activo.checked;
-          await api(`/api/admin/creadores/${encodeURIComponent(c.user_id)}`, { method: 'PATCH', body });
-        } else {
-          body.user_id = f.user_id.value.trim();
-          await api('/api/admin/creadores', { method: 'POST', body });
-        }
-        DX.toast('Creador guardado.');
-        app.rerender();
-      },
-      onDelete: c
-        ? async () => {
-            await api(`/api/admin/creadores/${encodeURIComponent(c.user_id)}`, { method: 'DELETE' });
-            DX.toast('Creador dado de baja.');
-            app.rerender();
-          }
-        : null,
-      deleteLabel: 'Dar de baja',
-      deleteTitle: '¿Dar de baja a este creador?',
-      deleteConfirm: 'Pierde el rango Creador, su capa y su enlace deja de contar. Sus inscritos se quedan.',
-    });
-  }
-
   /* =====================================================================
-     TIENDA (estructura preparada, sin pagos)
+     TIENDA
      ===================================================================== */
   async function renderTienda(view, alive) {
     const data = await api('/api/admin/tienda');
     if (!alive()) return;
     const lista = data.productos || [];
+    const precio = (p) => (p.precio_centimos == null ? 'Sin precio' : (p.precio_centimos / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }));
     view.innerHTML = `
-      ${head('Tienda', 'Estructura lista para cuando se decidan los cosméticos. Todavía no hay pagos: los productos visibles solo se enseñan en /tienda (página sin enlazar desde el menú).', `<button class="btn btn-accent btn-sm" id="ti-nuevo">${icon('plus')}Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`)}
-      <div class="table-wrap"><table class="table"><thead><tr><th>Producto</th><th>Tipo</th><th class="hide-sm">Cosmético</th><th>Precio</th><th>Visible</th></tr></thead><tbody>
-      ${lista.length
+      ${head('Tienda', 'Preparada para cuando se decidan los cosméticos. Todavía no hay pagos: los productos visibles solo se enseñan en /tienda (sin enlace en el menú).', `<button class="btn btn-accent btn-sm" id="ti-nuevo">${icon('plus')}Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`, 'scroll', 'Promoción')}
+      <div class="kpis">${kpiBox('Productos', to(lista.length), 'cube', '')}${kpiBox('Visibles', to(lista.filter((p) => p.visible).length), 'eye', '')}${kpiBox('Con precio', to(lista.filter((p) => p.precio_centimos != null).length), 'star', '')}</div>
+      <div class="cards">${lista.length
         ? lista
-            .map((p) => `<tr class="clickable" data-id="${p.id}"><td><b>${esc(p.nombre)}</b><small class="muted"> · ${esc(p.slug)}</small></td><td>${esc(p.tipo)}</td><td class="hide-sm"><code>${esc(p.cosmetico || '')}</code></td>
-            <td>${p.precio_centimos == null ? '<span class="muted">sin precio</span>' : esc((p.precio_centimos / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }))}</td>
-            <td>${p.visible ? '<span class="badge badge-ok">Sí</span>' : '<span class="badge badge-warn">No</span>'}</td></tr>`)
+            .map((p, i) => `<article class="card clickable" data-id="${p.id}" style="--i:${i}">
+          <div class="card-img" style="${p.imagen ? `background-image:url('${esc(p.imagen)}');background-size:contain;background-color:#0d1212` : ''}">${p.imagen ? '' : '<span class="ph-dx">DX</span>'}<div class="card-badges"><span class="badge">${esc(p.tipo)}</span>${p.visible ? '<span class="badge badge-ok" style="margin-left:auto">Visible</span>' : '<span class="badge badge-warn" style="margin-left:auto">Oculto</span>'}</div></div>
+          <div class="card-body"><h3>${esc(p.nombre)}</h3>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
+            <div class="card-meta"><span><b style="font-family:var(--f-display);font-size:16px;color:var(--text)">${esc(precio(p))}</b></span>${p.cosmetico ? `<span><code>${esc(p.cosmetico)}</code></span>` : ''}<span style="margin-left:auto">#${Number(p.orden) || 0}</span></div></div></article>`)
             .join('')
-        : emptyRow(5, 'Todavía no hay productos.')}
-      </tbody></table></div>`;
+        : '<div class="empty-state">Todavía no hay productos.</div>'}</div>`;
+    C.countUp(view);
     view.querySelector('#ti-nuevo').addEventListener('click', () => openProducto(null, data.tipos));
-    view.querySelector('tbody').addEventListener('click', (e) => {
-      const tr = e.target.closest('tr[data-id]');
-      if (tr) openProducto(lista.find((p) => String(p.id) === tr.dataset.id), data.tipos);
+    view.querySelector('.cards').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-id]');
+      if (c) openProducto(lista.find((p) => String(p.id) === c.dataset.id), data.tipos);
     });
   }
 
@@ -1233,14 +1280,14 @@
     drawer({
       title: p ? `Producto: ${p.nombre}` : 'Nuevo producto',
       body: `
-        <div class="field"><label for="ti-nombre">Nombre</label><input id="ti-nombre" name="nombre" type="text" maxlength="60" value="${esc(v.nombre || '')}"></div>
-        <div class="field"><label for="ti-slug">Identificador</label><input id="ti-slug" name="slug" type="text" maxlength="40" value="${esc(v.slug || '')}" placeholder="capa-aurora"></div>
-        <div class="field"><label for="ti-tipo">Tipo</label><select id="ti-tipo" name="tipo">${(tipos || []).map((t) => `<option ${t === v.tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
-        <div class="field"><label for="ti-cos">Id del cosmético en el launcher</label><input id="ti-cos" name="cosmetico" type="text" maxlength="40" value="${esc(v.cosmetico || '')}" placeholder="capa_camuflaje"></div>
+        <div class="field-row-2"><div class="field"><label for="ti-nombre">Nombre</label><input id="ti-nombre" name="nombre" type="text" maxlength="60" value="${esc(v.nombre || '')}"></div>
+        <div class="field"><label for="ti-slug">Identificador</label><input id="ti-slug" name="slug" type="text" maxlength="40" value="${esc(v.slug || '')}" placeholder="capa-aurora"></div></div>
+        <div class="field-row-2"><div class="field"><label for="ti-tipo">Tipo</label><select id="ti-tipo" name="tipo">${(tipos || []).map((t) => `<option ${t === v.tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+        <div class="field"><label for="ti-cos">Id del cosmético en el launcher</label><input id="ti-cos" name="cosmetico" type="text" maxlength="40" value="${esc(v.cosmetico || '')}" placeholder="capa_camuflaje"></div></div>
         <div class="field"><label for="ti-img">Imagen</label><input id="ti-img" name="imagen" type="text" value="${esc(v.imagen || '')}" placeholder="https://media.desafioxtremo.site/... o /assets/..."></div>
-        <div class="field"><label for="ti-precio">Precio en céntimos (vacío = sin decidir)</label><input id="ti-precio" name="precio" type="number" min="0" value="${v.precio_centimos == null ? '' : Number(v.precio_centimos)}"></div>
-        <div class="field"><label for="ti-desc">Descripción</label><textarea id="ti-desc" name="descripcion" maxlength="500">${esc(v.descripcion || '')}</textarea></div>
-        <div class="field"><label for="ti-orden">Orden</label><input id="ti-orden" name="orden" type="number" min="0" max="999" value="${Number(v.orden) || 0}"></div>
+        <div class="field-row-2"><div class="field"><label for="ti-precio">Precio en céntimos (vacío = sin decidir)</label><input id="ti-precio" name="precio" type="number" min="0" value="${v.precio_centimos == null ? '' : Number(v.precio_centimos)}"></div>
+        <div class="field"><label for="ti-orden">Orden</label><input id="ti-orden" name="orden" type="number" min="0" max="999" value="${Number(v.orden) || 0}"></div></div>
+        <div class="field"><label for="ti-desc">Descripción</label><textarea id="ti-desc" name="descripcion" maxlength="500" style="font-family:var(--f-body)">${esc(v.descripcion || '')}</textarea></div>
         <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="visible" ${v.visible ? 'checked' : ''}>Visible en /tienda</label>`,
       async onSave(dr) {
         const f = dr.form.elements;
@@ -1265,20 +1312,34 @@
      ===================================================================== */
   const SANCTION_TYPES = { ban: 'Ban', mute: 'Mute', kick: 'Kick', warn: 'Warn', other: 'Otro' };
   const SANCTION_BADGE = { ban: 'badge-danger', mute: 'badge-warn', kick: 'badge-warn', warn: 'badge-accent', other: '' };
+  const SANCTION_COLOR = { ban: '#ff5d5d', mute: '#f0b03d', kick: '#ff7a3d', warn: '#37d6b4', other: '#808d8a' };
   async function renderSanctions(view, alive) {
     const data = await api('/api/staff/sanctions');
     if (!alive()) return;
     const list = data.sanctions || [];
-    app.setCount('sanciones', list.length);
     const manage = can('sanctions.manage');
+    const semana = list.filter((s) => Date.now() - (DX.parseDate(s.created_at) || 0) < 7 * 86400000).length;
+    const porTipo = Object.keys(SANCTION_TYPES).map((k) => ({ label: SANCTION_TYPES[k], value: list.filter((s) => s.type === k).length, color: SANCTION_COLOR[k] })).filter((x) => x.value);
+    const porStaff = new Map();
+    list.forEach((s) => porStaff.set(s.staff_name || '?', (porStaff.get(s.staff_name || '?') || 0) + 1));
     view.innerHTML = `
-      ${head('Sanciones', 'Registro interno de sanciones con pruebas. Las pruebas solo son visibles para el staff.', `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Registrar sanción</button>`)}
-      <div class="toolbar">${searchBox('s-q', 'Buscar por jugador o motivo…')}
+      ${head('Sanciones', 'Registro interno con pruebas. Las pruebas solo las ve el staff.', `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Registrar sanción</button>`, 'gavel', 'Moderación')}
+      <div class="grid-12">
+        <div class="c-4" style="display:flex;flex-direction:column;gap:16px">
+          ${kpiBox('Sanciones', to(list.length), 'gavel', `${num(semana)} en los últimos 7 días`)}
+          ${kpiBox('Jugadores sancionados', to(new Set(list.map((s) => String(s.target_nick).toLowerCase())).size), 'users', '')}
+        </div>
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('poll')}</span><h2>Por tipo</h2></div><div id="sn-tipo"></div></section>
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('shield')}</span><h2>Por miembro del staff</h2></div>${C.bars([...porStaff.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => ({ label: esc(k), value: n })), { empty: 'Sin sanciones.' })}</section>
+      </div>
+      <div class="toolbar mt">${searchBox('s-q', 'Buscar por jugador o motivo…')}
         <div class="seg" id="s-type" role="group" aria-label="Tipo"><button type="button" data-t="" aria-pressed="true">Todas</button>${Object.entries(SANCTION_TYPES)
           .map(([k, v]) => `<button type="button" data-t="${k}" aria-pressed="false">${v}</button>`)
           .join('')}</div>
       </div>
       <div id="s-list"></div>`;
+    C.countUp(view);
+    C.donut(view.querySelector('#sn-tipo'), porTipo, { center: num(list.length), centerLabel: 'en total' });
     const listEl = view.querySelector('#s-list');
     const q = view.querySelector('#s-q');
     let type = '';
@@ -1295,8 +1356,8 @@
       listEl.innerHTML = items.length
         ? items
             .map(
-              (s) => `<article class="sanction">
-          <div class="sanction-head"><b>${esc(s.target_nick)}</b><span class="badge ${SANCTION_BADGE[s.type] || ''}">${esc(SANCTION_TYPES[s.type] || s.type)}</span>
+              (s, i) => `<article class="sanction" style="border-left:3px solid ${SANCTION_COLOR[s.type] || '#808d8a'};animation:viewIn .35s var(--ease) both;animation-delay:${Math.min(i, 12) * 25}ms">
+          <div class="sanction-head"><img class="face" src="${esc(face({ mc_nick: s.target_nick }, 64))}" alt="" loading="lazy"><b>${esc(s.target_nick)}</b><span class="badge ${SANCTION_BADGE[s.type] || ''}">${esc(SANCTION_TYPES[s.type] || s.type)}</span>
             <span class="muted">por ${esc(s.staff_name || s.staff_id || 'desconocido')} · <span title="${esc(DX.formatDate(s.created_at))}">${esc(DX.relTime(s.created_at))}</span></span>
             ${manage ? `<button class="icon-btn danger" data-del="${s.id}" title="Eliminar">${icon('trash')}</button>` : ''}</div>
           ${s.reason ? `<p>${esc(s.reason)}</p>` : ''}
@@ -1352,8 +1413,7 @@
         if (!nick) throw new Error('Falta el nick del jugador.');
         if (!reason) throw new Error('Explica el motivo.');
         if (files.length > 6) throw new Error('Máximo 6 archivos.');
-        // Checked before sending: the sanction row is created first and a
-        // rejected file afterwards would leave it without its evidence.
+        // Se comprueba antes de enviar: la sanción se crea primero y un archivo rechazado la dejaría sin pruebas.
         const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'];
         const bad = files.find((x) => !OK_TYPES.includes(x.type) || x.size > 8 * 1024 * 1024);
         if (bad) throw new Error(`"${bad.name}" no vale: solo PNG, JPG, WEBP, GIF, MP4 o WEBM de hasta 8 MB.`);
@@ -1371,122 +1431,18 @@
   }
 
   /* =====================================================================
-     ESTADÍSTICAS
-     ===================================================================== */
-  let statsRange = '7d';
-  let statsMetric = 'views';
-  let statsSeq = 0;
-  let statsData = null; // { range, data } of the last response
-  async function renderStats(view, alive) {
-    const my = ++statsSeq;
-    const data = statsData && statsData.range === statsRange ? statsData.data : await api(`/api/admin/stats?range=${encodeURIComponent(statsRange)}`);
-    // a slower, older request must never overwrite a newer range
-    if (!alive() || my !== statsSeq) return;
-    statsData = { range: statsRange, data };
-    const t = data.totals || {};
-    const p = data.previous || {};
-    const delta = (c, prev) => {
-      c = Number(c) || 0;
-      prev = Number(prev) || 0;
-      if (!prev) return c ? '<span class="kpi-delta up">Nuevo</span>' : '<span class="kpi-delta">Sin datos previos</span>';
-      const d = ((c - prev) / prev) * 100;
-      return `<span class="kpi-delta ${d > 0.5 ? 'up' : d < -0.5 ? 'down' : ''}">${d > 0 ? '+' : ''}${d.toFixed(1)}% vs. periodo anterior</span>`;
-    };
-    const ranges = [['today', 'Hoy', 'D'], ['7d', '7 días', 'W'], ['30d', '30 días', 'M'], ['90d', '90 días', 'T']];
-    view.innerHTML = `
-      ${head('Estadísticas', 'Analítica propia sin cookies: visitantes contados con una huella anónima que rota cada día.', `<div class="seg" id="st-range">${ranges.map(([k, l, key]) => `<button type="button" data-r="${k}" aria-pressed="${k === statsRange}" title="Atajo: ${key}">${l}</button>`).join('')}</div>`)}
-      <div class="kpis">
-        <button type="button" class="kpi" data-m="views" aria-pressed="${statsMetric === 'views'}"><span class="kpi-label">Visitas</span><span class="kpi-value">${num(t.pageviews)}</span>${delta(t.pageviews, p.pageviews)}</button>
-        <button type="button" class="kpi" data-m="uniques" aria-pressed="${statsMetric === 'uniques'}"><span class="kpi-label">Visitantes únicos</span><span class="kpi-value">${num(t.uniques)}</span>${delta(t.uniques, p.uniques)}</button>
-        <div class="kpi"><span class="kpi-label">Clics registrados</span><span class="kpi-value">${num(t.clicks)}</span>${delta(t.clicks, p.clicks)}</div>
-      </div>
-      <section class="panel"><h2>${statsMetric === 'views' ? 'Visitas' : 'Visitantes únicos'} por día</h2><div id="st-chart"></div></section>
-      <div class="grid-3">
-        <section class="panel"><h2>Páginas más vistas</h2><div class="barlist" id="st-pages"></div></section>
-        <section class="panel"><h2>Clics más frecuentes</h2><div class="barlist" id="st-clicks"></div></section>
-        <section class="panel"><h2>Origen del tráfico</h2><div class="barlist" id="st-refs"></div></section>
-        <section class="panel"><h2>Campañas (?origen=)</h2><div class="barlist" id="st-origen"></div></section>
-        <section class="panel"><h2>Dispositivos</h2><div class="barlist" id="st-dev"></div></section>
-        <section class="panel"><h2>Países</h2><div class="barlist" id="st-country"></div></section>
-      </div>`;
-    const dayLabel = (r) => {
-      const d = DX.parseDate(r.day + ' 00:00:00');
-      return d ? d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : r.day;
-    };
-    // The API only returns days that had traffic: fill the gaps with zeros
-    // so a quiet week still reads as a week instead of two joined points.
-    const span = { today: 1, '7d': 8, '30d': 31, '90d': 91 }[statsRange] || 8;
-    const byDay = new Map((data.daily || []).map((r) => [r.day, r]));
-    const daily = [];
-    for (let i = span - 1; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-      daily.push(byDay.get(d) || { day: d, views: 0, uniques: 0 });
-    }
-    lineChart(view.querySelector('#st-chart'), daily, {
-      key: statsMetric,
-      key2: statsMetric === 'views' ? 'uniques' : null,
-      label: dayLabel,
-      aria: 'Visitas por día',
-      tip: (r) => `<b>${esc(dayLabel(r))}</b>${num(r.views)} visitas · ${num(r.uniques)} únicos`,
-      legend: statsMetric === 'views' ? '<span><i></i>Visitas</span><span><i class="l2"></i>Únicos</span>' : '',
-    });
-    const flag = (c) => (c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) + ' ' : '');
-    const bars = (id, rows, vk, lk, fmt) => {
-      const el = view.querySelector(id);
-      if (!rows || !rows.length) {
-        el.innerHTML = '<p class="panel-sub">Sin datos en este periodo.</p>';
-        return;
-      }
-      const max = Math.max(1, ...rows.map((r) => Number(r[vk]) || 0));
-      el.innerHTML = rows
-        .map((r) => `<div class="bar-row" style="--w:${(((Number(r[vk]) || 0) / max) * 100).toFixed(1)}%" title="${esc(r[lk] || '')}"><span>${fmt ? fmt(r[lk]) : esc(r[lk] || 'Desconocido')}</span><b>${num(r[vk])}</b></div>`)
-        .join('');
-    };
-    bars('#st-pages', data.topPages, 'views', 'path');
-    bars('#st-clicks', data.topClicks, 'clicks', 'target');
-    bars('#st-refs', data.referrers, 'views', 'referrer', (v) => esc(v === 'direct' ? 'Directo / interno' : v));
-    const ORIGEN = { tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', creador: 'Creadores', discord: 'Discord', twitch: 'Twitch', launcher: 'Launcher' };
-    bars('#st-origen', data.origenes, 'visitas', 'origen', (v) => esc(ORIGEN[v] || v));
-    bars('#st-dev', data.devices, 'views', 'device', (v) => (v === 'mobile' ? 'Móvil' : 'Escritorio'));
-    bars('#st-country', data.countries, 'views', 'country', (v) => esc(flag(v) + (v || 'Desconocido')));
-    view.querySelector('#st-range').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-r]');
-      if (!b || b.dataset.r === statsRange) return;
-      statsRange = b.dataset.r;
-      statsData = null;
-      renderStats(view, alive);
-    });
-    view.querySelectorAll('[data-m]').forEach((b) =>
-      b.addEventListener('click', () => {
-        statsMetric = b.dataset.m;
-        renderStats(view, alive);
-      })
-    );
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || !location.hash.startsWith('#estadisticas')) return;
-    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || document.querySelector('.drawer, .cmdk-overlay')) return;
-    const map = { d: 'today', w: '7d', m: '30d', t: '90d' };
-    const r = map[e.key.toLowerCase()];
-    if (!r || r === statsRange) return;
-    statsRange = r;
-    statsData = null;
-    app.rerender();
-  });
-
-  /* =====================================================================
      USO DE RECURSOS
      ===================================================================== */
   const RESOURCE_LABELS = {
-    d1_reads: ['D1 · filas leídas', 'hoy'],
-    d1_writes: ['D1 · filas escritas', 'hoy'],
-    kv_reads: ['KV · lecturas', 'hoy'],
-    kv_writes: ['KV · escrituras', 'hoy'],
-    kv_deletes: ['KV · borrados', 'hoy'],
-    r2_class_a: ['R2 · operaciones clase A', 'este mes'],
-    r2_class_b: ['R2 · operaciones clase B', 'este mes'],
-    analytics_writes: ['Escrituras de analítica y visitas', 'hoy'],
-    fn_requests: ['Functions · peticiones a la API', 'hoy'],
+    d1_reads: ['D1 · filas leídas', 'hoy', 'Cada consulta a la base de datos'],
+    d1_writes: ['D1 · filas escritas', 'hoy', 'Inscripciones, cambios del panel, analítica...'],
+    kv_reads: ['KV · lecturas', 'hoy', 'Sesiones y límites'],
+    kv_writes: ['KV · escrituras', 'hoy', 'Iniciar sesión crea una'],
+    kv_deletes: ['KV · borrados', 'hoy', 'Cerrar sesión'],
+    r2_class_a: ['R2 · operaciones A', 'este mes', 'Subir archivos'],
+    r2_class_b: ['R2 · operaciones B', 'este mes', 'Leer archivos'],
+    analytics_writes: ['Analítica y visitas', 'hoy', 'Tope propio: al llegar, la analítica para hasta mañana'],
+    fn_requests: ['Peticiones a la API', 'hoy', 'Functions de Cloudflare Pages'],
   };
   async function renderUsage(view, alive) {
     const data = await api('/api/admin/usage');
@@ -1494,18 +1450,20 @@
     const usage = data.usage || {};
     const entries = Object.entries(usage);
     const hot = entries.filter(([, u]) => u.limit && u.current / u.limit >= 0.8);
+    // los contadores diarios se reinician a medianoche UTC
+    const reset = new Date();
+    reset.setUTCHours(24, 0, 0, 0);
     view.innerHTML = `
-      ${head('Uso de recursos', 'Contadores propios frente a los límites gratuitos de Cloudflare. Al llegar al límite, las peticiones que lo necesiten se bloquean en vez de empezar a cobrarse.', `<button class="btn btn-ghost btn-sm" data-act="refresh">Actualizar</button>`)}
+      ${head('Uso de recursos', `Contadores propios frente a los límites gratis de Cloudflare. Al llegar al límite, lo que lo necesite se bloquea en vez de cobrarse. Los diarios se reinician a las ${reset.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} (dentro de ${Math.round((reset - Date.now()) / 3600000)} h).`, `<button class="btn btn-ghost btn-sm" data-act="refresh">${icon('refresh')}Actualizar</button>`, 'gauge', 'Sistema')}
       ${hot.length ? `<div class="banner banner-warn">${icon('gauge')}<div><b>Atención:</b> ${hot.map(([k]) => esc((RESOURCE_LABELS[k] || [k])[0])).join(', ')} por encima del 80%.</div></div>` : ''}
       ${data.note ? `<div class="banner banner-info">${icon('gauge')}<div>${esc(data.note)}</div></div>` : ''}
-      <div class="grid-2">${entries
+      <div class="grid-12">${entries
         .map(([k, u]) => {
           const pct = u.limit ? Math.min(100, (u.current / u.limit) * 100) : 0;
           const cls = pct >= 90 ? 'danger' : pct >= 70 ? 'warn' : '';
-          const [label, period] = RESOURCE_LABELS[k] || [k, ''];
-          return `<section class="panel meter"><div class="meter-head"><span>${esc(label)} <small class="muted">(${esc(period)})</small></span><b>${num(u.current)} / ${num(u.limit)}</b></div>
-            <div class="meter-bar"><i class="${cls}" style="--w:${pct.toFixed(2)}%"></i></div>
-            <span class="panel-sub">${pct.toFixed(1)}% usado${u.current >= u.limit - 1 ? ' · <b style="color:var(--danger)">BLOQUEADO</b>' : ''}</span></section>`;
+          const [label, period, desc] = RESOURCE_LABELS[k] || [k, '', ''];
+          return `<section class="panel c-4"><div class="gauge ${cls}"><div class="gauge-ring">${C.ring(pct, { width: 9 })}<b>${pct < 10 ? pct.toFixed(1) : Math.round(pct)}%</b></div>
+            <div><h3>${esc(label)}</h3><p><b>${num(u.current)}</b> de ${num(u.limit)} · ${esc(period)}</p><p>${esc(desc)}${u.current >= u.limit - 1 ? ' · <b style="color:var(--danger)">BLOQUEADO</b>' : ''}</p></div></div></section>`;
         })
         .join('')}</div>`;
     view.querySelector('[data-act="refresh"]').addEventListener('click', () => app.rerender());
@@ -1516,7 +1474,7 @@
      ===================================================================== */
   let rolesCache = [];
   let permsCache = [];
-  const PERM_GROUPS = { panel: 'Panel', wiki: 'Wiki', announcements: 'Anuncios', team: 'Equipo', sanctions: 'Sanciones', devzone: 'Dev Zone', postulaciones: 'Postulaciones' };
+  const PERM_GROUPS = { panel: 'Panel', wiki: 'Wiki', announcements: 'Anuncios', team: 'Equipo', sanctions: 'Sanciones', devzone: 'Dev Zone', postulaciones: 'Postulaciones', promo: 'Promoción', sorteo: 'Promoción', creadores: 'Promoción', tienda: 'Promoción', juegolimpio: 'Juego' };
   async function renderRoles(view, alive) {
     const [r, p] = await Promise.all([api('/api/admin/roles'), permsCache.length ? { permissions: permsCache } : api('/api/admin/permissions')]);
     if (!alive()) return;
@@ -1524,23 +1482,24 @@
     permsCache = p.permissions || [];
     const manage = can('panel.manage_roles');
     view.innerHTML = `
-      ${head('Rangos y permisos', 'Owner y Co-Owner tienen todos los permisos y no se pueden editar. Solo puedes gestionar rangos por debajo del tuyo y conceder permisos que tú tengas.', manage ? `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Crear rango</button>` : '')}
-      <div class="table-wrap" style="margin-bottom:22px"><table class="table"><thead><tr><th>Rango</th><th class="num">Posición</th><th>Permisos</th><th class="actions"></th></tr></thead><tbody>
-      ${rolesCache
-        .map(
-          (x) => `<tr class="${manage && canEditRole(x) ? 'clickable' : ''}" data-id="${x.id}">
-          <td><div class="cell-title"><span class="swatch" style="background:${DX.safeColor(x.color)};width:12px;height:12px"></span><b>${esc(x.name)}</b>${x.is_locked ? '<span class="badge">Fijo</span>' : ''}</div></td>
-          <td class="num">${Number(x.position) || 0}</td>
-          <td class="muted">${x.is_locked ? 'Todos' : x.permissions.length ? x.permissions.map(esc).join(', ') : 'Ninguno'}</td>
-          <td class="actions">${manage && canEditRole(x) ? `<button class="icon-btn" data-edit="${x.id}" title="Editar" aria-label="Editar ${esc(x.name)}">${icon('edit')}</button><button class="icon-btn danger" data-del="${x.id}" title="Eliminar">${icon('trash')}</button>` : ''}</td></tr>`
-        )
-        .join('')}</tbody></table></div>
+      ${head('Rangos y permisos', 'Owner y Co-Owner tienen todos los permisos y no se pueden editar. Solo puedes gestionar rangos por debajo del tuyo y conceder permisos que tú tengas.', manage ? `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Crear rango</button>` : '', 'shield', 'Sistema')}
+      <div class="role-grid" style="margin-bottom:24px">${rolesCache
+        .map((x, i) => {
+          const c = DX.safeColor(x.color);
+          const ed = manage && canEditRole(x);
+          return `<div class="role-card${ed ? ' clickable' : ''}" data-id="${x.id}" style="--c:${c};animation:viewIn .35s var(--ease) both;animation-delay:${i * 30}ms">
+            <span class="swatch" style="background:${c};width:14px;height:14px;box-shadow:0 0 12px ${c}"></span>
+            <div style="min-width:0"><b style="color:${c}">${esc(x.name)}</b>${x.is_locked ? ' <span class="badge">Fijo</span>' : ''}<small>${x.is_locked ? 'Todos los permisos' : `${x.permissions.length} permiso${x.permissions.length === 1 ? '' : 's'}`} · posición ${Number(x.position) || 0}</small></div>
+            <div class="rc-n"><b>${num(x.miembros)}</b>miembros</div>
+            ${ed ? `<button class="icon-btn danger" data-del="${x.id}" title="Eliminar">${icon('trash')}</button>` : ''}</div>`;
+        })
+        .join('')}</div>
       <section class="panel">
-        <h2>Asignar rangos a usuarios</h2>
+        <div class="ph"><span class="ph-ico">${icon('users')}</span><h2>Asignar rangos a usuarios</h2></div>
         <div class="toolbar">${searchBox('u-q', 'Nombre de usuario o ID de Discord…')}<button class="btn btn-ghost btn-sm" data-act="search">Buscar</button></div>
         <div id="u-results"><p class="panel-sub">Busca a alguien para ver y cambiar sus rangos. Puedes pegar el ID de Discord de alguien que aún no ha iniciado sesión.</p></div>
       </section>`;
-    view.querySelector('tbody').addEventListener('click', async (e) => {
+    view.querySelector('.role-grid').addEventListener('click', async (e) => {
       const del = e.target.closest('[data-del]');
       if (del) {
         const role = rolesCache.find((x) => x.id === Number(del.dataset.del));
@@ -1554,9 +1513,9 @@
         }
         return;
       }
-      const tr = e.target.closest('[data-edit]') || e.target.closest('tr[data-id]');
-      if (!tr || !manage) return;
-      const role = rolesCache.find((x) => x.id === Number(tr.dataset.edit || tr.dataset.id));
+      const card = e.target.closest('[data-id]');
+      if (!card || !manage) return;
+      const role = rolesCache.find((x) => x.id === Number(card.dataset.id));
       if (role && canEditRole(role)) openRole(role);
     });
     const nb = view.querySelector('[data-act="new"]');
@@ -1575,7 +1534,7 @@
       if (!users.length && /^\d{15,25}$/.test(q)) users = [{ id: q, username: null, avatar: null, roles: [] }];
       const manage = can('panel.manage_roles');
       out.innerHTML = users.length
-        ? `<div class="table-wrap"><table class="table"><tbody>${users
+        ? `<div class="table-wrap" style="box-shadow:none"><table class="table"><tbody>${users
             .map(
               (u) => `<tr data-user="${esc(u.id)}">
             <td><div class="cell-title"><img class="avatar" src="${esc(u.avatar || DX.defaultAvatar)}" alt="" data-avatar-id="${esc(u.id)}"><div><b>${esc(u.username || '(aún no ha iniciado sesión)')}</b><small>${esc(u.id)}</small></div></div></td>
@@ -1634,6 +1593,7 @@
     const defaultPos = myRank() === Infinity ? 10 : Math.max(0, Math.min(10, myRank() - 1));
     drawer({
       title: isEdit ? `Editar ${role.name}` : 'Crear rango',
+      wide: true,
       body: `
         <div class="field-row-2">
           <div class="field"><label for="r-name">Nombre</label><input id="r-name" name="name" type="text" maxlength="40" value="${esc(role ? role.name : '')}" placeholder="Moderador"></div>
@@ -1673,26 +1633,160 @@
   }
 
   /* =====================================================================
-     BOOT
+     REGISTRO DE ACTIVIDAD (solo owners)
+     ===================================================================== */
+  const SECCION_ICO = { anuncios: ['news', '#37d6b4'], equipo: ['users', '#7cc4ff'], capas: ['star', '#a4f5c9'], rangos: ['shield', '#b06bff'], sanciones: ['gavel', '#ff5d5d'], postulaciones: ['file', '#7cc4ff'], 'promoción': ['target', '#f0b03d'], sorteo: ['board', '#f0b03d'], creadores: ['star', '#f0b03d'], tienda: ['scroll', '#a4f5c9'], 'juego limpio': ['shield', '#3fd98a'], reportes: ['flag', '#f0b03d'], encuestas: ['poll', '#37d6b4'] };
+  let regFiltro = { seccion: '', quien: '' };
+  async function renderRegistro(view, alive) {
+    const qs = new URLSearchParams(Object.entries(regFiltro).filter(([, v]) => v));
+    const data = await api(`/api/admin/registro?${qs}`);
+    if (!alive()) return;
+    let filas = data.filas || [];
+    view.innerHTML = `
+      ${head('Registro de actividad', 'Quién del staff ha cambiado qué y cuándo: anuncios, rangos, sorteo, creadores, sanciones, reportes... Solo lo ven los owners.', '', 'history', 'Sistema')}
+      ${data.falta ? `<div class="banner banner-warn">${icon('gauge')}<div>${esc(data.falta)}</div></div>` : ''}
+      <div class="grid-12">
+        <div class="c-8">
+          <div class="toolbar"><div class="chips" id="rg-sec"><button type="button" class="chip" data-s="" aria-pressed="${!regFiltro.seccion}">Todo</button>${(data.secciones || []).map((s) => `<button type="button" class="chip" data-s="${esc(s.k)}" aria-pressed="${regFiltro.seccion === s.k}"><i style="--c:${(SECCION_ICO[s.k] || [, '#808d8a'])[1]}"></i>${esc(s.k)} · ${num(s.n)}</button>`).join('')}</div></div>
+          <div id="rg-list"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="rg-mas" ${data.hayMas ? '' : 'hidden'}>Cargar más</button>
+        </div>
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('users')}</span><h2>Quién más ha tocado</h2><small class="ph-r">30 días</small></div>
+          ${(data.personas || []).length ? `<div class="todo-list">${data.personas.map((p) => `<button type="button" class="todo${regFiltro.quien === p.id ? ' on' : ''}" data-q="${esc(p.id)}" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><span>${icon('users')}</span><div><b>${esc(p.nombre || p.id)}</b><small>${regFiltro.quien === p.id ? 'filtrando · pulsa para quitar' : 'ver solo lo suyo'}</small></div><span class="n">${num(p.n)}</span></button>`).join('')}</div>` : '<p class="panel-sub">Sin actividad todavía.</p>'}</section>
+      </div>`;
+    const list = view.querySelector('#rg-list');
+    const pinta = () => {
+      let dia = '';
+      list.innerHTML = filas.length
+        ? filas
+            .map((f, i) => {
+              const d = DX.parseDate(f.created_at);
+              const k = d ? d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+              const sep = k !== dia ? `<div class="log-day">${esc(k)}</div>` : '';
+              dia = k;
+              const [ic, col] = SECCION_ICO[f.seccion] || ['history', '#808d8a'];
+              let det = f.detalle || '';
+              try { const o = JSON.parse(det); if (o && typeof o === 'object') det = Object.entries(o).map(([a, b]) => `${a}: ${b}`).join(' · '); } catch (e) {}
+              return `${sep}<div class="log-item" style="--c:${col};animation-delay:${Math.min(i, 15) * 20}ms"><span class="log-ico">${icon(ic)}</span><div><p><b>${esc(f.username || f.user_id || '?')}</b> ${esc(f.accion)}${f.objetivo ? ` <b>${esc(f.objetivo)}</b>` : ''} <span class="muted">· ${esc(f.seccion)}</span></p>${det ? `<small>${esc(det)}</small>` : ''}</div><time title="${esc(d ? d.toLocaleString('es-ES') : '')}">${d ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : ''}</time></div>`;
+            })
+            .join('')
+        : '<div class="empty-state">Nada registrado con este filtro.</div>';
+    };
+    pinta();
+    view.querySelector('#rg-sec').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-s]');
+      if (!b) return;
+      regFiltro.seccion = b.dataset.s;
+      renderRegistro(view, alive);
+    });
+    view.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+      regFiltro.quien = regFiltro.quien === b.dataset.q ? '' : b.dataset.q;
+      renderRegistro(view, alive);
+    }));
+    const mas = view.querySelector('#rg-mas');
+    mas.addEventListener('click', async () => {
+      mas.disabled = true;
+      try {
+        const qs2 = new URLSearchParams(Object.entries({ ...regFiltro, antes: filas[filas.length - 1].id }).filter(([, v]) => v));
+        const more = await api(`/api/admin/registro?${qs2}`);
+        filas = filas.concat(more.filas || []);
+        pinta();
+        mas.hidden = !more.hayMas;
+      } catch (err) {
+        DX.toast(err.message, 'error');
+      } finally {
+        mas.disabled = false;
+      }
+    });
+  }
+
+  /* =====================================================================
+     BARRA SUPERIOR EN DIRECTO
+     ===================================================================== */
+  let liveTop = null;
+  function topLive() {
+    const box = document.getElementById('app-top-actions');
+    if (!box) return;
+    const clock = () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    box.innerHTML = `${can('panel.view_stats') ? `<a class="live-pill" href="#estadisticas" id="tl-web" title="Personas en la web en los últimos 5 minutos"><span class="live-dot off"></span><b>·</b><span class="lp-txt">en la web</span></a><a class="live-pill" href="${can('sanctions.access') ? '#jugadores' : '#resumen'}" id="tl-mc" title="Jugadores conectados a la red"><span class="live-dot off"></span><b>·</b><span class="lp-txt">jugando</span></a>` : ''}<span class="app-clock" id="tl-clock">${clock()}</span>`;
+    const tick = async () => {
+      const c = document.getElementById('tl-clock');
+      if (c) c.textContent = clock();
+      if (!can('panel.view_stats') || document.hidden) return;
+      try {
+        const l = await api('/api/admin/stats/live');
+        const w = document.getElementById('tl-web');
+        const m = document.getElementById('tl-mc');
+        if (w) {
+          w.querySelector('b').textContent = num(l.ahora);
+          w.querySelector('.live-dot').className = 'live-dot' + (l.ahora ? '' : ' off');
+        }
+        if (m) {
+          m.querySelector('b').textContent = l.jugadores ? num(l.jugadores.total) : '·';
+          m.querySelector('.live-dot').className = 'live-dot' + (l.jugadores ? (l.jugadores.total ? '' : ' off') : ' warn');
+          m.title = l.jugadores ? Object.entries(l.jugadores.servidores).map(([k, n]) => `${k}: ${n}`).join(' · ') : 'Sin señal de la red en 12 minutos';
+        }
+      } catch (e) {
+        /* sin conexión: se vuelve a intentar en el siguiente tic */
+      }
+    };
+    tick();
+    clearInterval(liveTop);
+    let n = 0;
+    liveTop = setInterval(() => {
+      n++;
+      const c = document.getElementById('tl-clock');
+      if (c) c.textContent = clock();
+      if (n % 12 === 0) tick(); // cada 3 minutos: cada consulta cuenta para los límites gratis
+    }, 15000);
+    let ultimo = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || Date.now() - ultimo < 120000) return;
+      ultimo = Date.now();
+      tick();
+    });
+  }
+
+  /* =====================================================================
+     ARRANQUE
      ===================================================================== */
   DX.me.then((session) => {
     if (!session || !session.user) return denied(root, 'Panel de Desafio Xtremo', 'Inicia sesión con Discord para entrar.', true, '/admin.html');
     me = session.user;
     if (!can('panel.access')) return denied(root, 'Sin acceso', 'Tu cuenta no tiene acceso al panel de administración.', false);
+    const S = window.DXPanelStats;
+    const J = window.DXPanelJuego;
     app = shell({
       root,
       user: me,
       name: 'Panel',
       brand: `<a class="app-brand" href="/"><img src="/assets/wordmark.png" alt="Desafio Xtremo"><span class="app-brand-tag pixel">Panel</span></a>`,
+      onRoute: () => {
+        if (S) S.stopLive();
+        clearInterval(countdownTimer);
+      },
       groups: [
         { items: [{ id: 'resumen', label: 'Resumen', icon: 'home', render: renderOverview }] },
+        {
+          title: 'Análisis',
+          items: [{ id: 'estadisticas', label: 'Estadísticas', icon: 'chart', visible: can('panel.view_stats'), render: (v, alive) => S.render(v, alive, ctx()) }],
+        },
         {
           title: 'Contenido',
           items: [
             { id: 'anuncios', label: 'Anuncios', icon: 'news', render: renderAnnouncements, onSub: (s) => s === 'new' && can('announcements.manage') && openAnnouncement(null) },
-            { id: 'wiki', label: 'Wiki', icon: 'book', render: renderWiki, onSub: (s) => s === 'new' && can('wiki.manage') && openWikiPage(null) },
             { id: 'equipo', label: 'Equipo', icon: 'users', render: renderTeam, onSub: (s) => s === 'new' && can('team.manage') && openMember(null) },
-            { id: 'capas', label: 'Capas del launcher', icon: 'shield', visible: myRank() === Infinity, render: renderCapas },
+            { id: 'capas', label: 'Capas del launcher', icon: 'star', visible: isOwner(), render: renderCapas },
+          ],
+        },
+        {
+          title: 'Juego',
+          items: [
+            { id: 'jugadores', label: 'Jugadores', icon: 'game', visible: can('sanctions.access'), render: (v, alive) => J.jugadores(v, alive, ctx()) },
+            { id: 'reportes', label: 'Reportes', icon: 'flag', visible: can('sanctions.access'), render: (v, alive) => J.reportes(v, alive, ctx()) },
+            { id: 'informes', label: 'Informes de fallo', icon: 'bug', visible: can('sanctions.access') || can('devzone.access'), render: (v, alive) => J.informes(v, alive, ctx()) },
+            { id: 'encuestas', label: 'Encuestas', icon: 'poll', render: (v, alive) => J.encuestas(v, alive, ctx()) },
+            { id: 'juego-limpio', label: 'Juego limpio', icon: 'shield', visible: can('juegolimpio.manage'), render: renderJuegoLimpio },
           ],
         },
         {
@@ -1700,36 +1794,41 @@
           items: [
             { id: 'sanciones', label: 'Sanciones', icon: 'gavel', visible: can('sanctions.access'), render: renderSanctions, onSub: (s) => s === 'new' && openSanction() },
             { id: 'postulaciones', label: 'Postulaciones', icon: 'file', visible: can('postulaciones.review'), render: renderPostulaciones },
-            { id: 'juego-limpio', label: 'Juego limpio', icon: 'shield', visible: can('juegolimpio.manage'), render: renderJuegoLimpio },
           ],
         },
         {
           title: 'Promoción',
           items: [
-            { id: 'promocion', label: 'Campaña de apertura', icon: 'pin', visible: can('promo.manage') || can('sorteo.manage'), render: renderPromo },
+            { id: 'promocion', label: 'Campaña de apertura', icon: 'target', visible: can('promo.manage') || can('sorteo.manage'), render: renderPromo },
             { id: 'sorteo', label: 'Sorteo', icon: 'board', visible: can('sorteo.manage'), render: renderSorteo },
-            { id: 'creadores', label: 'Creadores', icon: 'users', visible: can('creadores.manage'), render: renderCreadores },
+            { id: 'creadores', label: 'Creadores', icon: 'star', visible: can('creadores.manage'), render: renderCreadores },
             { id: 'tienda', label: 'Tienda', icon: 'scroll', visible: can('tienda.manage'), render: renderTienda },
           ],
         },
         {
           title: 'Sistema',
           items: [
-            { id: 'estadisticas', label: 'Estadísticas', icon: 'chart', visible: can('panel.view_stats'), render: (v, alive) => ((statsData = null), renderStats(v, alive)) },
             { id: 'uso', label: 'Uso de recursos', icon: 'gauge', visible: can('panel.view_usage'), render: renderUsage },
             { id: 'rangos', label: 'Rangos y permisos', icon: 'shield', render: renderRoles },
+            { id: 'registro', label: 'Registro de actividad', icon: 'history', visible: isOwner(), render: renderRegistro },
           ],
         },
       ],
       footLinks: [{ href: '/', label: 'Ver la web', icon: 'ext' }].concat(can('devzone.access') ? [{ href: '/devzone.html', label: 'Dev Zone', icon: 'code' }] : []),
       commands: [
         can('announcements.manage') && { group: 'Acciones', label: 'Nuevo anuncio', icon: 'plus', run: () => (location.hash = 'anuncios/new') },
-        can('wiki.manage') && { group: 'Acciones', label: 'Nueva página de wiki', icon: 'plus', run: () => (location.hash = 'wiki/new') },
         can('team.manage') && { group: 'Acciones', label: 'Añadir miembro del equipo', icon: 'plus', run: () => (location.hash = 'equipo/new') },
         can('sanctions.access') && { group: 'Acciones', label: 'Registrar sanción', icon: 'gavel', run: () => (location.hash = 'sanciones/new') },
+        can('sanctions.access') && { group: 'Acciones', label: 'Buscar la ficha de un jugador', icon: 'search', keywords: 'jugador minecraft nick', run: () => (location.hash = 'jugadores') },
+        can('panel.view_stats') && { group: 'Estadísticas', label: 'Visitantes en directo', icon: 'pulse', keywords: 'ahora live', run: () => (location.hash = 'estadisticas') },
         { group: 'Enlaces', label: 'Abrir la web pública', icon: 'ext', run: () => window.open('/', '_blank') },
         can('devzone.access') && { group: 'Enlaces', label: 'Ir a Dev Zone', icon: 'code', run: () => (location.href = '/devzone.html') },
       ].filter(Boolean),
     });
+    topLive();
+    document.addEventListener('keydown', (e) => S && S.onKey(e, () => app.rerender()));
+    // insignias del menú (postulaciones y reportes por revisar) sin esperar a abrir la sección
+    if (!location.hash || location.hash === '#resumen') return;
+    api(`/api/admin/resumen?solo=pendientes`).then((d) => setPendientes(d.pendientes)).catch(() => {});
   });
 })();

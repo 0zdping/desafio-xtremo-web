@@ -5,6 +5,7 @@ import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHan
 import { d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { validarEntrada, listaPanel } from '../../../backend/lib/juegoLimpio.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'juegolimpio.manage');
@@ -29,5 +30,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   }
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/launcher/juego-limpio`]);
+  await registrar(env, guard, 'juego limpio', v.tipo === 'permitido' ? 'aprobar' : 'prohibir', v.nombre || v.valor, v.motivo);
   return jsonResponse({ ok: true, nombre: v.nombre }, 201);
 });

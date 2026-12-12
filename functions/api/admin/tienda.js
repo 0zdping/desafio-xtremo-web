@@ -5,6 +5,7 @@ import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHan
 import { d1Select, d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { validarProducto, TIPOS } from '../../../backend/lib/tienda.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'tienda.manage');
@@ -33,5 +34,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
     throw err;
   }
   await purgeEdgeCache(context, [`${new URL(request.url).origin}/api/tienda`]);
+  await registrar(env, guard, 'tienda', 'crear', v.slug);
   return jsonResponse({ ok: true }, 201);
 });

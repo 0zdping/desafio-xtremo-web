@@ -5,6 +5,7 @@ import { requirePermissionAndCsrf, jsonResponse, withQuotaHandling } from '../..
 import { d1First, d1Run } from '../../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
 import { validarProducto } from '../../../../backend/lib/tienda.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 async function cargar(context) {
   const guard = await requirePermissionAndCsrf(context.request, context.env, 'tienda.manage');
@@ -36,13 +37,15 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
     throw err;
   }
   await purgar(context);
+  await registrar(context.env, guard, 'tienda', 'editar', p.slug || `#${p.id}`);
   return jsonResponse({ ok: true });
 });
 
 export const onRequestDelete = withQuotaHandling(async (context) => {
-  const { res, p } = await cargar(context);
+  const { res, p, guard } = await cargar(context);
   if (res) return res;
   await d1Run(context.env, `DELETE FROM tienda_productos WHERE id = ?`, [p.id]);
   await purgar(context);
+  await registrar(context.env, guard, 'tienda', 'borrar', p.slug || `#${p.id}`);
   return jsonResponse({ ok: true });
 });

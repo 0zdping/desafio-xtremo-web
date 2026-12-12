@@ -5,6 +5,7 @@ import {
 } from '../../../../../../backend/lib/adminGuard.js';
 import { d1Run, d1First } from '../../../../../../backend/lib/db.js';
 import { roleChangeError } from '../../../../../../backend/lib/permissions.js';
+import { registrar } from '../../../../../../backend/lib/registro.js';
 
 const DISCORD_ID = /^\d{15,25}$/;
 
@@ -24,5 +25,7 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   if (denied) return jsonResponse({ error: denied }, 403);
 
   await d1Run(env, `DELETE FROM user_roles WHERE user_id = ? AND role_id = ?`, [userId, roleId]);
+  const nombres = await d1First(env, `SELECT (SELECT username FROM users WHERE id = ?) AS u, (SELECT name FROM roles WHERE id = ?) AS r`, [userId, roleId]).catch(() => null);
+  await registrar(env, guard, 'rangos', 'retirar rango', (nombres && nombres.u) || userId, nombres && nombres.r);
   return jsonResponse({ ok: true });
 });

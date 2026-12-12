@@ -6,7 +6,10 @@ import { checkQuota, addUsage } from '../../backend/lib/quota.js';
 import { limpiarOrigen, limpiarCodigo } from '../../backend/lib/promo.js';
 
 const MAX_EVENTS_PER_BATCH = 15;
-const TYPES = new Set(['pageview', 'click']);
+const TYPES = new Set(['pageview', 'click', 'leave']);
+// 'leave': al salir u ocultar la página, cuánto tiempo estuvo visible (dur, segundos) y hasta
+// dónde bajó (scroll, %). Necesita la migración 0024 (columnas dur/scroll); sin ella se descartan.
+let sinColumnasLeave = false;
 // This beacon is intentionally public/unauthenticated (every visitor needs
 // to reach it), which also means it's the one write endpoint on the site
 // with no session or CSRF gate at all. Without a rate limit, a single
@@ -43,7 +46,9 @@ export const onRequestPost = withQuotaHandling(async (context) => {
 
   const body = await request.json().catch(() => null);
   const events = Array.isArray(body?.events) ? body.events.slice(0, MAX_EVENTS_PER_BATCH) : [];
-  const valid = events.filter((e) => e && TYPES.has(e.type));
+  let leaves = 0;
+  // como mucho 2 'leave' por envío (el navegador manda 1 por página)
+  const valid = events.filter((e) => e && TYPES.has(e.type) && (e.type !== 'leave' || ++leaves <= 2));
   if (!valid.length) return new Response(null, { status: 204 });
 
   // Own soft budget (see QUOTA_LIMITS.analytics_writes): when it runs out,
@@ -59,21 +64,41 @@ export const onRequestPost = withQuotaHandling(async (context) => {
 
   // ?origen= (tiktok, youtube, instagram, creador...) y ?ref= (código de invitación) solo vienen en
   // la visita de entrada: así se sabe de dónde llega la gente de cada campaña y de cada creador.
-  const conCampana = valid.some((e) => e.origen || e.ref);
-  const cols = conCampana ? 9 : 7;
-  const rows = valid.map(() => `(${new Array(cols).fill('?').join(', ')})`).join(', ');
-  const params = [];
-  for (const e of valid) {
-    params.push(e.type, sanitizePath(e.path), sanitizeTarget(e.target), hash, referrer, device, country);
-    if (conCampana) params.push(e.type === 'pageview' ? limpiarOrigen(e.origen) : null, e.type === 'pageview' ? limpiarCodigo(e.ref) : null);
-  }
+  const entero = (v, min, max) => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : null;
+  };
+  const insertar = async (eventos, conLeave) => {
+    if (!eventos.length) return 0;
+    const conCampana = eventos.some((e) => e.origen || e.ref);
+    const cols = ['type', 'path', 'target', 'visitor_hash', 'referrer', 'device', 'country'];
+    if (conCampana) cols.push('origen', 'ref');
+    if (conLeave) cols.push('dur', 'scroll');
+    const rows = eventos.map(() => `(${new Array(cols.length).fill('?').join(', ')})`).join(', ');
+    const params = [];
+    for (const e of eventos) {
+      params.push(e.type, sanitizePath(e.path), e.type === 'click' ? sanitizeTarget(e.target) : null, hash, referrer, device, country);
+      if (conCampana) params.push(e.type === 'pageview' ? limpiarOrigen(e.origen) : null, e.type === 'pageview' ? limpiarCodigo(e.ref) : null);
+      if (conLeave) params.push(e.type === 'leave' ? entero(e.dur, 0, 3600) : null, e.type === 'leave' ? entero(e.scroll, 0, 100) : null);
+    }
+    const r = await d1Run(env, `INSERT INTO analytics_events (${cols.join(', ')}) VALUES ${rows}`, params);
+    // escrituras reales (fila + índices), que es lo que cuenta Cloudflare
+    return Number(r && r.meta && r.meta.rows_written) || eventos.length * 3;
+  };
 
-  await d1Run(
-    env,
-    `INSERT INTO analytics_events (type, path, target, visitor_hash, referrer, device, country${conCampana ? ', origen, ref' : ''}) VALUES ${rows}`,
-    params
-  );
-  await addUsage(env, 'analytics_writes', valid.length);
+  let escritos = 0;
+  const conLeave = valid.some((e) => e.type === 'leave');
+  if (conLeave && !sinColumnasLeave) {
+    try {
+      escritos = await insertar(valid, true);
+    } catch (err) {
+      // Migración 0024 sin aplicar: se guarda lo de siempre y se olvida el tiempo/scroll.
+      if (!/no such column|has no column/i.test(String(err && err.message))) throw err;
+      sinColumnasLeave = true;
+    }
+  }
+  if (!escritos) escritos = await insertar(valid.filter((e) => e.type !== 'leave'), false);
+  await addUsage(env, 'analytics_writes', escritos);
 
   return new Response(null, { status: 204 });
 });

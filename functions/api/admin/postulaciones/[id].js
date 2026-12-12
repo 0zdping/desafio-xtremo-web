@@ -3,6 +3,7 @@
 import { requirePermissionAndCsrf, jsonResponse, withQuotaHandling } from '../../../../backend/lib/adminGuard.js';
 import { d1First, d1Run } from '../../../../backend/lib/db.js';
 import { ESTADOS } from '../../../../backend/lib/postulaciones.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 export const onRequestPatch = withQuotaHandling(async ({ request, env, params }) => {
   const guard = await requirePermissionAndCsrf(request, env, 'postulaciones.review');
@@ -34,5 +35,6 @@ export const onRequestPatch = withQuotaHandling(async ({ request, env, params })
     if (/UNIQUE/i.test(String(err && err.message))) return jsonResponse({ error: 'Esa persona ya tiene otra postulación activa a este puesto.' }, 409);
     throw err;
   }
+  await registrar(env, guard, 'postulaciones', body.estado ? `marcar ${body.estado.replace('_', ' ')}` : 'editar', `#${id}`);
   return jsonResponse({ ok: true });
 });

@@ -4,6 +4,7 @@ import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHan
 import { d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { ajustes, listaInscritos, papeletas } from '../../../backend/lib/promo.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'sorteo.manage');
@@ -44,5 +45,6 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   const r = await d1Run(env, `DELETE FROM inscripciones`);
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/promo`, `${origin}/api/sorteo`]);
+  await registrar(env, guard, 'sorteo', 'borrar todas las inscripciones', null, `${(r.meta && r.meta.changes) || 0} borradas`);
   return jsonResponse({ ok: true, borradas: (r.meta && r.meta.changes) || 0 });
 });

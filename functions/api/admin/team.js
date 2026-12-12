@@ -7,6 +7,7 @@ import {
 import { d1Select, d1Run, d1First } from '../../../backend/lib/db.js';
 import { resolveMinecraftUuid } from '../../../backend/lib/mojang.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 const NICK_RE = /^[A-Za-z0-9_]+$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -62,5 +63,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/team`]);
 
+  await registrar(env, guard, 'equipo', 'añadir', mc_nick);
   return jsonResponse({ member }, 201);
 });

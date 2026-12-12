@@ -1,6 +1,7 @@
 // Creador Xtremo: creadores de contenido con su enlace de invitación (?ref=<codigo>&origen=creador).
 import { d1Select, d1First, d1Run } from './db.js';
 import { limpiarCodigo, NICK_RE } from './promo.js';
+import { asegurarDias, columnasLeave, diaUTC, sumarDias, tablaResumen, hayMargen } from './analyticsDia.js';
 
 export const SITIO = 'https://desafioxtremo.site';
 export const enlaceCreador = (codigo) => `${SITIO}/?ref=${encodeURIComponent(codigo)}&origen=creador`;
@@ -9,6 +10,15 @@ export const enlaceCreador = (codigo) => `${SITIO}/?ref=${encodeURIComponent(cod
 export async function statsCodigos(env, codigos) {
   if (!codigos.length) return new Map();
   const ph = codigos.map(() => '?').join(',');
+  // que los días cerrados estén resumidos (cada día una sola vez; después no cuesta nada)
+  try {
+    if ((await tablaResumen(env)) && (await hayMargen(env, 'd1_reads', 0.5))) {
+      const hoy = diaUTC(Date.now());
+      await asegurarDias(env, sumarDias(hoy, -400), hoy, await columnasLeave(env));
+    }
+  } catch (err) {
+    // sin resúmenes: las visitas salen a 0 y lo demás funciona
+  }
   const [ins, vis] = await Promise.all([
     d1Select(
       env,
@@ -16,16 +26,20 @@ export async function statsCodigos(env, codigos) {
        FROM inscripciones WHERE ref_codigo IN (${ph}) GROUP BY ref_codigo`,
       codigos
     ),
+    // Visitas con su enlace: de los resúmenes diarios (analytics_dia, dim 'codigo') más lo de hoy, en vez
+    // de recorrer analytics_events entera cada vez que un creador mira su página.
     d1Select(
       env,
-      `SELECT ref AS c, COUNT(DISTINCT visitor_hash || substr(created_at, 1, 10)) AS visitas
-       FROM analytics_events WHERE type = 'pageview' AND ref IN (${ph}) GROUP BY ref`,
-      codigos
+      `SELECT k AS c, SUM(n) AS visitas FROM analytics_dia WHERE dim = 'codigo' AND k IN (${ph}) GROUP BY k
+       UNION ALL
+       SELECT ref, COUNT(DISTINCT visitor_hash) FROM analytics_events
+       WHERE created_at >= date('now') AND type = 'pageview' AND ref IN (${ph}) GROUP BY ref`,
+      codigos.concat(codigos)
     ).catch(() => []),
   ]);
   const m = new Map(codigos.map((c) => [c, { inscritos: 0, inscritos_validos: 0, visitas: 0 }]));
   for (const r of ins) Object.assign(m.get(r.c), { inscritos: r.total, inscritos_validos: r.validos || 0 });
-  for (const r of vis) if (m.has(r.c)) m.get(r.c).visitas = r.visitas;
+  for (const r of vis) if (m.has(r.c)) m.get(r.c).visitas += Number(r.visitas) || 0;
   return m;
 }
 

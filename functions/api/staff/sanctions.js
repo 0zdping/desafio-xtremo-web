@@ -6,6 +6,7 @@ import {
 } from '../../../backend/lib/adminGuard.js';
 import { d1Select, d1Run } from '../../../backend/lib/db.js';
 import { putEvidence } from '../../../backend/lib/r2Evidence.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 const TYPES = ['ban', 'mute', 'kick', 'warn', 'other'];
 const MAX_FILES = 6;
@@ -81,5 +82,6 @@ export const onRequestPost = withQuotaHandling(async (context) => {
   }
 
   const sanction = await d1Select(env, `SELECT * FROM sanctions WHERE id = ?`, [sanctionId]);
+  await registrar(env, guard, 'sanciones', 'registrar', target_nick, type);
   return jsonResponse({ sanction: sanction[0], fileErrors }, 201);
 });

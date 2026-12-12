@@ -12,6 +12,7 @@ import {
 import { actorRank } from '../../../backend/lib/permissions.js';
 import { d1Select, d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 const CAPAS = ['dev'];
 const NOMBRE = /^[A-Za-z0-9_]{3,16}$/;
@@ -47,6 +48,7 @@ export const onRequestPost = withQuotaHandling(async (context) => {
     [nombre, capa, guard.user.username || String(guard.user.id)]
   );
   await purgar(context, nombre);
+  await registrar(env, guard, 'capas', 'dar', nombre, capa);
   return jsonResponse({ ok: true }, 201);
 });
 
@@ -61,5 +63,6 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   if (!NOMBRE.test(nombre) || !CAPAS.includes(capa)) return jsonResponse({ error: 'Datos no válidos.' }, 400);
   await d1Run(env, `DELETE FROM launcher_capas WHERE nombre = ? AND capa = ?`, [nombre, capa]);
   await purgar(context, nombre);
+  await registrar(env, guard, 'capas', 'quitar', nombre, capa);
   return jsonResponse({ ok: true });
 });

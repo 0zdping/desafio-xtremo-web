@@ -3,6 +3,7 @@
 import { requirePermissionAndCsrf, jsonResponse, withQuotaHandling } from '../../../../backend/lib/adminGuard.js';
 import { d1First, d1Run } from '../../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 export const onRequestPatch = withQuotaHandling(async (context) => {
   const { request, env, params } = context;
@@ -23,5 +24,6 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
   );
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/promo`, `${origin}/api/sorteo`]);
+  await registrar(env, guard, 'sorteo', desc ? 'descalificar' : 'readmitir', id, motivo);
   return jsonResponse({ ok: true });
 });

@@ -6,6 +6,7 @@ import { hasPermission } from '../../../../backend/lib/permissions.js';
 import { d1Select, d1First, d1Run } from '../../../../backend/lib/db.js';
 import { leerPreguntas, validarPreguntas } from '../../../../backend/lib/postulaciones.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'postulaciones.review');
@@ -38,5 +39,6 @@ export const onRequestPut = withQuotaHandling(async (context) => {
   );
   // la página /creador dice si se aceptan postulaciones de creador
   if (puesto.slug === 'creador') await purgeEdgeCache(context, [`${new URL(request.url).origin}/api/creador/info`]);
+  await registrar(env, guard, 'postulaciones', 'editar puesto', puesto.slug, body.abierta ? 'abierta' : 'cerrada');
   return jsonResponse({ ok: true });
 });

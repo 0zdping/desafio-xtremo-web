@@ -6,6 +6,7 @@ import { hasPermission } from '../../../backend/lib/permissions.js';
 import { d1Select, d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { ajustes, BASES_SORTEO, BASES_CREADOR } from '../../../backend/lib/promo.js';
+import { registrar } from '../../../backend/lib/registro.js';
 
 async function guardia(request, env, csrf) {
   const fn = csrf ? requirePermissionAndCsrf : requirePermission;
@@ -97,5 +98,6 @@ export const onRequestPut = withQuotaHandling(async (context) => {
   }
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/promo`, `${origin}/api/sorteo`, `${origin}/api/creador/info`, `${origin}/api/og`]);
+  await registrar(env, guard, 'promoción', body.publica !== undefined ? (body.publica ? 'hacer pública' : 'hacer privada') : 'editar ajustes', 'campaña de apertura', cambios.map((c) => c[0]).join(', '));
   return jsonResponse({ ok: true, ajustes: await ajustes(env) });
 });

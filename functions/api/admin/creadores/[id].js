@@ -5,6 +5,7 @@ import { requirePermissionAndCsrf, jsonResponse, withQuotaHandling } from '../..
 import { d1First, d1Run } from '../../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
 import { validarCreador, darRolCreador, quitarRolCreador } from '../../../../backend/lib/creadores.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 async function cargar(context) {
   const { request, env, params } = context;
@@ -22,7 +23,7 @@ const purgar = (context) => {
 };
 
 export const onRequestPatch = withQuotaHandling(async (context) => {
-  const { res, c } = await cargar(context);
+  const { res, c, guard } = await cargar(context);
   if (res) return res;
   const { env, request } = context;
   const body = await request.json().catch(() => null);
@@ -44,14 +45,16 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
   if (v.activo === 0) await quitarRolCreador(env, c.user_id);
   if (v.activo === 1) await darRolCreador(env, c.user_id);
   await purgar(context);
+  await registrar(env, guard, 'creadores', 'editar', c.codigo, campos.join(', '));
   return jsonResponse({ ok: true });
 });
 
 export const onRequestDelete = withQuotaHandling(async (context) => {
-  const { res, c } = await cargar(context);
+  const { res, c, guard } = await cargar(context);
   if (res) return res;
   await d1Run(context.env, `DELETE FROM creadores WHERE user_id = ?`, [c.user_id]);
   await quitarRolCreador(context.env, c.user_id);
   await purgar(context);
+  await registrar(context.env, guard, 'creadores', 'dar de baja', c.codigo);
   return jsonResponse({ ok: true });
 });

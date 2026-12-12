@@ -1,0 +1,9 @@
+ALTER TABLE analytics_events ADD COLUMN dur INTEGER;
+ALTER TABLE analytics_events ADD COLUMN scroll INTEGER;
+CREATE TABLE IF NOT EXISTS analytics_dia ( dia TEXT NOT NULL, dim TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, reb INTEGER NOT NULL DEFAULT 0, pags INTEGER NOT NULL DEFAULT 0, t INTEGER NOT NULL DEFAULT 0, x INTEGER NOT NULL DEFAULT 0, y INTEGER NOT NULL DEFAULT 0, z INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, dim, k) ) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_analytics_dia_dim ON analytics_dia(dim, dia);
+CREATE TABLE IF NOT EXISTS admin_log ( id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, username TEXT, seccion TEXT NOT NULL, accion TEXT NOT NULL, objetivo TEXT, detalle TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')) );
+CREATE INDEX IF NOT EXISTS idx_admin_log_created ON admin_log(created_at);
+DROP INDEX IF EXISTS idx_analytics_type;
+DROP INDEX IF EXISTS idx_analytics_path;
+DROP INDEX IF EXISTS idx_analytics_origen;

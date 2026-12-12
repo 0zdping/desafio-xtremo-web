@@ -5,6 +5,7 @@ import {
 } from '../../../../backend/lib/adminGuard.js';
 import { d1Select, d1Run, d1First } from '../../../../backend/lib/db.js';
 import { actorRank, canManageRole, grantablePermissions } from '../../../../backend/lib/permissions.js';
+import { registrar } from '../../../../backend/lib/registro.js';
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -77,6 +78,7 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
     }
   }
 
+  await registrar(env, guard, 'rangos', 'editar', (body && body.name) || `#${roleId}`, Array.isArray(permissionKeys) ? `${permissionKeys.length} permisos` : null);
   return jsonResponse({ ok: true });
 });
 
@@ -97,6 +99,8 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
     return jsonResponse({ error: 'Solo puedes eliminar rangos por debajo del tuyo.' }, 403);
   }
 
+  const nombreRango = await d1First(env, `SELECT name FROM roles WHERE id = ?`, [roleId]).catch(() => null);
   await d1Run(env, `DELETE FROM roles WHERE id = ?`, [roleId]);
+  await registrar(env, guard, 'rangos', 'borrar', nombreRango ? nombreRango.name : `#${roleId}`);
   return jsonResponse({ ok: true });
 });
