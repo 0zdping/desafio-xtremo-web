@@ -1,0 +1,6 @@
+# Si encuentras un fallo de seguridad en desafioxtremo.site, el launcher o el servidor,
+# avísanos en privado por Discord (canal de tickets) antes de publicarlo. Gracias.
+Contact: https://desafioxtremo.site/invite
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://desafioxtremo.site/.well-known/security.txt

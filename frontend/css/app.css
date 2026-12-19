@@ -284,3 +284,23 @@ button.kpi:hover,a.kpi:hover{border-color:var(--accent-border);}
   .app-top .app-menu-btn{display:inline-grid;}
   .table .hide-sm{display:none;}
 }
+
+/* ---------- passkey del staff (Seguridad 3.0, js/passkey.js) ---------- */
+.pk-overlay{z-index:900;}
+.pk-dialog{text-align:left;}
+.pk-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-border);}
+.pk-ico svg{width:24px;height:24px;}
+.pk-campo{display:block;margin-top:14px;font-size:13px;color:var(--text-soft);}
+.pk-campo input{display:block;width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);color:inherit;font:inherit;font-size:14px;}
+.pk-campo input[data-k="codigo"]{font-family:var(--f-mono);letter-spacing:.08em;}
+.pk-campo input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.pk-err{margin-top:12px;color:var(--danger) !important;font-size:13px !important;}
+.seg-lista{display:flex;flex-direction:column;gap:8px;}
+.seg-fila{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--glass);}
+.seg-fila > div{flex:1;min-width:0;}
+.seg-fila b{display:block;font-size:14px;}
+.seg-fila small{color:var(--text-soft);font-size:12px;}
+.seg-estado{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;}
+.seg-estado.ok{color:var(--ok);border-color:currentColor;}
+.seg-estado.no{color:var(--danger);border-color:currentColor;}
+.seg-codigo{font-family:var(--f-mono);font-size:20px;letter-spacing:.12em;padding:12px 14px;border-radius:12px;border:1px dashed var(--accent-border);background:var(--accent-soft);text-align:center;margin:10px 0;user-select:all;}

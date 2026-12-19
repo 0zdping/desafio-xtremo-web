@@ -45,11 +45,16 @@ export async function usuarioLauncher(request, env) {
   const hash = await sha256Hex(m[1]);
   const fila = await d1First(
     env,
-    `SELECT s.user_id AS id, u.username, u.avatar FROM launcher_sesiones s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`,
+    `SELECT s.user_id AS id, u.username, u.avatar, s.last_used FROM launcher_sesiones s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?
+       AND COALESCE(s.last_used, s.created_at) > datetime('now', '-90 days')`,
     [hash]
   );
   if (!fila) return null;
-  return { ...fila, tokenHash: hash };
+  // Las sesiones del launcher caducan a los 90 días sin usarse: se apunta el uso como mucho una vez al día.
+  const usada = fila.last_used ? Date.parse(`${fila.last_used.replace(' ', 'T')}Z`) : 0;
+  if (Date.now() - usada > 86400000) await tocarSesion(env, hash).catch(() => {});
+  const { last_used, ...resto } = fila;
+  return { ...resto, tokenHash: hash };
 }
 
 /** Staff o equipo = cualquier rango asignado en la web. Para un jugador, ninguno. */

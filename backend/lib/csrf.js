@@ -1,21 +1,17 @@
-import { parseCookie, serializeCookie } from './cookies.js';
+// CSRF (Seguridad 3.0): token sincronizado, ligado a la sesión (columna sesiones.csrf).
+// La página lo recibe de /api/auth/me y lo repite en la cabecera X-CSRF-Token. Antes era una
+// cookie de doble envío sin firmar: valía cualquier valor que coincidiera con la cookie.
+// Además, functions/api/_middleware.js rechaza cualquier escritura con cookies que no venga de
+// este mismo origen (Origin / Sec-Fetch-Site).
 
-const CSRF_COOKIE = 'dx_csrf';
-
-/** Patrón "double-submit cookie": la cookie NO es HttpOnly (el frontend
- *  necesita leerla) y su valor debe repetirse en la cabecera X-CSRF-Token
- *  en cada petición que modifique datos. */
-export function ensureCsrfCookie(cookieHeader) {
-  const existing = parseCookie(cookieHeader, CSRF_COOKIE);
-  if (existing) return { token: existing, setCookie: null };
-
-  const token = crypto.randomUUID().replace(/-/g, '');
-  const setCookie = serializeCookie(CSRF_COOKIE, token, { httpOnly: false, maxAgeSeconds: 60 * 60 * 24 * 30 });
-  return { token, setCookie };
+/** Comparación en tiempo constante. */
+export function igualSeguro(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length || !a.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }
 
-export function verifyCsrf(cookieHeader, headerValue) {
-  const cookieToken = parseCookie(cookieHeader, CSRF_COOKIE);
-  if (!cookieToken || !headerValue) return false;
-  return cookieToken === headerValue;
+export function verifyCsrf(sesion, headerValue) {
+  return Boolean(sesion && sesion.csrf) && igualSeguro(sesion.csrf, headerValue || '');
 }

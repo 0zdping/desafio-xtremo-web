@@ -6,6 +6,7 @@ import {
 import { d1Select, d1Run, d1First } from '../../../../../backend/lib/db.js';
 import { roleChangeError } from '../../../../../backend/lib/permissions.js';
 import { registrar } from '../../../../../backend/lib/registro.js';
+import { olvidarMfa } from '../../../../../backend/lib/session.js';
 
 const DISCORD_ID = /^\d{15,25}$/;
 
@@ -44,6 +45,8 @@ export const onRequestPost = withQuotaHandling(async (context) => {
     [userId]
   );
   const nombreUsuario = await d1First(env, `SELECT username FROM users WHERE id = ?`, [userId]).catch(() => null);
+  // Con rango nuevo, sus sesiones tienen que volver a confirmar la passkey.
+  await olvidarMfa(env, userId);
   await registrar(env, guard, 'rangos', 'asignar rango', (nombreUsuario && nombreUsuario.username) || userId, (roles.find((x) => x.id === roleId) || {}).name);
   return jsonResponse({ roles }, 201);
 });

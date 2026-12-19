@@ -64,3 +64,22 @@ export function discordAvatarUrl(user) {
   if (!user.avatar) return null;
   return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
 }
+
+/** El token de Discord solo se usa durante el login (quién eres y si estás en el servidor): luego
+ *  se revoca para que no quede ningún token tuyo vivo en ninguna parte. Nunca rompe el login. */
+export async function revocarToken(env, accessToken) {
+  try {
+    await fetch(`${DISCORD_API}/oauth2/token/revoke`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: env.DISCORD_CLIENT_ID,
+        client_secret: env.DISCORD_CLIENT_SECRET,
+        token: accessToken,
+        token_type_hint: 'access_token',
+      }),
+    });
+  } catch {
+    // si Discord no responde, el token caduca solo
+  }
+}

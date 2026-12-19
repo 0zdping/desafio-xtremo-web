@@ -2,8 +2,7 @@
 //   GET  /api/postulaciones   puestos (con sus preguntas) + mis postulaciones si hay sesión
 //   POST /api/postulaciones   { puesto, respuestas: { <id>: "..." } }   (sesión + CSRF)
 import { requireAuthAndCsrf, jsonResponse, withQuotaHandling } from '../../backend/lib/authGuard.js';
-import { parseCookie } from '../../backend/lib/cookies.js';
-import { getUserFromSession, SESSION_COOKIE } from '../../backend/lib/session.js';
+import { getUserFromRequest } from '../../backend/lib/session.js';
 import { d1Select, d1First, d1Run } from '../../backend/lib/db.js';
 import { rateLimit } from '../../backend/lib/rateLimit.js';
 import { leerPreguntas, validarRespuestas, avisarDiscord } from '../../backend/lib/postulaciones.js';
@@ -14,8 +13,7 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const filas = await d1Select(env, `SELECT slug, nombre, descripcion, abierta, espera_dias, preguntas FROM postulacion_puestos ORDER BY slug DESC`);
   const puestos = filas.map((f) => ({ ...f, abierta: !!f.abierta, preguntas: f.abierta ? leerPreguntas(f.preguntas) : [] }));
 
-  const sid = parseCookie(request.headers.get('cookie'), SESSION_COOKIE);
-  const user = sid ? await getUserFromSession(env, sid) : null;
+  const user = await getUserFromRequest(request, env);
   if (!user) return jsonResponse({ puestos, sesion: false }, 200, NO_CACHE);
 
   const [mias, vinculo] = await Promise.all([

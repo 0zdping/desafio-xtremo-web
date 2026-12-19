@@ -512,10 +512,19 @@
     if (location.hash.startsWith('#tablero') || !location.hash) openTask(null);
   });
 
-  DX.me.then((session) => {
+  DX.me.then(async (session) => {
     if (!session || !session.user) return denied(root, 'Dev Zone', 'Inicia sesión con Discord para entrar.', true, '/devzone.html');
     me = session.user;
     if (!DX.hasPerm(me, 'devzone.access')) return denied(root, 'Sin acceso', 'Dev Zone es solo para el equipo de desarrollo.', false);
+    // Passkey del staff (Seguridad 3.0): se pide nada más entrar, antes de cargar ninguna sección.
+    const seg = session.seguridad;
+    if (seg && !seg.confirmada && window.DXPasskey) {
+      try {
+        await window.DXPasskey.asegurar({ mfa: seg.passkey ? 'confirmar' : 'alta', owner: (me.roles || []).some((r) => r.is_locked) });
+      } catch {
+        return denied(root, 'Falta tu passkey', 'El staff necesita confirmar su passkey para entrar. Recarga la página cuando la tengas a mano.', false);
+      }
+    }
     app = shell({
       root,
       user: me,

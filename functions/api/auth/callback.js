@@ -1,4 +1,4 @@
-import { exchangeCodeForToken, fetchDiscordUser, discordAvatarUrl, esMiembroDelServidor } from '../../../backend/lib/discord.js';
+import { exchangeCodeForToken, fetchDiscordUser, discordAvatarUrl, esMiembroDelServidor, revocarToken } from '../../../backend/lib/discord.js';
 import { DISCORD_GUILD_ID } from '../../../backend/lib/promo.js';
 import { parseCookie, serializeCookie } from '../../../backend/lib/cookies.js';
 import { rateLimit, clientIp } from '../../../backend/lib/rateLimit.js';
@@ -7,7 +7,10 @@ import { d1Run } from '../../../backend/lib/db.js';
 import { safeReturnPath } from '../../../backend/lib/redirect.js';
 import {
   createSession,
+  destroySession,
+  hashId,
   SESSION_COOKIE,
+  LEGACY_SESSION_COOKIE,
   SESSION_HINT_COOKIE,
   OAUTH_STATE_COOKIE,
   OAUTH_RETURN_COOKIE,
@@ -62,7 +65,12 @@ export const onRequestGet = withQuotaHandling(async (context) => {
       }
     }
 
-    const sessionId = await createSession(env, user);
+    context.waitUntil(revocarToken(env, token.access_token));
+
+    // La sesión anterior de este navegador (si había) se cierra: cada login estrena id.
+    const previa = parseCookie(cookieHeader, SESSION_COOKIE);
+    if (previa && /^[A-Za-z0-9_-]{43}$/.test(previa)) await destroySession(env, await hashId(previa)).catch(() => {});
+    const { id: sessionId } = await createSession(env, user, request);
     // Re-validated here too: the cookie is client-controlled.
     const returnTo = safeReturnPath(parseCookie(cookieHeader, OAUTH_RETURN_COOKIE));
 
@@ -71,6 +79,10 @@ export const onRequestGet = withQuotaHandling(async (context) => {
     headers.append('Set-Cookie', serializeCookie(SESSION_HINT_COOKIE, '1', { maxAgeSeconds: sessionMaxAgeSeconds(), httpOnly: false }));
     headers.append('Set-Cookie', serializeCookie(OAUTH_STATE_COOKIE, '', { maxAgeSeconds: 0 }));
     headers.append('Set-Cookie', serializeCookie(OAUTH_RETURN_COOKIE, '', { maxAgeSeconds: 0 }));
+    // Restos de las sesiones de antes de Seguridad 3.0.
+    headers.append('Set-Cookie', serializeCookie(LEGACY_SESSION_COOKIE, '', { maxAgeSeconds: 0 }));
+    headers.append('Set-Cookie', serializeCookie('dx_csrf', '', { maxAgeSeconds: 0, httpOnly: false }));
+    headers.set('Cache-Control', 'no-store');
     // No query string here: cachedPublicJson keys the edge cache by exact
     // URL, and an unused `?authed=1` would split the cache for e.g.
     // /anuncios/<slug> into two entries that never both get purged together.

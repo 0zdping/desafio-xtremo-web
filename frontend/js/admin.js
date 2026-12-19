@@ -1633,9 +1633,85 @@
   }
 
   /* =====================================================================
+     SEGURIDAD (Seguridad 3.0): tus passkeys, tus sesiones y, para los
+     owners, el estado de passkey de todo el staff con códigos de alta.
+     ===================================================================== */
+  const segT = (seg) => (seg ? DX.relTime(new Date(seg * 1000).toISOString()) : 'nunca');
+  async function renderSeguridad(view, alive) {
+    const [pk, ses, staff] = await Promise.all([
+      api('/api/auth/passkey'),
+      api('/api/auth/sesiones'),
+      isOwner() ? api('/api/admin/seguridad') : Promise.resolve(null),
+    ]);
+    if (!alive()) return;
+    view.innerHTML = `
+      ${head('Seguridad', 'Tus passkeys y los navegadores donde tienes la sesión abierta. El staff confirma su passkey cada 12 horas; las acciones peligrosas la piden otra vez.', `<button type="button" class="btn btn-accent btn-sm" id="sg-nueva">${icon('plus')}Añadir passkey</button>`, 'shield', 'Sistema')}
+      <div class="grid-12">
+        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('shield')}</span><h2>Tus passkeys</h2></div>
+          <div class="seg-lista">${pk.passkeys.length ? pk.passkeys.map((p) => `<div class="seg-fila"><div><b>${esc(p.nombre || 'Passkey')}</b><small>creada ${esc(segT(p.creada))} · usada ${esc(segT(p.ultima))} · ${esc(p.corto)}</small></div><button type="button" class="btn btn-ghost btn-sm" data-quitar="${esc(p.id)}">${icon('trash')}</button></div>`).join('') : '<p class="panel-sub">Aún no tienes ninguna.</p>'}</div>
+          <p class="panel-sub" style="margin-top:12px">Consejo: añade dos (por ejemplo el PC y el móvil). Si pierdes la única, un owner tendrá que darte un código de alta nuevo.</p>
+        </section>
+        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('globe')}</span><h2>Sesiones abiertas</h2><button type="button" class="btn btn-ghost btn-sm ph-r" id="sg-todas">Cerrar las demás</button></div>
+          <div class="seg-lista">${ses.sesiones.map((x) => `<div class="seg-fila"><div><b>${esc(x.navegador || 'Navegador')}${x.actual ? ' · esta' : ''}</b><small>${x.pais ? esc(x.pais) + ' · ' : ''}abierta ${esc(segT(x.creada))} · última vez ${esc(segT(x.ultima))}</small></div>${x.actual ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-cerrar="${esc(x.id)}">${icon('logout')}</button>`}</div>`).join('')}</div>
+        </section>
+        ${staff ? `<section class="panel c-12"><div class="ph"><span class="ph-ico">${icon('users')}</span><h2>Staff y passkeys</h2><small class="ph-r">solo owners</small></div>
+          <div class="seg-lista">${staff.staff.map((u) => `<div class="seg-fila"><div><b>${esc(u.username || u.id)}</b><small>${esc(u.rangos || '')} · ${num(u.sesiones)} sesiones${u.ultima_passkey ? ' · passkey usada ' + esc(segT(u.ultima_passkey)) : ''}${u.codigo_hasta ? ' · código de alta pendiente' : ''}</small></div>
+            <span class="seg-estado ${u.passkeys ? 'ok' : 'no'}">${u.passkeys ? num(u.passkeys) + ' passkey' + (u.passkeys > 1 ? 's' : '') : 'sin passkey'}</span>
+            ${u.id === me.id ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-codigo="${esc(u.id)}" data-nombre="${esc(u.username || u.id)}">Código de alta</button><button type="button" class="btn btn-ghost btn-sm" data-reiniciar="${esc(u.id)}" data-nombre="${esc(u.username || u.id)}" title="Quita sus passkeys y cierra todas sus sesiones">Reiniciar</button>`}</div>`).join('')}</div></section>` : ''}
+      </div>`;
+    const otra = () => app.rerender();
+    view.querySelector('#sg-nueva').addEventListener('click', async () => {
+      try {
+        if (!pk.passkeys.length) await window.DXPasskey.asegurar({ mfa: 'alta', owner: isOwner() });
+        else {
+          // Para añadir otra hay que confirmar antes una de las que ya tienes.
+          await window.DXPasskey.confirmar();
+          await window.DXPasskey.crear(window.DXPasskey.nombrePorDefecto(), '');
+          DX.toast('Passkey añadida.');
+        }
+        otra();
+      } catch (err) {
+        DX.toast(err.message, 'error');
+      }
+    });
+    view.querySelectorAll('[data-quitar]').forEach((b) => b.addEventListener('click', async () => {
+      if (!(await DX.confirm('Esta passkey dejará de servir para entrar.', { title: '¿Quitar passkey?', okLabel: 'Quitar' }))) return;
+      try { await api(`/api/auth/passkey?id=${encodeURIComponent(b.dataset.quitar)}`, { method: 'DELETE' }); DX.toast('Passkey quitada.'); otra(); } catch (err) { DX.toast(err.message, 'error'); }
+    }));
+    view.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api(`/api/auth/sesiones?id=${encodeURIComponent(b.dataset.cerrar)}`, { method: 'DELETE' }); DX.toast('Sesión cerrada.'); otra(); } catch (err) { DX.toast(err.message, 'error'); }
+    }));
+    view.querySelector('#sg-todas').addEventListener('click', async () => {
+      if (!(await DX.confirm('Se cerrará tu sesión en todos los demás navegadores y dispositivos.', { title: '¿Cerrar las demás sesiones?', okLabel: 'Cerrar' }))) return;
+      try { await api('/api/auth/sesiones?todas=1', { method: 'DELETE' }); DX.toast('Sesiones cerradas.'); otra(); } catch (err) { DX.toast(err.message, 'error'); }
+    });
+    view.querySelectorAll('[data-codigo]').forEach((b) => b.addEventListener('click', async () => {
+      try {
+        const r = await api('/api/admin/seguridad', { method: 'POST', body: { accion: 'codigo', userId: b.dataset.codigo } });
+        const ov = document.createElement('div');
+        ov.className = 'dialog-overlay';
+        ov.innerHTML = `<div class="dialog" role="dialog" aria-modal="true"><h2>Código de alta</h2><p>Para <b></b>. Sirve una sola vez y caduca en 24 horas. Dáselo en privado: no se vuelve a enseñar.</p><div class="seg-codigo"></div><div class="dialog-actions"><button type="button" class="btn btn-ghost btn-sm" data-c="copiar">Copiar</button><button type="button" class="btn btn-accent btn-sm" data-c="ok">Hecho</button></div></div>`;
+        ov.querySelector('b').textContent = b.dataset.nombre;
+        ov.querySelector('.seg-codigo').textContent = r.codigo;
+        ov.addEventListener('click', (e) => {
+          const c = e.target.closest('[data-c]');
+          if (!c) return;
+          if (c.dataset.c === 'copiar') navigator.clipboard.writeText(r.codigo).then(() => DX.toast('Copiado.'));
+          else { ov.remove(); otra(); }
+        });
+        document.body.appendChild(ov);
+      } catch (err) { DX.toast(err.message, 'error'); }
+    }));
+    view.querySelectorAll('[data-reiniciar]').forEach((b) => b.addEventListener('click', async () => {
+      if (!(await DX.confirm(`Se quitan todas las passkeys de ${b.dataset.nombre} y se cierran sus sesiones de la web y del launcher. Úsalo si ha perdido el dispositivo o su cuenta está comprometida.`, { title: '¿Reiniciar su acceso?', okLabel: 'Reiniciar' }))) return;
+      try { await api('/api/admin/seguridad', { method: 'POST', body: { accion: 'reiniciar', userId: b.dataset.reiniciar } }); DX.toast('Acceso reiniciado.'); otra(); } catch (err) { DX.toast(err.message, 'error'); }
+    }));
+  }
+
+  /* =====================================================================
      REGISTRO DE ACTIVIDAD (solo owners)
      ===================================================================== */
-  const SECCION_ICO = { anuncios: ['news', '#37d6b4'], equipo: ['users', '#7cc4ff'], capas: ['star', '#a4f5c9'], rangos: ['shield', '#b06bff'], sanciones: ['gavel', '#ff5d5d'], postulaciones: ['file', '#7cc4ff'], 'promoción': ['target', '#f0b03d'], sorteo: ['board', '#f0b03d'], creadores: ['star', '#f0b03d'], tienda: ['scroll', '#a4f5c9'], 'juego limpio': ['shield', '#3fd98a'], reportes: ['flag', '#f0b03d'], encuestas: ['poll', '#37d6b4'] };
+  const SECCION_ICO = { anuncios: ['news', '#37d6b4'], equipo: ['users', '#7cc4ff'], capas: ['star', '#a4f5c9'], rangos: ['shield', '#b06bff'], seguridad: ['shield', '#3fd98a'], sanciones: ['gavel', '#ff5d5d'], postulaciones: ['file', '#7cc4ff'], 'promoción': ['target', '#f0b03d'], sorteo: ['board', '#f0b03d'], creadores: ['star', '#f0b03d'], tienda: ['scroll', '#a4f5c9'], 'juego limpio': ['shield', '#3fd98a'], reportes: ['flag', '#f0b03d'], encuestas: ['poll', '#37d6b4'] };
   let regFiltro = { seccion: '', quien: '' };
   async function renderRegistro(view, alive) {
     const qs = new URLSearchParams(Object.entries(regFiltro).filter(([, v]) => v));
@@ -1750,10 +1826,19 @@
   /* =====================================================================
      ARRANQUE
      ===================================================================== */
-  DX.me.then((session) => {
+  DX.me.then(async (session) => {
     if (!session || !session.user) return denied(root, 'Panel de Desafio Xtremo', 'Inicia sesión con Discord para entrar.', true, '/admin.html');
     me = session.user;
     if (!can('panel.access')) return denied(root, 'Sin acceso', 'Tu cuenta no tiene acceso al panel de administración.', false);
+    // Passkey del staff (Seguridad 3.0): se pide nada más entrar, antes de cargar ninguna sección.
+    const seg = session.seguridad;
+    if (seg && !seg.confirmada && window.DXPasskey) {
+      try {
+        await window.DXPasskey.asegurar({ mfa: seg.passkey ? 'confirmar' : 'alta', owner: (me.roles || []).some((r) => r.is_locked) });
+      } catch {
+        return denied(root, 'Falta tu passkey', 'El staff necesita confirmar su passkey para entrar. Recarga la página cuando la tengas a mano.', false);
+      }
+    }
     const S = window.DXPanelStats;
     const J = window.DXPanelJuego;
     app = shell({
@@ -1810,6 +1895,7 @@
           items: [
             { id: 'uso', label: 'Uso de recursos', icon: 'gauge', visible: can('panel.view_usage'), render: renderUsage },
             { id: 'rangos', label: 'Rangos y permisos', icon: 'shield', render: renderRoles },
+            { id: 'seguridad', label: 'Seguridad', icon: 'shield', render: renderSeguridad },
             { id: 'registro', label: 'Registro de actividad', icon: 'history', visible: isOwner(), render: renderRegistro },
           ],
         },

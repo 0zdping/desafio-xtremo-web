@@ -6,12 +6,15 @@ import { d1First, d1Run } from '../../../../backend/lib/db.js';
 import { getUserRolesAndPermissions, hasPermission } from '../../../../backend/lib/permissions.js';
 import { putEvidence } from '../../../../backend/lib/r2Evidence.js';
 import { conLauncher } from '../../../../backend/lib/launcherHttp.js';
+import { faltaMfaLauncher } from '../../../../backend/lib/launcherStaff.js';
 
 export const onRequestPost = withQuotaHandling(async ({ request, env }) => {
   const { u, error } = await conLauncher(request, env);
   if (error) return error;
   const { permissions } = await getUserRolesAndPermissions(env, u.id);
   if (!hasPermission(permissions, 'sanctions.access')) return jsonResponse({ error: 'No tienes acceso a sanciones.' }, 403);
+  const falta = await faltaMfaLauncher(env, u.id);
+  if (falta) return falta;
   const form = await request.formData().catch(() => null);
   if (!form) return jsonResponse({ error: 'Formulario inválido.' }, 400);
   const id = Number(form.get('sancion'));

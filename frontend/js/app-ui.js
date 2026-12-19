@@ -93,6 +93,12 @@
     }
     const isJson = (res.headers.get('content-type') || '').includes('application/json');
     const data = isJson ? await res.json().catch(() => null) : null;
+    // Passkey del staff (Seguridad 3.0): si la API la pide, se abre la ventana y se repite la
+    // petición una sola vez al confirmarla.
+    if (res.status === 401 && data && data.mfa && !opts._mfa && window.DXPasskey) {
+      await window.DXPasskey.asegurar(data);
+      return api(path, { ...opts, _mfa: true });
+    }
     if (!res.ok) {
       const e = new Error((data && data.error) || `Error ${res.status}`);
       e.status = res.status;

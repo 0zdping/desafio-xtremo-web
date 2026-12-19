@@ -4,12 +4,15 @@ import { withQuotaHandling, jsonResponse } from '../../../../backend/lib/http.js
 import { d1Select } from '../../../../backend/lib/db.js';
 import { getUserRolesAndPermissions, hasPermission, actorRank, rangosStaff } from '../../../../backend/lib/permissions.js';
 import { conLauncher } from '../../../../backend/lib/launcherHttp.js';
+import { faltaMfaLauncher } from '../../../../backend/lib/launcherStaff.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const { u, error } = await conLauncher(request, env);
   if (error) return error;
   const { roles, permissions } = await getUserRolesAndPermissions(env, u.id);
   if (!rangosStaff(roles).length) return jsonResponse({ error: 'Solo para el staff.' }, 403);
+  const falta = await faltaMfaLauncher(env, u.id);
+  if (falta) return falta;
   const puedeSanciones = hasPermission(permissions, 'sanctions.access');
 
   const staff = await d1Select(env, `SELECT nombre, servidor, desde, vanish, modo_staff FROM staff_online ORDER BY nombre`);
