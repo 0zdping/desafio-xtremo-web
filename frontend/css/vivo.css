@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Web 3.0 · «Mundo vivo» (2026-12-20)
+   Capa común a todas las páginas públicas, encima de tokens.css y site.css:
+   - la luz de la web sigue al sol real de Madrid (data-momento en <html>, js/momento.js)
+   - transiciones entre páginas (View Transitions entre documentos)
+   - la escena 3D del lobby en la portada y su HUD
+   - la tarjeta de la racha diaria
+   ========================================================================== */
+
+/* ---------- la hora de Madrid tiñe la luz ambiente ---------- */
+:root{
+  --hora: #37d6b4;
+  --hora-glow: rgba(55,214,180,.10);
+  --hora-glow-2: rgba(124,196,255,.05);
+}
+:root[data-momento="noche"]{ --hora:#7c9cff; --hora-glow:rgba(92,120,255,.10); --hora-glow-2:rgba(55,214,180,.05); }
+:root[data-momento="alba"]{ --hora:#ffb07a; --hora-glow:rgba(255,160,110,.10); --hora-glow-2:rgba(255,120,170,.05); }
+:root[data-momento="dia"]{ --hora:#62ecca; --hora-glow:rgba(98,236,202,.10); --hora-glow-2:rgba(124,196,255,.07); }
+:root[data-momento="ocaso"]{ --hora:#ff8a4c; --hora-glow:rgba(255,122,61,.11); --hora-glow-2:rgba(190,90,255,.06); }
+
+.backdrop::after{
+  background:radial-gradient(closest-side, var(--hora-glow), transparent);
+  transition:background 4s linear;
+}
+.backdrop::before{
+  content:'';position:absolute;width:900px;height:600px;right:-300px;bottom:-320px;
+  background:radial-gradient(closest-side, var(--hora-glow-2), transparent);filter:blur(10px);
+}
+.scroll-progress{background:linear-gradient(90deg, var(--accent), var(--hora));}
+
+/* ---------- transiciones entre páginas ---------- */
+@view-transition{ navigation:auto; }
+.site-nav{ view-transition-name:dx-nav; }
+.site-footer{ view-transition-name:dx-pie; }
+::view-transition-old(root){ animation:vt-sale .22s cubic-bezier(.4,0,1,1) both; }
+::view-transition-new(root){ animation:vt-entra .42s var(--ease) both; }
+@keyframes vt-sale{ to{ opacity:0; transform:translateY(-10px) scale(.995); filter:blur(3px); } }
+@keyframes vt-entra{ from{ opacity:0; transform:translateY(16px); filter:blur(4px); } }
+@media (prefers-reduced-motion: reduce){
+  ::view-transition-old(root),::view-transition-new(root){ animation:none; }
+}
+
+/* ---------- portada: el lobby en 3D ---------- */
+.mundo{
+  position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
+  transition:opacity 1.6s var(--ease);cursor:grab;touch-action:pan-y;
+}
+.mundo.arrastrando{cursor:grabbing;}
+.hero.mundo-listo .mundo{opacity:1;}
+.hero.mundo-listo .hero-scene{opacity:0 !important;animation:none;}
+.hero.mundo-listo .hero-scenes{transform:none;}
+.hero.mundo-listo .hero-vignette{
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, transparent 35%, rgba(5,8,10,.55) 100%),
+    linear-gradient(180deg, rgba(5,8,10,.45) 0%, transparent 22%, transparent 55%, rgba(9,12,12,.92) 100%);
+}
+.hero.mundo-listo .hero-content{pointer-events:none;}
+.hero.mundo-listo .hero-content a,.hero.mundo-listo .hero-content button{pointer-events:auto;}
+
+/* HUD del mundo: dato real, hora real */
+.mundo-hud{
+  position:absolute;z-index:4;left:max(20px, env(safe-area-inset-left));top:calc(var(--nav-h, 64px) + 18px);
+  display:flex;flex-direction:column;gap:6px;max-width:min(380px, 70vw);
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;color:#d9e4e1;
+  opacity:0;transform:translateY(-6px);transition:opacity .8s var(--ease) .4s, transform .8s var(--ease) .4s;
+}
+.hero.mundo-listo .mundo-hud{opacity:1;transform:none;}
+.mundo-hud .fila{white-space:nowrap;display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;background:rgba(5,9,10,.55);border:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:max-content;max-width:100%;}
+.mundo-hud .punto{width:7px;height:7px;border-radius:50%;background:var(--hora);box-shadow:0 0 10px var(--hora);flex:none;}
+.mundo-hud b{color:#fff;font-weight:600;}
+.mundo-hud .pista{opacity:.75;}
+@media (max-width:700px){
+  .mundo-hud{font-size:10.5px;top:auto;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;max-width:92vw;}
+  .hero.mundo-listo .mundo-hud{transform:translateX(-50%);}
+  .mundo-hud .fila:first-child,.mundo-hud .pista{display:none;}
+}
+
+/* ---------- racha diaria ---------- */
+.racha-card{
+  position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:var(--radius-lg);
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)), var(--surface);
+  border:1px solid var(--border);box-shadow:var(--shadow-md);overflow:hidden;
+}
+.racha-card::before{
+  content:'';position:absolute;inset:-40% -20% auto auto;width:320px;height:320px;pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,138,76,.16), transparent);
+}
+.racha-card.cargando{opacity:.7;}
+.racha-head{display:flex;align-items:center;gap:14px;}
+.racha-head h3{margin:0;font-size:20px;letter-spacing:-.02em;}
+.racha-num{font-family:var(--f-display);font-size:30px;color:#ffb07a;font-variant-numeric:tabular-nums;}
+.racha-kicker{margin:0 0 2px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);}
+.racha-papeletas{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-family:var(--f-mono);}
+.racha-papeletas b{font-size:18px;color:var(--accent-strong);}
+.racha-papeletas small{font-size:10.5px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+
+/* Llama en pixel art (SVG de cuadrados generado en racha.js, sin imágenes). */
+.racha-llama{flex:none;width:30px;height:36px;display:block;filter:grayscale(1) brightness(.55);}
+.racha-llama svg{width:100%;height:100%;display:block;shape-rendering:crispEdges;}
+.racha-llama.viva{filter:drop-shadow(0 0 10px rgba(255,122,61,.45));animation:llama 1.4s steps(2) infinite;}
+@keyframes llama{ 50%{ transform:translateY(-1px) scaleX(-1); } }
+
+.racha-track{position:relative;display:grid;grid-template-columns:repeat(7, 1fr) auto;gap:6px;align-items:center;}
+.racha-track i{
+  aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);
+}
+.racha-track i.on{
+  background:linear-gradient(180deg, #ffb07a, #ff7a3d);border-color:rgba(255,170,110,.6);
+  box-shadow:inset 0 -3px 0 rgba(140,40,0,.35), 0 0 14px rgba(255,122,61,.25);
+}
+.racha-card.recien .racha-track i.hoy{animation:cuadro .7s var(--ease) both;}
+@keyframes cuadro{ 0%{ transform:scale(.4); filter:brightness(2); } 60%{ transform:scale(1.18); } }
+.racha-premio{
+  font-family:var(--f-pixel);font-size:13px;padding:6px 8px;border-radius:6px;color:var(--accent-ink);
+  background:var(--accent-gradient);box-shadow:0 0 18px var(--accent-glow);
+}
+.racha-texto{margin:0;color:var(--text-soft);font-size:14.5px;line-height:1.55;}
+.racha-texto b{color:var(--text);}
+.racha-aviso{margin:0;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(240,176,61,.08);border:1px solid rgba(240,176,61,.3);color:#f6d08a;font-size:13.5px;}
+.racha-perdon{font-family:var(--f-mono);font-size:11.5px;color:var(--text-dim);}
+.racha-perdon.ok::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px;}
+.racha-acc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;}
+.racha-vuelve,.racha-mejor{font-size:12px;color:var(--text-dim);}
+.racha-boton{animation:latido 2.4s ease-in-out infinite;}
+@keyframes latido{ 50%{ box-shadow:0 0 0 6px rgba(55,214,180,.12), 0 0 26px var(--accent-glow); } }
+@media (prefers-reduced-motion: reduce){ .racha-boton,.racha-llama.viva{animation:none;} }
+
+/* Aviso en la cuenta: hoy aún no has reclamado */
+.account-chip.racha-pendiente{position:relative;}
+.account-chip.racha-pendiente::after{
+  content:'';position:absolute;top:2px;left:26px;width:9px;height:9px;border-radius:50%;
+  background:#ff8a4c;border:2px solid var(--bg);box-shadow:0 0 10px rgba(255,138,76,.8);
+}
+.account-dropdown-links a.racha-pendiente{color:#ffb07a;font-weight:600;}
+
+/* Sección de la racha en la portada */
+.racha-seccion{padding:90px 0 30px;}
+.racha-seccion .container{display:grid;grid-template-columns:1fr minmax(320px, 460px);gap:48px;align-items:center;}
+.racha-seccion h2{font-size:clamp(28px, 4vw, 44px);letter-spacing:-.04em;line-height:1.05;margin:10px 0 14px;}
+.racha-seccion h2 .accent{color:#ffb07a;}
+.racha-seccion p.section-sub{max-width:520px;}
+@media (max-width:860px){ .racha-seccion .container{grid-template-columns:1fr;gap:28px;} }
+.hero-vignette{pointer-events:none;}
+.ins-racha{margin:0 0 22px;max-width:560px;scroll-margin-top:calc(var(--nav-h, 64px) + 20px);}
+
+/* Portada con el mundo: el texto a la izquierda y la isla a la derecha (en móvil, la isla abajo) */
+@media (min-aspect-ratio: 5/4) and (min-width: 900px){
+  .hero.mundo-listo .hero-content{align-items:flex-start;text-align:left;margin-right:auto;max-width:640px;margin-left:max(24px, calc((100vw - 1240px) / 2));padding:0;}
+  .hero.mundo-listo .hero-title{justify-content:flex-start;}
+  .hero.mundo-listo .hero-title img{width:min(560px, 44vw);}
+  .hero.mundo-listo .hero-actions,.hero.mundo-listo .hero-facts{justify-content:flex-start;}
+  .hero.mundo-listo .hero-lead{max-width:540px;}
+  .hero.mundo-listo .hero-facts{max-width:560px;}
+  .hero.mundo-listo .mundo-hud{left:auto;right:max(20px, env(safe-area-inset-right));align-items:flex-end;}
+  .hero.mundo-listo .hero-vignette{
+    background:
+      linear-gradient(90deg, rgba(5,8,10,.82) 0%, rgba(5,8,10,.55) 32%, transparent 58%),
+      linear-gradient(180deg, rgba(5,8,10,.35) 0%, transparent 20%, transparent 70%, rgba(9,12,12,.95) 100%);
+  }
+}

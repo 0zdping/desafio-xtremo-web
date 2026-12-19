@@ -47,9 +47,21 @@ Resumen de cómo está protegida la web y por qué. Si cambias algo de esto, act
 - COOP `same-origin`, `Origin-Agent-Cluster`, Permissions-Policy cerrada (passkeys solo aquí), HSTS.
 - `/launcher` tiene la CSP de DX TV (Twitch). Antes no la tenía y el reproductor salía bloqueado.
 - `/.well-known/security.txt` para avisar de fallos.
+- Web 3.0 (2026-12-20), páginas públicas: `style-src 'self'` (ni `<style>` ni hojas de fuera; solo
+  atributos `style="..."` con `style-src-attr`) y Trusted Types (`require-trusted-types-for 'script'`).
+  `js/tt.js` crea la política por defecto: todo el HTML que se mete desde JS pasa por DOMPurify y los
+  scripts y workers solo pueden venir de `/js/` (más el reproductor de Twitch en DX TV).
+  El panel y Dev Zone siguen con la CSP anterior hasta su fase (sus plantillas usan `<style>` de Quill).
+
+## Racha diaria (Web 3.0)
+- `POST /api/racha` con sesión + CSRF, límite de 6 por minuto, una escritura al día por persona.
+- Hay que estar inscrito, en el Discord y sin descalificar. El día es el de Madrid, calculado en el
+  servidor (cambiar la hora del ordenador no sirve de nada).
+- La escritura comprueba el `ultimo_dia` anterior (`WHERE racha.ultimo_dia IS ?`): dos pestañas
+  reclamando a la vez no suman dos días.
 
 ## Pendiente (decisiones del organizador o fases siguientes)
-- Quitar `'unsafe-inline'` de `style-src` y activar Trusted Types: en la Web 3.0, que reescribe el JS.
+- Quitar `'unsafe-inline'` de `style-src` y Trusted Types también en el panel y Dev Zone (fase 3).
 - HSTS `preload`: difícil de deshacer, afecta a todos los subdominios. Sin activar a propósito.
 - Device Bound Session Credentials (Chrome 146+ en Windows): atar la cookie al TPM del equipo.
 - Endurecer el launcher (fuses de Electron, permisos) en su fase.

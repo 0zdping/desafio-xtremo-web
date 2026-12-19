@@ -49,6 +49,14 @@
     csrf = (me && me.csrfToken) || '';
     datos = r;
     pintar();
+    if (window.DXRacha && !cargar.racha) {
+      cargar.racha = true;
+      DX.promo.then((p) => {
+        if (!p || !p.publica) return;
+        DXRacha.montar(document.getElementById('racha-root'));
+        if (location.hash === '#racha') document.getElementById('racha').scrollIntoView({ block: 'start' });
+      });
+    }
   }
 
   function cabecera(p) {

@@ -27,7 +27,7 @@
 
 .ins-sorteo{margin-top:80px;padding-top:48px;border-top:1px solid var(--border);scroll-margin-top:calc(var(--nav-h) + 20px);}
 .ins-sorteo .pg-h{margin-top:8px;}
-.ins-papeletas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0;}
+.ins-papeletas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;}@media (max-width:1000px){.ins-papeletas{grid-template-columns:repeat(2,1fr);}}
 .ins-papeletas .card{padding:20px;display:flex;flex-direction:column;gap:10px;}
 .ins-papeletas b{font-size:28px;color:var(--accent-strong);min-height:36px;display:flex;align-items:center;}
 .ins-papeletas p{font-size:14px;color:var(--text-soft);line-height:1.55;margin:0;}

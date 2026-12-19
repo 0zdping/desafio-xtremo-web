@@ -52,6 +52,10 @@ const HEAD = `<meta charset="UTF-8">
 <link rel="stylesheet" href="/css/fuentes.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/vivo.css">
+<script src="/js/momento.js"></script>
+<script src="/js/vendor/purify.min.js"></script>
+<script src="/js/tt.js"></script>
 <link rel="stylesheet" href="/css/content.css">`;
 
 const NAV = `<header class="site-nav">
@@ -148,6 +152,7 @@ ${NAV}
 </main>
 ${FOOTER}
 <script src="/js/site.js"></script>
+<script src="/js/racha.js"></script>
 <script src="/js/motion.js"></script>
 </body>
 </html>`;
@@ -258,6 +263,7 @@ ${NAV}
 </main>
 ${FOOTER}
 <script src="/js/site.js"></script>
+<script src="/js/racha.js"></script>
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
 <script src="/js/posts.js"></script>

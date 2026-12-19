@@ -477,6 +477,7 @@
         </div>`;
       slot.appendChild(wrap);
       DX.promo.then((p) => p && p.publica && wrap.querySelectorAll('[data-promo]').forEach((el) => (el.hidden = false)));
+      if (window.DXRacha) window.DXRacha.aviso();
       const chip = wrap.querySelector('.account-chip');
       const setOpen = (open) => {
         wrap.classList.toggle('open', open);

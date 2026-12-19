@@ -5,6 +5,7 @@
 // staff con promo.manage o sorteo.manage la ve, para revisarla antes de abrirla.
 import { d1Select, d1First } from './db.js';
 import { getUserRolesAndPermissions, hasPermission } from './permissions.js';
+import { RACHA_MAX_PAPELETAS, PAPELETAS_TOPE } from './racha.js';
 
 export const PRIVACIDAD_VERSION = '2026-11-29';
 export const DISCORD_GUILD_ID = '1293515920098201672';
@@ -29,7 +30,9 @@ Si eres menor de 14 años necesitas el permiso de tu madre, padre o tutor para i
 ## Cómo se consiguen papeletas
 
 - **1 papeleta** por inscribirte estando en el Discord del Desafío.
-- **+1 papeleta** por cada persona que se inscriba con tu enlace y también esté en el Discord, **hasta 10 invitados** (11 papeletas como máximo).
+- **+1 papeleta** por cada persona que se inscriba con tu enlace y también esté en el Discord, **hasta 10 invitados**.
+- **+1 papeleta** por cada 7 días seguidos de racha en la web (pulsando «Reclamar el día»), **hasta 5**. Las ganadas no se pierden aunque se rompa la racha, y fallar un solo día a la semana no la rompe.
+- Como máximo, **15 papeletas** por persona.
 
 Cuantas más papeletas tengas, más posibilidades, pero una sola papeleta ya puede ganar.
 
@@ -104,7 +107,9 @@ export function papeletas(fila, maxReferidos) {
   if (!fila || fila.descalificada) return 0;
   const base = fila.en_discord ? 1 : 0;
   if (!base) return 0;
-  return base + Math.min(Number(fila.invitados_validos) || 0, maxReferidos);
+  const invitados = Math.min(Number(fila.invitados_validos) || 0, maxReferidos);
+  const racha = Math.min(Number(fila.racha_ganadas) || 0, RACHA_MAX_PAPELETAS);
+  return Math.min(base + invitados + racha, PAPELETAS_TOPE);
 }
 
 /**
@@ -117,8 +122,10 @@ export async function listaInscritos(env, where = '1=1', params = []) {
   const filas = await d1Select(
     env,
     `SELECT i.user_id, i.mc_nombre, i.premium, i.pais, i.codigo, i.invitado_por, i.ref_codigo, i.origen,
-            i.descalificada, i.motivo, i.created_at, u.username, u.avatar, u.en_discord, u.discord_comprobado_at
-     FROM inscripciones i JOIN users u ON u.id = i.user_id WHERE ${where} ORDER BY i.created_at`,
+            i.descalificada, i.motivo, i.created_at, u.username, u.avatar, u.en_discord, u.discord_comprobado_at,
+            COALESCE(r.ganadas, 0) AS racha_ganadas
+     FROM inscripciones i JOIN users u ON u.id = i.user_id LEFT JOIN racha r ON r.user_id = i.user_id
+     WHERE ${where} ORDER BY i.created_at`,
     params
   );
   if (!filas.length) return [];
@@ -190,6 +197,7 @@ export async function miInscripcion(env, userId, a) {
     descalificada: !!yo.descalificada,
     papeletas: papeletas(yo, a.maxReferidos),
     invitados_validos: yo.invitados_validos,
+    racha_papeletas: Number(yo.racha_ganadas) || 0,
     invitados: invitados.map((x) => ({ nombre: x.mc_nombre, valido: !x.descalificada && x.en_discord === 1, fecha: x.created_at })),
   };
 }

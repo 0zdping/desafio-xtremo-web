@@ -25,6 +25,10 @@
 <link rel="preload" href="/assets/escenas/atardecer.webp" as="image" imagesrcset="/assets/escenas/atardecer-s.webp 1100w, /assets/escenas/atardecer.webp 1920w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/vivo.css">
+<script src="/js/momento.js"></script>
+<script src="/js/vendor/purify.min.js"></script>
+<script src="/js/tt.js"></script>
 <link rel="stylesheet" href="/css/content.css">
 <link rel="stylesheet" href="/css/promo.css">
 <link rel="stylesheet" href="/css/juego.css">
@@ -76,7 +80,13 @@
         <img class="hero-scene is-on" src="/assets/escenas/atardecer.webp" srcset="/assets/escenas/atardecer-s.webp 1100w, /assets/escenas/atardecer.webp 1920w" sizes="100vw" alt="" width="1920" height="1079" decoding="async" fetchpriority="high">
         <img class="hero-scene" data-src="/assets/escenas/isla.webp" data-srcset="/assets/escenas/isla-s.webp 1400w, /assets/escenas/isla.webp 2560w" sizes="100vw" alt="" width="2560" height="1080" decoding="async">
       </div>
+      <canvas class="mundo" id="mundo" aria-label="El lobby del servidor en 3D, con el cielo de Madrid en este momento. Arrastra para girarlo." role="img"></canvas>
       <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="mundo-hud" id="mundo-hud" aria-live="off">
+        <span class="fila"><span class="punto"></span><span><b>El lobby del servidor</b>, bloque a bloque</span></span>
+        <span class="fila" id="mundo-hora">Madrid</span>
+        <span class="fila pista">Arrastra para girarlo</span>
+      </div>
 
       <div class="hero-content container">
         <p class="eyebrow hero-eyebrow">Evento de Minecraft por equipos · Segunda edición</p>
@@ -115,6 +125,18 @@
       <div class="ticker-track"><span>Sin bloques vanilla</span><i></i><span>Sin minería</span><i></i><span>Sin mesa de crafteo</span><i></i><span>Talas, picas y recolectas</span><i></i><span>Bases pieza a pieza</span><i></i><span>Clanes de hasta 6</span><i></i><span>Tu cuerpo se queda con tu botín</span><i></i><span>Contratos diarios</span><i></i><span>Casino en el mundo</span><i></i></div>
     </div>
   </div>
+
+  <!-- ============ racha diaria ============ -->
+  <section class="racha-seccion" id="racha" data-promo hidden aria-labelledby="racha-titulo">
+    <div class="container">
+      <div>
+        <p class="eyebrow">Cada día cuenta</p>
+        <h2 id="racha-titulo">Vuelve cada día y suma <span class="accent">papeletas.</span></h2>
+        <p class="section-sub">Entra en la web, pulsa «Reclamar el día» y tu racha crece. Cada 7 días seguidos ganas una papeleta para el sorteo de la apertura, hasta 5. Si un día no puedes, tienes un perdón por semana.</p>
+      </div>
+      <div id="racha-root"></div>
+    </div>
+  </section>
 
   <!-- ============ 00 · en 30 segundos (pinned) ============ -->
   <section class="loop" id="en-30-segundos" data-chapter="0" data-scene="pin" data-achievement="Despierto en la isla" aria-labelledby="loop-title">
@@ -612,9 +634,11 @@
 </footer>
 
 <script src="/js/site.js"></script>
+<script src="/js/racha.js"></script>
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
 <script src="/js/posts.js"></script>
+<script src="/js/mundo/mundo.js"></script>
 <script src="/js/home.js"></script>
 </body>
 </html>

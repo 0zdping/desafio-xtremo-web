@@ -2,9 +2,10 @@
 #
 # CSP: solo se carga código de este dominio. Desde Seguridad 3.0 las fuentes (fonts/), marked,
 # DOMPurify y Quill (js/vendor/) se sirven desde aquí: ni Google Fonts ni cdnjs ven a quién visita
-# la web, y un CDN comprometido no puede meter código. style-src sigue con 'unsafe-inline' porque
-# los colores de rangos y avatares van como style="..." con valores #RRGGBB validados; la Web 3.0
-# lo quitará. img-src: avatares de Discord, renders de skins, miniaturas de YouTube y el bucket MEDIA.
+# la web, y un CDN comprometido no puede meter código. Web 3.0 (2026-12-20): ninguna hoja de estilos
+# ni <style> que no sea de aquí (style-src 'self'); solo se permiten atributos style="..." (colores
+# de rangos, variables CSS), que no pueden cargar nada fuera de img-src. Trusted Types: todo el HTML
+# que se mete desde JS pasa por DOMPurify (js/tt.js) y los scripts solo vienen de /js/. img-src: avatares de Discord, renders de skins, miniaturas de YouTube y el bucket MEDIA.
 # form-action permite discord.com porque el login es un formulario/redirección a Discord.
 #
 # COOP aísla la ventana de cualquier otra que la abra (sin window.opener entre sitios).
@@ -21,7 +22,7 @@
   X-Permitted-Cross-Domain-Policies: none
   Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), publickey-credentials-get=(self), publickey-credentials-create=(self)
   Strict-Transport-Security: max-age=63072000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default dompurify
 
 /*.html
   Cache-Control: no-cache, must-revalidate
@@ -39,18 +40,37 @@
 # directo). Se quita la CSP general (frame-src 'none') y se pone esta, igual salvo esas dos cosas.
 /tv
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default dompurify
 
 /tv.html
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default dompurify
 
 # DX TV vive en /launcher#tv desde la Web 2.0: esta página necesita la misma CSP que /tv
 # (antes no la tenía y el navegador bloqueaba el reproductor y el chat de Twitch).
 /launcher
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default dompurify
 
 /launcher.html
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://player.twitch.tv; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src https://player.twitch.tv https://www.twitch.tv https://embed.twitch.tv; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default dompurify
+
+# Panel y Dev Zone: hasta la fase 3 (panel nuevo) siguen con la CSP anterior: sus plantillas meten
+# style="..." y <style> de Quill, y aún no pasan por Trusted Types.
+/admin
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src 'none'; upgrade-insecure-requests
+
+/admin.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src 'none'; upgrade-insecure-requests
+
+/devzone
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src 'none'; upgrade-insecure-requests
+
+/devzone.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://cdn.discordapp.com https://vzge.me https://visage.surgeplay.com https://media.desafioxtremo.site; media-src 'self' https://media.desafioxtremo.site; connect-src 'self' https://media.desafioxtremo.site; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; frame-src 'none'; upgrade-insecure-requests
+

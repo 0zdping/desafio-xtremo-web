@@ -21,12 +21,15 @@
 <link rel="stylesheet" href="/css/fuentes.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/vivo.css">
+<script src="/js/momento.js"></script>
+<script src="/js/vendor/purify.min.js"></script>
+<script src="/js/tt.js"></script>
 <link rel="stylesheet" href="/css/content.css">
 <link rel="stylesheet" href="/css/promo.css">
 <link rel="stylesheet" href="/css/juego.css">
 <link rel="stylesheet" href="/css/paginas.css">
 <script src="/js/vendor/marked.min.js" defer></script>
-<script src="/js/vendor/purify.min.js" defer></script>
 </head>
 <body class="page-inscripcion">
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -108,8 +111,10 @@
         <div class="ins-papeletas">
           <div class="card"><b class="pixel-font">+1</b><p>por inscribirte estando en nuestro Discord.</p></div>
           <div class="card"><b class="pixel-font">+1</b><p>por cada amigo que se inscriba con tu enlace y entre al Discord, hasta <span id="so-max">10</span>.</p></div>
+          <div class="card"><b class="pixel-font">+1</b><p>por cada 7 días seguidos de racha reclamando tu día en la web, hasta 5. Máximo 15 papeletas en total.</p></div>
           <div class="card"><b class="pixel-font"><img class="px" src="/assets/juego/items/moneda.png" alt="" width="34" height="34"></b><p>El sorteo se hace cuando lleguemos a la meta de inscritos que ves arriba.</p></div>
         </div>
+        <div class="ins-racha" id="racha"><div id="racha-root"></div></div>
         <details class="ins-bases">
           <summary>Leer las bases completas del sorteo</summary>
           <div id="sorteo-root" data-solo="bases"><p class="pg-nota">Cargando…</p></div>
@@ -164,6 +169,7 @@
 </footer>
 
 <script src="/js/site.js"></script>
+<script src="/js/racha.js"></script>
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
 <script src="/js/inscripcion.js"></script>

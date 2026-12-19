@@ -331,6 +331,50 @@
       .catch(() => {});
   })();
 
+  /* ---------------- Mundo vivo: el lobby real en 3D con el cielo de Madrid ---------------- */
+  (function () {
+    const lienzo = $('mundo');
+    const hero = $('inicio');
+    if (!lienzo || !hero || !window.DXMundo) return;
+    const ahorro = navigator.connection && navigator.connection.saveData;
+    if (ahorro) return; // con ahorro de datos se queda la imagen fija
+    const hora = $('mundo-hora');
+    const reloj = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+    const NOMBRES = { noche: 'de noche', alba: 'amaneciendo', dia: 'de día', ocaso: 'atardeciendo' };
+    function luna(f) {
+      if (f < 0.03 || f > 0.97) return 'luna nueva';
+      if (Math.abs(f - 0.5) < 0.03) return 'luna llena';
+      return f < 0.5 ? 'luna creciente' : 'luna menguante';
+    }
+    let fase = 0;
+    function pintarHora() {
+      if (!hora || !window.DXCielo) return;
+      const ahora = new Date();
+      const m = DXCielo.momento(ahora);
+      hora.textContent = `${reloj.format(ahora)} en Madrid · ${NOMBRES[m]}${m === 'noche' ? ' · ' + luna(fase) : ''}`;
+    }
+    const arrancar = () => DXMundo.montar(lienzo, {
+      alCambiar: (e) => { fase = e.luna; pintarHora(); },
+      // En pantallas anchas la isla va a la derecha del texto; en móvil, debajo.
+      lente: (asp) => (asp > 1.25 ? [0.36, -0.02] : [0, -0.42]),
+    }).then(() => {
+      hero.classList.add('mundo-listo');
+      pintarHora();
+      setInterval(pintarHora, 20000);
+    }).catch(() => { /* sin WebGL2: se queda la imagen fija */ });
+    // Se carga cuando el navegador está libre, para no competir con el primer pintado.
+    if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 1500 });
+    else setTimeout(arrancar, 400);
+  })();
+
+  /* ---------------- racha diaria ---------------- */
+  DX.promo.then((p) => {
+    const sec = $('racha');
+    if (!p || !p.publica || !sec || !window.DXRacha) return;
+    sec.hidden = false;
+    DXRacha.montar($('racha-root'));
+  });
+
   /* ---------------- campaña de apertura (si el panel la hizo pública) y último vídeo ---------------- */
   (function () {
     const esc = DX.escapeHtml;
