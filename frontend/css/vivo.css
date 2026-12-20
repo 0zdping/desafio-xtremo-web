@@ -66,13 +66,9 @@
 }
 .hero.mundo-listo .mundo-hud{opacity:1;transform:none;}
 .mundo-hud .fila{white-space:nowrap;display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;background:rgba(5,9,10,.55);border:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:max-content;max-width:100%;}
-.mundo-hud .punto{width:7px;height:7px;border-radius:50%;background:var(--hora);box-shadow:0 0 10px var(--hora);flex:none;}
-.mundo-hud b{color:#fff;font-weight:600;}
-.mundo-hud .pista{opacity:.75;}
 @media (max-width:700px){
   .mundo-hud{font-size:10.5px;top:auto;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;max-width:92vw;}
   .hero.mundo-listo .mundo-hud{transform:translateX(-50%);}
-  .mundo-hud .fila:first-child,.mundo-hud .pista{display:none;}
 }
 
 /* ---------- racha diaria ---------- */
@@ -159,3 +155,11 @@
       linear-gradient(180deg, rgba(5,8,10,.35) 0%, transparent 20%, transparent 70%, rgba(9,12,12,.95) 100%);
   }
 }
+
+/* Botón «Ver la puesta de sol» del lobby en 3D */
+.mundo-hud .mundo-boton{pointer-events:auto;cursor:pointer;font:inherit;color:#ffe2b8;border-color:rgba(255,170,90,.45);background:linear-gradient(90deg,rgba(60,24,10,.7),rgba(20,10,30,.6));transition:border-color .2s,box-shadow .2s,transform .2s;}
+.mundo-hud .mundo-boton:hover{border-color:rgba(255,190,110,.85);box-shadow:0 0 24px rgba(255,130,60,.35);transform:translateY(-1px);}
+.mundo-hud .mundo-boton:focus-visible{outline:2px solid #ffb36b;outline-offset:2px;}
+.mundo-hud .mundo-boton[aria-pressed="true"]{color:#cfe8ff;border-color:rgba(140,180,255,.5);background:rgba(8,14,30,.65);}
+.mundo-hud .sol-mini{width:9px;height:9px;background:#ffb347;box-shadow:0 0 10px #ff8a3c;flex:none;}
+.mundo-hud .mundo-boton[aria-pressed="true"] .sol-mini{background:#cfe0ff;box-shadow:0 0 8px #9ab8ff;}

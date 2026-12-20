@@ -80,12 +80,10 @@
         <img class="hero-scene is-on" src="/assets/escenas/atardecer.webp" srcset="/assets/escenas/atardecer-s.webp 1100w, /assets/escenas/atardecer.webp 1920w" sizes="100vw" alt="" width="1920" height="1079" decoding="async" fetchpriority="high">
         <img class="hero-scene" data-src="/assets/escenas/isla.webp" data-srcset="/assets/escenas/isla-s.webp 1400w, /assets/escenas/isla.webp 2560w" sizes="100vw" alt="" width="2560" height="1080" decoding="async">
       </div>
-      <canvas class="mundo" id="mundo" aria-label="El lobby del servidor en 3D, con el cielo de Madrid en este momento. Arrastra para girarlo." role="img"></canvas>
+      <canvas class="mundo" id="mundo" aria-label="El lobby del servidor en 3D. Se puede girar arrastrando." role="img"></canvas>
       <div class="hero-vignette" aria-hidden="true"></div>
-      <div class="mundo-hud" id="mundo-hud" aria-live="off">
-        <span class="fila"><span class="punto"></span><span><b>El lobby del servidor</b>, bloque a bloque</span></span>
-        <span class="fila" id="mundo-hora">Madrid</span>
-        <span class="fila pista">Arrastra para girarlo</span>
+      <div class="mundo-hud" id="mundo-hud">
+        <button type="button" class="fila mundo-boton" id="mundo-atardecer" aria-pressed="false" hidden><span class="sol-mini" aria-hidden="true"></span><span>Puesta de sol</span></button>
       </div>
 
       <div class="hero-content container">

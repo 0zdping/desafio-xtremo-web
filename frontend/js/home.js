@@ -338,29 +338,30 @@
     if (!lienzo || !hero || !window.DXMundo) return;
     const ahorro = navigator.connection && navigator.connection.saveData;
     if (ahorro) return; // con ahorro de datos se queda la imagen fija
-    const hora = $('mundo-hora');
-    const reloj = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
-    const NOMBRES = { noche: 'de noche', alba: 'amaneciendo', dia: 'de día', ocaso: 'atardeciendo' };
-    function luna(f) {
-      if (f < 0.03 || f > 0.97) return 'luna nueva';
-      if (Math.abs(f - 0.5) < 0.03) return 'luna llena';
-      return f < 0.5 ? 'luna creciente' : 'luna menguante';
-    }
-    let fase = 0;
-    function pintarHora() {
-      if (!hora || !window.DXCielo) return;
-      const ahora = new Date();
-      const m = DXCielo.momento(ahora);
-      hora.textContent = `${reloj.format(ahora)} en Madrid · ${NOMBRES[m]}${m === 'noche' ? ' · ' + luna(fase) : ''}`;
-    }
+    let motor = null;
+    const boton = $('mundo-atardecer');
+    const momentoReal = () => (window.DXCielo ? DXCielo.momento(new Date()) : 'dia');
+    if (boton) boton.addEventListener('click', () => {
+      if (!motor) return;
+      if (motor.simulando() || boton.getAttribute('aria-pressed') === 'true') {
+        motor.volverAhora();
+        boton.setAttribute('aria-pressed', 'false');
+        boton.lastChild.textContent = 'Puesta de sol';
+        document.documentElement.dataset.momento = momentoReal();
+      } else {
+        motor.verAtardecer();
+        boton.setAttribute('aria-pressed', 'true');
+        boton.lastChild.textContent = 'Volver';
+        document.documentElement.dataset.momento = 'ocaso';
+      }
+    });
     const arrancar = () => DXMundo.montar(lienzo, {
-      alCambiar: (e) => { fase = e.luna; pintarHora(); },
       // En pantallas anchas la isla va a la derecha del texto; en móvil, debajo.
       lente: (asp) => (asp > 1.25 ? [0.36, -0.02] : [0, -0.42]),
-    }).then(() => {
+    }).then((m) => {
+      motor = m;
+      if (boton) boton.hidden = false;
       hero.classList.add('mundo-listo');
-      pintarHora();
-      setInterval(pintarHora, 20000);
     }).catch(() => { /* sin WebGL2: se queda la imagen fija */ });
     // Se carga cuando el navegador está libre, para no competir con el primer pintado.
     if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 1500 });
