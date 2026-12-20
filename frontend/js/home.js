@@ -335,7 +335,7 @@
   (function () {
     const lienzo = $('mundo');
     const hero = $('inicio');
-    if (!lienzo || !hero || !window.DXMundo) return;
+    if (!lienzo || !hero || !window.DXMundo) { document.documentElement.classList.remove('mundo-previsto'); return; }
     const ahorro = navigator.connection && navigator.connection.saveData;
     if (ahorro) return; // con ahorro de datos se queda la imagen fija
     let motor = null;
@@ -362,7 +362,7 @@
       motor = m;
       if (boton) boton.hidden = false;
       hero.classList.add('mundo-listo');
-    }).catch(() => { /* sin WebGL2: se queda la imagen fija */ });
+    }).catch(() => { document.documentElement.classList.remove('mundo-previsto'); /* sin WebGL2: vuelve la imagen fija */ });
     // Se carga cuando el navegador está libre, para no competir con el primer pintado.
     if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 1500 });
     else setTimeout(arrancar, 400);

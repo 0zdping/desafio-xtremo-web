@@ -47,15 +47,15 @@
 }
 .mundo.arrastrando{cursor:grabbing;}
 .hero.mundo-listo .mundo{opacity:1;}
-.hero.mundo-listo .hero-scene{opacity:0 !important;animation:none;}
-.hero.mundo-listo .hero-scenes{transform:none;}
-.hero.mundo-listo .hero-vignette{
+:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-scene{opacity:0 !important;animation:none;}
+:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-scenes{transform:none;}
+:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-vignette{
   background:
     radial-gradient(ellipse 70% 55% at 50% 42%, transparent 35%, rgba(5,8,10,.55) 100%),
     linear-gradient(180deg, rgba(5,8,10,.45) 0%, transparent 22%, transparent 55%, rgba(9,12,12,.92) 100%);
 }
-.hero.mundo-listo .hero-content{pointer-events:none;}
-.hero.mundo-listo .hero-content a,.hero.mundo-listo .hero-content button{pointer-events:auto;}
+:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-content{pointer-events:none;}
+:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-content a,:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-content button{pointer-events:auto;}
 
 /* HUD del mundo: dato real, hora real */
 .mundo-hud{
@@ -142,14 +142,14 @@
 
 /* Portada con el mundo: el texto a la izquierda y la isla a la derecha (en móvil, la isla abajo) */
 @media (min-aspect-ratio: 5/4) and (min-width: 900px){
-  .hero.mundo-listo .hero-content{align-items:flex-start;text-align:left;margin-right:auto;max-width:640px;margin-left:max(24px, calc((100vw - 1240px) / 2));padding:0;}
-  .hero.mundo-listo .hero-title{justify-content:flex-start;}
-  .hero.mundo-listo .hero-title img{width:min(560px, 44vw);}
-  .hero.mundo-listo .hero-actions,.hero.mundo-listo .hero-facts{justify-content:flex-start;}
-  .hero.mundo-listo .hero-lead{max-width:540px;}
-  .hero.mundo-listo .hero-facts{max-width:560px;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-content{align-items:flex-start;text-align:left;margin-right:auto;max-width:640px;margin-left:max(24px, calc((100vw - 1240px) / 2));padding:0;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-title{justify-content:flex-start;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-title img{width:min(560px, 44vw);}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-actions,:is(.hero.mundo-listo,.mundo-previsto .hero) .hero-facts{justify-content:flex-start;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-lead{max-width:540px;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-facts{max-width:560px;}
   .hero.mundo-listo .mundo-hud{left:auto;right:max(20px, env(safe-area-inset-right));align-items:flex-end;}
-  .hero.mundo-listo .hero-vignette{
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-vignette{
     background:
       linear-gradient(90deg, rgba(5,8,10,.82) 0%, rgba(5,8,10,.55) 32%, transparent 58%),
       linear-gradient(180deg, rgba(5,8,10,.35) 0%, transparent 20%, transparent 70%, rgba(9,12,12,.95) 100%);
@@ -163,3 +163,13 @@
 .mundo-hud .mundo-boton[aria-pressed="true"]{color:#cfe8ff;border-color:rgba(140,180,255,.5);background:rgba(8,14,30,.65);}
 .mundo-hud .sol-mini{width:9px;height:9px;background:#ffb347;box-shadow:0 0 10px #ff8a3c;flex:none;}
 .mundo-hud .mundo-boton[aria-pressed="true"] .sol-mini{background:#cfe0ff;box-shadow:0 0 8px #9ab8ff;}
+
+/* Portada: si el navegador va a pintar el mundo 3D (lo decide momento.js antes del primer
+   pintado), la portada nace ya con su disposición y un cielo del color de la hora; el mundo
+   entra encima con un fundido. La foto solo sale si no hay mundo. */
+.mundo-previsto .hero-scene{display:none}
+.mundo-previsto .hero-sticky{background:var(--cielo-espera,#0a1120)}
+:root[data-momento="noche"]{--cielo-espera:linear-gradient(180deg,#050a18 0%,#0b1530 55%,#14223f 100%)}
+:root[data-momento="alba"]{--cielo-espera:linear-gradient(180deg,#1b2140 0%,#5a4a6a 55%,#c98a74 100%)}
+:root[data-momento="dia"]{--cielo-espera:linear-gradient(180deg,#2f6fb8 0%,#5f9bd6 55%,#9cc6e8 100%)}
+:root[data-momento="ocaso"]{--cielo-espera:linear-gradient(180deg,#1a1838 0%,#6b3a52 50%,#e0824a 100%)}

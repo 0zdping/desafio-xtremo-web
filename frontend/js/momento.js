@@ -34,5 +34,9 @@
   }
   aplicar();
   setInterval(aplicar, 60000);
+  // La portada sabe desde el principio si va a haber mundo 3D (mismas condiciones que home.js),
+  // para no enseñar primero la portada vieja y saltar después a la nueva.
+  var ahorro = navigator.connection && navigator.connection.saveData;
+  if (!ahorro && typeof WebGL2RenderingContext !== 'undefined') document.documentElement.classList.add('mundo-previsto');
   window.DXCielo = { sol: sol, momento: momento };
 })();
