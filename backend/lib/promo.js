@@ -123,7 +123,8 @@ export async function listaInscritos(env, where = '1=1', params = []) {
     env,
     `SELECT i.user_id, i.mc_nombre, i.premium, i.pais, i.codigo, i.invitado_por, i.ref_codigo, i.origen,
             i.descalificada, i.motivo, i.created_at, u.username, u.avatar, u.en_discord, u.discord_comprobado_at,
-            COALESCE(r.ganadas, 0) AS racha_ganadas
+            COALESCE(r.ganadas, 0) AS racha_ganadas, r.actual AS racha_actual, r.mejor AS racha_mejor,
+            r.ultimo_dia AS racha_ultimo, r.perdon_semana AS racha_perdon, r.total_dias AS racha_dias
      FROM inscripciones i JOIN users u ON u.id = i.user_id LEFT JOIN racha r ON r.user_id = i.user_id
      WHERE ${where} ORDER BY i.created_at`,
     params

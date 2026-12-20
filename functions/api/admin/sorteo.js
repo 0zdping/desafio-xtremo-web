@@ -5,6 +5,7 @@ import { d1Run } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
 import { ajustes, listaInscritos, papeletas } from '../../../backend/lib/promo.js';
 import { registrar } from '../../../backend/lib/registro.js';
+import { estado as estadoRacha, hoyMadrid } from '../../../backend/lib/racha.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const guard = await requirePermission(request, env, 'sorteo.manage');
@@ -12,6 +13,7 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const a = await ajustes(env);
   const filas = await listaInscritos(env);
   const nombres = new Map(filas.map((f) => [f.user_id, f.mc_nombre]));
+  const hoy = hoyMadrid();
   const inscritos = filas.map((f) => ({
     user_id: f.user_id,
     username: f.username,
@@ -29,8 +31,14 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
     descalificada: !!f.descalificada,
     motivo: f.motivo,
     created_at: f.created_at,
+    racha: f.racha_ultimo
+      ? (() => {
+          const e = estadoRacha({ actual: f.racha_actual, mejor: f.racha_mejor, ultimo_dia: f.racha_ultimo, perdon_semana: f.racha_perdon, ganadas: f.racha_ganadas, total_dias: f.racha_dias }, hoy);
+          return { actual: e.actual, mejor: e.mejor, ganadas: e.ganadas, hoy: e.hoyHecho, dias: e.totalDias, ultimo: f.racha_ultimo };
+        })()
+      : null,
   }));
-  return jsonResponse({ inscritos, maxReferidos: a.maxReferidos, totalPapeletas: inscritos.reduce((s, x) => s + x.papeletas, 0) });
+  return jsonResponse({ inscritos, maxReferidos: a.maxReferidos, hoy, totalPapeletas: inscritos.reduce((s, x) => s + x.papeletas, 0) });
 });
 
 // DELETE /api/admin/sorteo  { confirmar: 'BORRAR' }  (promo.manage)

@@ -515,7 +515,7 @@
       const luzCol = deNoche ? atm.luz : atm.luz.map((v) => v * factorSol);
 
       const asp = canvas.width / canvas.height;
-      const dist0 = distancia * (asp < 1.2 ? 1.2 / asp : 1);
+      const dist0 = distancia * (asp < 1.2 ? 1.2 / asp : 1) * (opciones.zoom || 1);
       const ojo = [Math.sin(giro) * Math.cos(inclina) * dist0, Math.sin(inclina) * dist0, Math.cos(giro) * Math.cos(inclina) * dist0];
       const Pm = M.persp(0.62, asp, 2, dist0 * 4);
       const lente = opciones.lente ? opciones.lente(asp) : [0, 0];

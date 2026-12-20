@@ -88,6 +88,26 @@
      ===================================================================== */
   const ESCENAS = ['lobby', 'isla', 'atardecer', 'lobby2'];
   let countdownTimer = null;
+  // El lobby en 3D detrás del saludo del Resumen. Un solo lienzo y un solo motor para todo el
+  // panel: al volver al Resumen se reutiliza, y se para solo cuando no se ve.
+  let mundoPanel = null;
+  function montarMundo(hero) {
+    if (!window.DXMundo || (navigator.connection && navigator.connection.saveData)) return;
+    if (!mundoPanel) {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'hero-mundo';
+      canvas.setAttribute('aria-hidden', 'true');
+      mundoPanel = { canvas, listo: false };
+      hero.prepend(canvas);
+      DXMundo.montar(canvas, { giro: 2.2, zoom: 0.62, lente: (asp) => (asp > 1.6 ? [0.52, -0.02] : [0, -0.3]) })
+        .then(() => { mundoPanel.listo = true; canvas.closest('.hero')?.classList.add('con-mundo'); })
+        .catch(() => { canvas.remove(); });
+      return;
+    }
+    hero.prepend(mundoPanel.canvas);
+    if (mundoPanel.listo) hero.classList.add('con-mundo');
+  }
+
   async function renderOverview(view, alive) {
     const d = await api(`/api/admin/resumen?tz=${TZ}`);
     if (!alive()) return;
@@ -168,6 +188,7 @@
         ${d.uso && d.uso.some((u) => u.pct >= 50) ? `<section class="panel c-12"><div class="ph"><span class="ph-ico">${icon('gauge')}</span><h2>Cloudflare: lo más gastado hoy</h2><a class="btn btn-ghost btn-sm ph-r" href="#uso">Ver todo</a></div>${C.bars(d.uso.map((u) => ({ label: esc((RESOURCE_LABELS[u.k] || [u.k])[0]), value: Math.round(u.pct), color: u.pct >= 90 ? 'var(--danger)' : u.pct >= 70 ? 'var(--warn)' : 'var(--ok)' })), { fmt: (v) => v + '%', pct: false })}</section>` : ''}
       </div>`;
 
+    montarMundo(view.querySelector('.hero'));
     if (web) {
       C.area(view.querySelector('#ov-chart'), {
         labels: dias.map((x) => x.l),
@@ -980,13 +1001,18 @@
       ['todos', `Todos (${todos.length})`],
       ['papeletas', `Con papeletas (${todos.filter((x) => x.papeletas > 0).length})`],
       ['sindiscord', `Sin Discord (${validos.filter((x) => !x.en_discord).length})`],
+      ['racha', `Con racha (${validos.filter((x) => x.racha && x.racha.actual > 0).length})`],
       ['descalificados', `Descalificados (${todos.length - validos.length})`],
     ];
     const top = validos.slice().sort((a, b) => (b.invitados_validos || 0) - (a.invitados_validos || 0)).filter((x) => x.invitados_validos > 0).slice(0, 5);
+    const conRacha = validos.filter((x) => x.racha && x.racha.actual > 0);
+    const rachaHoy = validos.filter((x) => x.racha && x.racha.hoy).length;
+    const papRacha = validos.reduce((s, x) => s + ((x.racha && x.racha.ganadas) || 0), 0);
+    const topRacha = conRacha.slice().sort((a, b) => b.racha.actual - a.racha.actual).slice(0, 5);
     const dist = new Map();
     validos.forEach((x) => dist.set(Math.min(6, x.papeletas || 0), (dist.get(Math.min(6, x.papeletas || 0)) || 0) + 1));
     view.innerHTML = `
-      ${head('Sorteo', 'Inscritos y sus papeletas: 1 por estar en el Discord y +1 por cada invitado válido.', `
+      ${head('Sorteo', 'Inscritos y sus papeletas: 1 por estar en el Discord, +1 por cada invitado válido y +1 por cada 7 días de racha (como mucho 5), con un tope de 15 por persona.', `
         <a class="btn btn-accent btn-sm" href="/api/admin/sorteo/exportar?modo=papeletas" download>${icon('download')}Exportar papeletas</a>
         <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar" download>Exportar inscritos</a>
         <a class="btn btn-ghost btn-sm" href="/api/admin/sorteo/exportar?modo=todos" download>Exportar todo</a>`, 'board', 'Promoción')}
@@ -994,16 +1020,19 @@
         ${kpiBox('Inscritos válidos', to(validos.length), 'users', `${num(todos.length - validos.length)} descalificados`)}
         ${kpiBox('Papeletas en juego', to(data.totalPapeletas), 'star', validos.length ? `${(data.totalPapeletas / validos.length).toFixed(2)} por persona` : '')}
         ${kpiBox('Máx. invitados', to(data.maxReferidos), 'link', 'con papeleta por persona')}
+        ${kpiBox('Rachas activas', to(conRacha.length), 'flame', `${num(rachaHoy)} han entrado hoy · ${num(papRacha)} papeletas por racha`)}
       </div>
       <div class="grid-12">
-        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('star')}</span><h2>Quien más invita</h2></div>
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('star')}</span><h2>Quien más invita</h2></div>
           ${top.length ? `<div class="todo-list">${top.map((x, i) => `<div class="todo rank-${i + 1}"><span class="rank-n" style="background:none">${i + 1}</span><div><b>${esc(x.mc_nombre)}</b><small>${esc(x.username || '')}</small></div><span class="n">${num(x.invitados_validos)}</span></div>`).join('')}</div>` : '<p class="panel-sub">Nadie ha invitado todavía.</p>'}</section>
-        <section class="panel c-6"><div class="ph"><span class="ph-ico">${icon('poll')}</span><h2>Papeletas por persona</h2></div><div id="so-dist"></div></section>
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('flame')}</span><h2>Rachas más largas</h2></div>
+          ${topRacha.length ? `<div class="todo-list">${topRacha.map((x, i) => `<div class="todo rank-${i + 1}"><span class="rank-n">${i + 1}</span><div><b>${esc(x.mc_nombre)}</b><small>mejor: ${num(x.racha.mejor)} días${x.racha.hoy ? ' · hoy sí' : ''}</small></div><span class="n">${num(x.racha.actual)}</span></div>`).join('')}</div>` : '<p class="panel-sub">Nadie lleva racha todavía.</p>'}</section>
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('poll')}</span><h2>Papeletas por persona</h2></div><div id="so-dist"></div></section>
       </div>
       <div class="toolbar mt">${searchBox('so-q', 'Buscar por Discord, nick o código')}<div class="seg" id="so-f" role="group">${filtros
         .map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === sorteoFiltro}">${esc(l)}</button>`)
         .join('')}</div></div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Persona</th><th class="hide-sm">País</th><th>Discord</th><th class="hide-sm">Invitados</th><th>Papeletas</th><th class="hide-sm">Inscrito</th></tr></thead><tbody id="so-body"></tbody></table></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Persona</th><th class="hide-sm">País</th><th>Discord</th><th class="hide-sm">Invitados</th><th class="hide-sm">Racha</th><th>Papeletas</th><th class="hide-sm">Inscrito</th></tr></thead><tbody id="so-body"></tbody></table></div>
       ${can('promo.manage') ? `<section class="panel" style="margin-top:28px;border-color:rgba(255,93,93,.35)"><div class="ph"><span class="ph-ico" style="color:var(--danger)">${icon('trash')}</span><h2>Después del sorteo</h2></div><p class="panel-sub" style="margin-bottom:12px">El aviso de privacidad promete borrar las inscripciones como mucho 30 días después del sorteo. Exporta antes lo que necesites del ganador.</p><button class="btn btn-danger btn-sm" id="so-borrar">${icon('trash')}Borrar todas las inscripciones</button></section>` : ''}`;
     C.countUp(view);
     C.columns(view.querySelector('#so-dist'), Array.from({ length: 7 }, (_, i) => ({ label: i === 6 ? '6+' : String(i), value: dist.get(i) || 0 })), { height: 120, empty: 'Sin inscritos.' });
@@ -1014,6 +1043,7 @@
         if (sorteoFiltro === 'papeletas' && !x.papeletas) return false;
         if (sorteoFiltro === 'sindiscord' && (x.descalificada || x.en_discord)) return false;
         if (sorteoFiltro === 'descalificados' && !x.descalificada) return false;
+        if (sorteoFiltro === 'racha' && (x.descalificada || !x.racha || !x.racha.actual)) return false;
         return !q || norm(`${x.username} ${x.mc_nombre} ${x.codigo} ${x.user_id}`).includes(q);
       });
       body.innerHTML = lista.length
@@ -1024,10 +1054,11 @@
             <td class="hide-sm">${flag(x.pais)} ${esc(PAIS(x.pais))}</td>
             <td>${x.en_discord ? '<span class="badge badge-ok">Sí</span>' : x.en_discord === false ? '<span class="badge badge-warn">No</span>' : '<span class="muted">?</span>'}</td>
             <td class="hide-sm">${num(x.invitados_validos)}${x.invitados > x.invitados_validos ? `<small class="muted"> / ${num(x.invitados)}</small>` : ''}</td>
+            <td class="hide-sm">${x.racha && x.racha.actual ? `${num(x.racha.actual)} d${x.racha.hoy ? ' <span class="badge badge-ok">hoy</span>' : ''}` : '<span class="muted">·</span>'}</td>
             <td><b>${num(x.papeletas)}</b></td>
             <td class="muted hide-sm">${esc(DX.relTime(x.created_at))}</td></tr>`)
             .join('')
-        : emptyRow(6, 'No hay inscritos aquí.');
+        : emptyRow(7, 'No hay inscritos aquí.');
     };
     pintar();
     view.querySelector('#so-q').addEventListener('input', pintar);
@@ -1042,15 +1073,26 @@
       const tr = e.target.closest('tr[data-id]');
       const x = tr && todos.find((i) => i.user_id === tr.dataset.id);
       if (!x) return;
+      const r = x.racha || { actual: 0, mejor: 0, ganadas: 0, dias: 0 };
       drawer({
         title: `${x.mc_nombre} · ${x.username || x.user_id}`,
         subtitle: `Discord ID ${x.user_id} · código ${x.codigo}${x.invitado_por ? ` · invitado por ${x.invitado_por}` : ''}${x.origen ? ` · llegó por ${x.origen}` : ''}`,
         body: `
           <div class="facts"><div><small>Papeletas</small><b>${num(x.papeletas)}</b></div><div><small>Invitados válidos</small><b>${num(x.invitados_validos)} de ${num(x.invitados)}</b></div><div><small>País</small><b>${flag(x.pais)} ${esc(PAIS(x.pais))}</b></div><div><small>Cuenta</small><b>${x.premium ? 'Premium' : 'No premium'}</b></div></div>
           <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" name="desc" ${x.descalificada ? 'checked' : ''}>Descalificado del sorteo</label>
-          <div class="field"><label for="so-motivo">Motivo (lo ve el staff)</label><textarea id="so-motivo" name="motivo" maxlength="300" style="font-family:var(--f-body)" placeholder="Cuentas falsas, varias inscripciones...">${esc(x.motivo || '')}</textarea></div>`,
+          <div class="field"><label for="so-motivo">Motivo (lo ve el staff)</label><textarea id="so-motivo" name="motivo" maxlength="300" style="font-family:var(--f-body)" placeholder="Cuentas falsas, varias inscripciones...">${esc(x.motivo || '')}</textarea></div>
+          <h3 class="drawer-sec">Racha diaria</h3>
+          <div class="facts"><div><small>Racha</small><b>${num(r.actual)} días</b></div><div><small>Mejor racha</small><b>${num(r.mejor)} días</b></div><div><small>Papeletas por racha</small><b>${num(r.ganadas)} de 5</b></div><div><small>Días en total</small><b>${num(r.dias)}</b></div></div>
+          <p class="panel-sub">Corrígela solo si un fallo de la web le impidió entrar. Queda como si hubiera entrado ayer y el cambio se guarda en el registro con el motivo.</p>
+          <div class="form-row"><div class="field"><label for="so-ra">Días de racha</label><input id="so-ra" name="ra" type="number" min="0" max="3650" value="${r.actual}"></div>
+          <div class="field"><label for="so-rg">Papeletas por racha</label><input id="so-rg" name="rg" type="number" min="0" max="5" value="${r.ganadas}"></div></div>
+          <div class="field"><label for="so-rm">Motivo de la corrección</label><input id="so-rm" name="rm" maxlength="300" placeholder="Solo si cambias la racha"></div>`,
         async onSave(dr) {
+          const ra = Number(dr.form.elements.ra.value), rg = Number(dr.form.elements.rg.value);
+          const cambiaRacha = ra !== r.actual || rg !== r.ganadas;
+          if (cambiaRacha && dr.form.elements.rm.value.trim().length < 4) throw new Error('Escribe el motivo de la corrección de la racha.');
           await api(`/api/admin/sorteo/${encodeURIComponent(x.user_id)}`, { method: 'PATCH', body: { descalificada: dr.form.elements.desc.checked, motivo: dr.form.elements.motivo.value } });
+          if (cambiaRacha) await api('/api/admin/racha', { method: 'POST', body: { userId: x.user_id, actual: ra, ganadas: rg, motivo: dr.form.elements.rm.value } });
           DX.toast('Guardado.');
           app.rerender();
         },

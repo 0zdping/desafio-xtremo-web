@@ -51,7 +51,11 @@ Resumen de cómo está protegida la web y por qué. Si cambias algo de esto, act
   atributos `style="..."` con `style-src-attr`) y Trusted Types (`require-trusted-types-for 'script'`).
   `js/tt.js` crea la política por defecto: todo el HTML que se mete desde JS pasa por DOMPurify y los
   scripts y workers solo pueden venir de `/js/` (más el reproductor de Twitch en DX TV).
-  El panel y Dev Zone siguen con la CSP anterior hasta su fase (sus plantillas usan `<style>` de Quill).
+  Las filas de tabla y las piezas de SVG sueltas se envuelven en su contenedor antes de limpiarlas
+  (si no, DOMPurify las descartaba en silencio).
+- Panel 3.0 (2026-12-20): el panel y Dev Zone tienen ya la misma CSP estricta y Trusted Types que la web
+  pública. Allí (`<html data-panel>`) la política no aplica la protección de DOMPurify contra el
+  "clobbering", porque sus formularios usan nombres como `name="title"`; el HTML lo genera el panel.
 
 ## Racha diaria (Web 3.0)
 - `POST /api/racha` con sesión + CSRF, límite de 6 por minuto, una escritura al día por persona.
@@ -61,7 +65,7 @@ Resumen de cómo está protegida la web y por qué. Si cambias algo de esto, act
   reclamando a la vez no suman dos días.
 
 ## Pendiente (decisiones del organizador o fases siguientes)
-- Quitar `'unsafe-inline'` de `style-src` y Trusted Types también en el panel y Dev Zone (fase 3).
+- Quitar también `style-src-attr 'unsafe-inline'` (hay unos 150 `style="..."` en las plantillas del panel).
 - HSTS `preload`: difícil de deshacer, afecta a todos los subdominios. Sin activar a propósito.
 - Device Bound Session Credentials (Chrome 146+ en Windows): atar la cookie al TPM del equipo.
 - Endurecer el launcher (fuses de Electron, permisos) en su fase.

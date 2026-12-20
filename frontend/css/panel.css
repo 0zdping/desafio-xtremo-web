@@ -251,7 +251,7 @@ button.chip:hover{color:var(--text);border-color:rgba(255,255,255,.18);}
 .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 35%;transform:scale(1.04);animation:heroDrift 30s ease-in-out infinite alternate;}
 @keyframes heroDrift{to{transform:scale(1.1) translate(-1.5%, -1%);}}
 .hero::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg, rgba(7,10,10,.94) 0%, rgba(7,10,10,.72) 45%, rgba(7,10,10,.25) 100%), linear-gradient(0deg, rgba(7,10,10,.85), transparent 60%);}
-.hero > *:not(.hero-bg){position:relative;z-index:2;}
+.hero > *:not(.hero-bg):not(.hero-mundo){position:relative;z-index:2;}
 .hero-date{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-strong);}
 .hero h1{font-size:clamp(28px,3.4vw,42px);letter-spacing:-.04em;margin:8px 0 6px;}
 .hero p{color:var(--text-soft);font-size:14.5px;max-width:560px;}
@@ -440,3 +440,17 @@ a.todo:hover{border-color:var(--accent-border);background:rgba(55,214,180,.05);t
   .ph .ph-r.chips{margin-left:0;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;}
   .ph .ph-r.chips > *{flex-shrink:0;}
 }
+
+/* Resumen: el lobby en 3D detrás del saludo (Web 3.0) */
+.hero-mundo{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.4s var(--ease, ease);cursor:grab;touch-action:pan-y;}
+.hero-mundo.arrastrando{cursor:grabbing;}
+.hero.con-mundo .hero-mundo{opacity:1;}
+.hero.con-mundo .hero-bg{opacity:0;transition:opacity 1.4s;}
+.hero.con-mundo::before{pointer-events:none;background:linear-gradient(90deg, rgba(7,10,10,.92) 0%, rgba(7,10,10,.6) 38%, rgba(7,10,10,0) 62%), linear-gradient(0deg, rgba(7,10,10,.7), transparent 45%);}
+.hero.con-mundo > *:not(.hero-bg):not(.hero-mundo){pointer-events:none;}
+.hero.con-mundo a,.hero.con-mundo button{pointer-events:auto;}
+.hero{min-height:260px;}
+@media (max-width: 760px){ .hero.con-mundo::before{background:linear-gradient(0deg, rgba(7,10,10,.95) 30%, rgba(7,10,10,.35) 75%, rgba(7,10,10,.1));} }
+.drawer-sec{font-family:var(--f-display);font-size:15px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--border);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:560px){.form-row{grid-template-columns:1fr;}}
