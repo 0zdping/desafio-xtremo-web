@@ -2,6 +2,14 @@
   "actualizado": "2026-12-22",
   "launcher": [
     {
+      "version": "2.2.1",
+      "fecha": "2026-12-22",
+      "titulo": "Pequeños retoques",
+      "puntos": [
+        "Textos del registro de cambios revisados."
+      ]
+    },
+    {
       "version": "2.2.0",
       "fecha": "2026-12-22",
       "titulo": "Más cómodo en cualquier tamaño de ventana",
