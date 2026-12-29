@@ -7,6 +7,7 @@ import { d1First, d1Select } from '../../../backend/lib/db.js';
 import { cachedPublicJson } from '../../../backend/lib/edgeCache.js';
 import { NOMBRE_MC } from '../../../backend/lib/launcher.js';
 import { capasDe } from '../../../backend/lib/capas.js';
+import { paseDeNombre } from '../../../backend/lib/pases.js';
 
 const COLUMNAS = `j.nombre, j.uuid, j.primera_vez, j.ultima_vez, j.minutos, j.clan_siglas, j.clan_nombre,
   (SELECT COUNT(*) + 1 FROM jugadores o WHERE o.minutos > j.minutos AND o.ultima_vez IS NOT NULL) AS puesto`;
@@ -80,6 +81,7 @@ export const onRequestGet = withQuotaHandling(async (context) => {
       primeraVez: j.primera_vez, ultimaVez: j.ultima_vez, minutos: j.minutos, puesto: j.minutos > 0 ? j.puesto : null,
       clan: j.clan_siglas ? { siglas: j.clan_siglas, nombre: j.clan_nombre } : null,
       conectado,
+      pase: await paseDeNombre(context.env, j.nombre).catch(() => null),
       capas,
       aspecto,
     };

@@ -14,6 +14,10 @@
 import { checkQuota, addUsage } from './quota.js';
 import { d1Select } from './db.js';
 
+/** Quién puede jugar desde el launcher. Cualquier otra cosa en la tabla vale como 'staff'. */
+export const ACCESOS = ['staff', 'pase', 'todos'];
+export const accesoRed = (v) => (ACCESOS.includes(v) ? v : 'staff');
+
 export const ESTADO_RED_KEY = 'estado/red.json';
 
 /** Escribe estado/red.json. Nunca lanza: si falla, el launcher usa la API de respaldo. */
@@ -38,7 +42,7 @@ export async function publicarEstadoRed(env) {
       online: fresco ? { disponible: true, total, servidores, actualizado: online.updated_at } : { disponible: false, total: 0, servidores: {} },
       servidor: {
         desafio: d ? d.valor : 'desconocido', actualizado: d ? d.updated_at : null,
-        acceso: (fila('acceso') || {}).valor === 'todos' ? 'todos' : 'staff',
+        acceso: accesoRed((fila('acceso') || {}).valor),
         previsto: (fila('previsto') || {}).valor || '',
       },
     };

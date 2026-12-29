@@ -64,7 +64,7 @@
           <div class="jg-skin-pie" id="jg-skin-pie" hidden></div>
         </div>
         <div>
-          <p class="jg-nombre">${esc(d.nombre)}</p>
+          <p class="jg-nombre${d.pase === 'plus' ? ' oro' : ''}">${esc(d.nombre)}${d.pase ? ` <img class="jg-pase" src="/assets/tienda/et/${d.pase === 'plus' ? 'xtremo_mas' : 'pase'}.png" alt="${d.pase === 'plus' ? 'Pase Xtremo+' : 'Pase Xtremo'}">` : ''}</p>
           ${estado}
           <ul class="jg-datos">
             <li><small>Tiempo jugado</small><b>${esc(horas(d.minutos))}</b></li>

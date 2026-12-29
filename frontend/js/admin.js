@@ -1294,13 +1294,42 @@
      TIENDA
      ===================================================================== */
   async function renderTienda(view, alive) {
-    const data = await api('/api/admin/tienda');
+    const [data, conf, com] = await Promise.all([api('/api/admin/tienda'), api('/api/admin/tienda/ajustes'), api('/api/admin/tienda/compras')]);
     if (!alive()) return;
     const lista = data.productos || [];
+    const compras = com.compras || [];
+    const activas = compras.filter((c) => c.estado === 'activa');
+    const cobrado = activas.filter((c) => c.origen === 'tebex').reduce((n, c) => n + (c.importe_centimos || 0), 0);
+    const euros = (c) => (c / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+    const PASE = { xtremo: 'Pase Xtremo', plus: 'Pase Xtremo+', mejora: 'Mejora a Xtremo+' };
+    const EST = { activa: ['Activo', 'badge-ok'], reembolsada: ['Reembolsado', 'badge-warn'], disputa: ['En disputa', 'badge-danger'], retirada: ['Retirado', ''] };
+    const a = conf.ajustes, sec = conf.secretos;
+    const paso = (ok, t, d) => `<div class="todo"><span class="rank-n" style="color:var(${ok ? '--accent' : '--warn'})">${icon(ok ? 'check' : 'clock')}</span><div><b>${t}</b><small>${d}</small></div><span class="badge ${ok ? 'badge-ok' : 'badge-warn'}" style="margin-left:auto">${ok ? 'Listo' : 'Falta'}</span></div>`;
+    const campo = (k, l, ph) => `<div class="field"><label for="tc-${k}">${l}</label><input id="tc-${k}" name="${k}" type="text" autocomplete="off" value="${esc(a[k] || '')}" placeholder="${ph}"></div>`;
     const precio = (p) => (p.precio_centimos == null ? 'Sin precio' : (p.precio_centimos / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }));
     view.innerHTML = `
-      ${head('Tienda', 'Preparada para cuando se decidan los cosméticos. Todavía no hay pagos: los productos visibles solo se enseñan en /tienda (sin enlace en el menú).', `<button class="btn btn-accent btn-sm" id="ti-nuevo">${icon('plus')}Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`, 'scroll', 'Promoción')}
-      <div class="kpis">${kpiBox('Productos', to(lista.length), 'cube', '')}${kpiBox('Visibles', to(lista.filter((p) => p.visible).length), 'eye', '')}${kpiBox('Con precio', to(lista.filter((p) => p.precio_centimos != null).length), 'star', '')}</div>
+      ${head('Tienda', 'Los pases y sus compras. Se cobra en Tebex; aquí se ve quién los tiene y se dan o retiran a mano.', `<button class="btn btn-accent btn-sm" id="ti-dar">${icon('plus')}Dar un pase</button><button class="btn btn-ghost btn-sm" id="ti-nuevo">Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`, 'scroll', 'Promoción')}
+      ${com.falta_migracion ? '<div class="empty-state">Falta aplicar la migración 0027_pases.sql en D1: hasta entonces la tienda sale en «Muy pronto».</div>' : ''}
+      <div class="kpis">${kpiBox('Pases activos', to(activas.filter((c) => c.pase !== 'mejora').length), 'scroll', '')}${kpiBox('Con Xtremo+', to(new Set(activas.filter((c) => c.pase !== 'xtremo').map((c) => c.nombre.toLowerCase())).size), 'star', '')}${kpiBox('Cobrado', `<span>${esc(euros(cobrado))}</span>`, 'chart', 'Antes de comisiones, sin contar reembolsos')}</div>
+      <div class="grid-12">
+        <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('shield')}</span><h2>Puesta en marcha</h2></div><div class="todo-list">
+          ${paso(!com.falta_migracion, 'Base de datos', 'Migración 0027')}
+          ${paso(sec.TEBEX_PRIVADA && a.token_publico, 'Claves de Tebex', 'Token público aquí y TEBEX_PRIVADA en Cloudflare')}
+          ${paso(sec.TEBEX_WEBHOOK_SECRETO, 'Avisos de compra', 'TEBEX_WEBHOOK_SECRETO en Cloudflare')}
+          ${paso(a.paquete_xtremo && a.paquete_plus && a.paquete_mejora, 'Paquetes', 'Los tres ids de Tebex')}
+          ${paso(sec.DISCORD_BOT_TOKEN && a.rol_xtremo && a.rol_plus, 'Roles de Discord', 'DISCORD_BOT_TOKEN en Cloudflare y los dos roles')}
+          ${paso(conf.lista, 'Tienda abierta', conf.lista ? 'Ya se puede comprar' : 'Se vende cuando esté todo y la abras')}
+        </div></section>
+        <section class="panel c-8"><div class="ph"><span class="ph-ico">${icon('scroll')}</span><h2>Ajustes</h2></div><form id="ti-conf">
+          ${campo('token_publico', 'Token público de Tebex', 'xxxx-xxxxxxxx')}
+          <div class="field-row-2">${campo('paquete_xtremo', 'Paquete del Pase Xtremo', '1234567')}${campo('paquete_plus', 'Paquete del Pase Xtremo+', '1234567')}</div>
+          <div class="field-row-2">${campo('paquete_mejora', 'Paquete de la mejora a Xtremo+', '1234567')}${campo('rol_xtremo', 'Rol de Discord del Pase Xtremo', '1234567890123456789')}</div>
+          <div class="field-row-2">${campo('rol_plus', 'Rol de Discord del Pase Xtremo+', '1234567890123456789')}<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="abierta" ${a.abierta === '1' ? 'checked' : ''}>Vender en /tienda</label></div>
+          <button class="btn btn-accent btn-sm" type="submit">Guardar ajustes</button></form></section>
+      </div>
+      <div class="toolbar mt">${searchBox('ti-q', 'Buscar por nick o Discord')}</div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Jugador</th><th>Pase</th><th>Estado</th><th class="hide-sm">Importe</th><th class="hide-sm">Cuándo</th><th></th></tr></thead><tbody id="ti-body"></tbody></table></div>
+      <div class="toolbar mt"><h2 style="margin:0;font-size:18px">Otros productos</h2></div>
       <div class="cards">${lista.length
         ? lista
             .map((p, i) => `<article class="card clickable" data-id="${p.id}" style="--i:${i}">
@@ -1310,6 +1339,46 @@
             .join('')
         : '<div class="empty-state">Todavía no hay productos.</div>'}</div>`;
     C.countUp(view);
+    const pintar = () => {
+      const q = norm(view.querySelector('#ti-q').value);
+      const l = compras.filter((c) => !q || norm(`${c.nombre} ${c.discord || ''}`).includes(q));
+      view.querySelector('#ti-body').innerHTML = l.length
+        ? l.map((c) => { const [et, cl] = EST[c.estado] || [c.estado, '']; return `<tr>
+            <td><div class="cell-title"><img class="face" src="${esc(face({ mc_nick: c.nombre }, 64))}" alt="" loading="lazy"><div><b>${esc(c.nombre)}</b><small>${esc(c.discord || 'Sin Discord')}</small></div></div></td>
+            <td>${esc(PASE[c.pase] || c.pase)}${c.nota ? `<br><small class="muted">${esc(c.nota)}</small>` : ''}</td>
+            <td><span class="badge ${cl}">${esc(et)}</span></td>
+            <td class="hide-sm">${c.origen === 'manual' ? '<span class="muted">Dado a mano</span>' : esc(c.importe_centimos == null ? '' : (c.importe_centimos / 100).toLocaleString('es-ES', { style: 'currency', currency: c.moneda || 'EUR' }))}</td>
+            <td class="muted hide-sm">${esc(DX.relTime(c.created_at))}</td>
+            <td>${c.origen === 'manual' ? `<button class="btn btn-ghost btn-sm" data-pase="${esc(c.id)}" data-a="${c.estado === 'activa' ? 'retirada' : 'activa'}" data-n="${esc(c.nombre)}">${c.estado === 'activa' ? 'Retirar' : 'Devolver'}</button>` : ''}</td></tr>`; }).join('')
+        : emptyRow(6, 'Todavía no hay pases.');
+    };
+    pintar();
+    view.querySelector('#ti-q').addEventListener('input', pintar);
+    view.querySelector('#ti-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-pase]');
+      if (!b) return;
+      if (b.dataset.a === 'retirada' && !(await DX.confirm(`${b.dataset.n} perderá los beneficios de su pase en un minuto. Se lo puedes devolver después.`, { title: 'Retirar pase' }))) return;
+      try { await api('/api/admin/tienda/compras', { method: 'PATCH', body: { id: b.dataset.pase, estado: b.dataset.a } }); DX.toast(b.dataset.a === 'activa' ? 'Pase devuelto.' : 'Pase retirado.'); app.rerender(); } catch (err) { DX.toast(err.message, 'error'); }
+    });
+    view.querySelector('#ti-conf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target.elements;
+      const body = { abierta: f.abierta.checked ? '1' : '0' };
+      for (const k of ['token_publico', 'paquete_xtremo', 'paquete_plus', 'paquete_mejora', 'rol_xtremo', 'rol_plus']) body[k] = f[k].value.trim();
+      try { await api('/api/admin/tienda/ajustes', { method: 'PATCH', body }); DX.toast('Ajustes guardados.'); app.rerender(); } catch (err) { DX.toast(err.message, 'error'); }
+    });
+    view.querySelector('#ti-dar').addEventListener('click', () => drawer({
+      title: 'Dar un pase',
+      body: `<div class="field"><label for="td-n">Nick de Minecraft</label><input id="td-n" name="nombre" type="text" maxlength="16" autocomplete="off"></div>
+        <div class="field"><label for="td-p">Pase</label><select id="td-p" name="pase"><option value="xtremo">Pase Xtremo</option><option value="plus">Pase Xtremo+</option></select></div>
+        <div class="field"><label for="td-m">Motivo (solo lo ve el equipo)</label><input id="td-m" name="nota" type="text" maxlength="200"></div>`,
+      async onSave(dr) {
+        const f = dr.form.elements;
+        await api('/api/admin/tienda/compras', { method: 'POST', body: { nombre: f.nombre.value.trim(), pase: f.pase.value, nota: f.nota.value } });
+        DX.toast('Pase dado. En el servidor se nota en un minuto.');
+        app.rerender();
+      },
+    }));
     view.querySelector('#ti-nuevo').addEventListener('click', () => openProducto(null, data.tipos));
     view.querySelector('.cards').addEventListener('click', (e) => {
       const c = e.target.closest('[data-id]');

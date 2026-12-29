@@ -79,6 +79,11 @@
 .feed-search svg{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--text-dim);}
 .posts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
 .feed-more{display:flex;justify-content:center;margin-top:40px;}
+/* Un anuncio suelto en la última fila ocupa la fila entera, con la imagen al lado. */
+@media (min-width:1001px){
+  #feed-grid:has(> .is-featured) > .post-card:last-child:nth-child(3n+2),#feed-grid:not(:has(> .is-featured)) > .post-card:last-child:nth-child(3n+1):not(:first-child){grid-column:1/-1;flex-direction:row;}
+  :is(#feed-grid:has(> .is-featured) > .post-card:last-child:nth-child(3n+2),#feed-grid:not(:has(> .is-featured)) > .post-card:last-child:nth-child(3n+1):not(:first-child)) .post-card-cover{flex:0 0 40%;aspect-ratio:auto;min-height:230px;}
+}
 @media (max-width:1000px){.posts-grid{grid-template-columns:1fr 1fr;}}
 @media (max-width:640px){.posts-grid{grid-template-columns:1fr;}.feed-search{min-width:0;flex:1;}}
 .feed-skeleton{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}

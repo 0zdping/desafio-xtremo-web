@@ -1,6 +1,15 @@
 {
-  "actualizado": "2026-12-22",
+  "actualizado": "2026-12-29",
   "launcher": [
+    {
+      "version": "2.3.0",
+      "fecha": "2026-12-29",
+      "titulo": "Mochilas de los pases",
+      "puntos": [
+        "Mochilas nuevas en Capas y cosméticos: la del Pase Xtremo y la del Pase Xtremo+, con seis colores y seis emblemas. Los pases aún no se pueden comprar.",
+        "Quien tenga el Pase Xtremo+ podrá entrar al lobby 3 días antes de la apertura desde el propio launcher."
+      ]
+    },
     {
       "version": "2.2.1",
       "fecha": "2026-12-22",

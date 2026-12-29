@@ -48,3 +48,6 @@
 .jg-ranking .t{font-family:var(--f-mono);font-size:.88rem;color:var(--text-soft)}
 .jg-sec{padding:0 0 96px}
 @media (max-width:760px){.jg-ficha{grid-template-columns:1fr}.jg-datos{grid-template-columns:1fr}}
+
+.jg-nombre.oro{color:#ffd84a}
+.jg-pase{display:inline-block;height:.5em;width:auto;image-rendering:pixelated;vertical-align:.12em;margin-left:.15em}

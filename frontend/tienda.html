@@ -2,7 +2,7 @@
 <html lang="es" class="no-js">
 <head>
 <title>Tienda · Desafio Xtremo</title>
-<meta name="description" content="Cosméticos del launcher de Desafío Xtremo.">
+<meta name="description" content="Pase Xtremo y Pase Xtremo+: ayuda a que Desafío Xtremo crezca y estrena etiquetas, placas, sacos, skins y mochila.">
 <meta name="robots" content="noindex">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,6 +19,7 @@
 <script src="/js/tt.js"></script>
 <link rel="stylesheet" href="/css/content.css">
 <link rel="stylesheet" href="/css/promo.css">
+<link rel="stylesheet" href="/css/tienda.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -56,17 +57,108 @@
 </div>
 
 <main id="main">
-  <section class="page-head" data-escena="atardecer">
+  <section class="t-hero">
+    <img class="t-nubecita" src="/assets/tienda/nube.webp" alt="" style="--w:190px;--x:-3%;--y:15%;--t:46s">
+    <img class="t-nubecita" src="/assets/tienda/nube.webp" alt="" style="--w:230px;--x:80%;--y:44%;--t:58s">
+    <img class="t-cosa " src="/assets/juego/items/moneda.png" alt="" style="--x:6%;--y:50%;--w:74px;--g:-14deg;--t:7s;--r:0s">
+    <img class="t-cosa lejos" src="/assets/juego/items/muelle.png" alt="" style="--x:20%;--y:74%;--w:52px;--g:6deg;--t:8s;--r:-2s">
+    <img class="t-cosa lejos" src="/assets/juego/items/combustible.png" alt="" style="--x:73%;--y:70%;--w:66px;--g:10deg;--t:7.5s;--r:-3s">
+    <img class="t-cosa lejos" src="/assets/juego/items/mesa_2.png" alt="" style="--x:20%;--y:26%;--w:76px;--g:-8deg;--t:9s;--r:-1s">
+    <img class="t-cosa " src="/assets/juego/items/saco.png" alt="" style="--x:86%;--y:60%;--w:84px;--g:8deg;--t:8.5s;--r:-4s">
+    <img class="t-cosa lejos" src="/assets/juego/items/bateria.png" alt="" style="--x:78%;--y:30%;--w:62px;--g:-10deg;--t:7s;--r:-5s">
+    <img class="t-cosa " src="/assets/juego/items/hacha_piedra.png" alt="" style="--x:4%;--y:28%;--w:66px;--g:0deg;--t:8s;--r:-3.5s">
+    <img class="t-cosa " src="/assets/juego/items/pico_piedra.png" alt="" style="--x:91%;--y:22%;--w:66px;--g:0deg;--t:9s;--r:-2.5s">
     <div class="container">
-      <p class="eyebrow">Launcher</p>
-      <h1>Tienda</h1>
-      <p>Cosméticos para el launcher de Desafío Xtremo.</p>
+      <div class="t-nube"><img src="/assets/tienda/nube.webp" alt=""><h1>¡Ayúdanos<br>a crecer!</h1></div>
+      <p class="t-hero-txt">Jugar a Desafío Xtremo es gratis y lo seguirá siendo. Si quieres echar una mano con el servidor, estos dos pases te lo agradecen.</p>
     </div>
   </section>
-  <section class="pg">
-    <div class="container" id="tienda-root"><p class="pg-nota">Cargando…</p></div>
+
+  <section>
+    <div class="container">
+      <div class="t-pases" id="t-pases"></div>
+      <p class="t-estado" id="t-estado" role="status" hidden></p>
+    </div>
   </section>
-</main>
+
+  <section class="t-sec" id="beneficios">
+    <div class="container">
+      <h2>Qué te llevas</h2>
+      <p>Todo es estético. Ningún pase da recursos, armas ni ventaja contra nadie.</p>
+      <div class="t-tabs" id="t-tabs" role="tablist" aria-label="Pase">
+        <button type="button" role="tab" class="t-x" data-pase="xtremo" aria-controls="t-galeria" aria-selected="true">Pase Xtremo</button>
+        <button type="button" role="tab" class="t-p" data-pase="plus" aria-controls="t-galeria" aria-selected="false">Pase Xtremo+</button>
+      </div>
+      <div class="t-galeria" id="t-galeria" role="tabpanel"></div>
+    </div>
+  </section>
+
+  <section class="t-sec" id="probador">
+    <div class="container">
+      <h2>Pruébatelo</h2>
+      <p>Así te verían en el servidor. Con el Pase Xtremo+ eliges entre todo; el Pase Xtremo trae la etiqueta PASE, la placa Xtremo y la mochila violeta.</p>
+      <div class="t-prob">
+        <div class="t-vista">
+          <div id="t-v-placa"></div>
+          <img class="t-vista-cuerpo" id="t-v-mochila" alt="Jugador de espaldas con la mochila elegida" width="192" height="192">
+          <div class="t-chat" id="t-v-chat"></div>
+        </div>
+        <div class="t-mandos">
+          <div><label for="t-nick">Tu nick</label><input type="text" id="t-nick" maxlength="16" autocomplete="off" spellcheck="false" placeholder="TuNombre"></div>
+          <div><span class="t-rot">Etiqueta</span><div class="t-ops" id="t-op-etiqueta"></div></div>
+          <div><span class="t-rot">Placa</span><div class="t-ops" id="t-op-placa"></div></div>
+          <div><span class="t-rot">Color de la mochila</span><div class="t-ops" id="t-op-color"></div></div>
+          <div><span class="t-rot">Emblema</span><div class="t-ops" id="t-op-emblema"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="t-sec" id="comparar">
+    <div class="container">
+      <h2>Uno al lado del otro</h2>
+      <p>Si empiezas por el Pase Xtremo y luego quieres el otro, solo pagas la diferencia.</p>
+      <table class="t-tabla" id="t-tabla"></table>
+    </div>
+  </section>
+
+  <section class="t-sec" id="apoyos" hidden>
+    <div class="container">
+      <h2>Gracias</h2>
+      <p>Las personas que mantienen el servidor encendido.</p>
+      <ul class="t-muro" id="t-muro"></ul>
+    </div>
+  </section>
+
+  <section class="t-sec" id="mas" hidden>
+    <div class="container"><h2>Más cosas</h2><p>Cosméticos sueltos del launcher.</p><div class="tienda-grid" id="t-productos"></div></div>
+  </section>
+
+  <section class="t-sec" id="como">
+    <div class="container">
+      <h2 class="solo">Cómo funciona</h2>
+      <ol class="t-pasos">
+        <li><img src="/assets/tienda/billete-xtremo.webp" alt=""><b>Elige pase y escribe tu nick</b><p>Entras con Discord para que el rol te llegue solo. También puedes regalarlo.</p></li>
+        <li><img src="/assets/juego/items/moneda.png" alt=""><b>Paga en Tebex</b><p>Es la plataforma de pagos de los servidores de Minecraft. Acepta PayPal y tarjeta, y te manda el recibo.</p></li>
+        <li><img src="/assets/tienda/billete-plus.webp" alt=""><b>Escribe /pase en el servidor</b><p>Se abre un menú para elegir etiqueta, placa, saco y skins. La mochila se equipa en el launcher.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="t-sec pg" id="preguntas">
+    <div class="container">
+      <h2 class="solo">Preguntas</h2>
+      <div class="t-faq">
+        <details><summary>¿Da alguna ventaja?</summary><p>No. Son cosas que se ven, no que ayuden a ganar: las herramientas con skin pican igual y la entrada anticipada es solo al lobby. El Desafío abre a la vez para todos.</p></details>
+        <details><summary>¿Cuánto dura?</summary><p>Hasta que termine Desafío Xtremo 2. Es un solo pago, sin suscripción.</p></details>
+        <details><summary>¿Necesito el launcher?</summary><p>Solo para la mochila. La etiqueta, la placa, los sacos, las skins y el estandarte se ven con cualquier cliente. El launcher es gratis: <a href="/launcher">descárgalo aquí</a>.</p></details>
+        <details><summary>¿Puedo regalarlo?</summary><p>Sí. Marca «Es un regalo» y escribe el nick de la otra persona. El rol de Discord le llegará cuando vincule su cuenta en el launcher y entre en esta página.</p></details>
+        <details><summary>¿Y si quiero que me devolváis el dinero?</summary><p>Escríbenos por <a href="/invite" target="_blank" rel="noopener">Discord</a> con el número del recibo. Al devolverse el pago, el pase se retira.</p></details>
+        <details><summary>¿Qué datos se guardan?</summary><p>El nick, el pase y el número de la compra. Los datos de pago los tiene Tebex, nosotros no los vemos. Más en <a href="/privacidad">Privacidad</a>.</p></details>
+      </div>
+    </div>
+  </section>
+  <dialog class="t-compra" id="t-compra" aria-label="Comprar"></dialog>
 </main>
 
 <footer class="site-footer">

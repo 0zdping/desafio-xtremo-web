@@ -53,7 +53,7 @@
           <div class="ph"><span class="ph-ico">${ctx.icon('shield')}</span><h2>Estado del Desafío</h2></div>
           <div class="facts" style="grid-template-columns:1fr 1fr">
             <div><small>Desafío</small><b>${srv.desafio === 'abierto' ? '<span class="badge badge-ok">Abierto</span>' : srv.desafio === 'cerrado' ? '<span class="badge badge-warn">Cerrado</span>' : esc(srv.desafio || '?')}</b></div>
-            <div><small>Acceso</small><b>${srv.acceso === 'todos' ? 'Todos' : 'Solo staff'}</b></div>
+            <div><small>Acceso</small><b>${srv.acceso === 'todos' ? 'Todos' : srv.acceso === 'pase' ? 'Pase Xtremo+ y staff' : 'Solo staff'}</b></div>
           </div>
           ${srv.previsto ? `<p class="panel-sub">Previsto: ${esc(srv.previsto)}</p>` : ''}
           <div class="ph" style="margin:16px 0 10px"><h2 style="font-size:13px">Staff conectado</h2><small class="ph-r">${nf((data.staffOnline || []).length)}</small></div>
