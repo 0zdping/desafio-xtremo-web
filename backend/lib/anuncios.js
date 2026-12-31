@@ -1,5 +1,6 @@
 // Comprobación de un anuncio (crear y editar usan la misma).
 import { sanitizeHtml } from './sanitizeHtml.js';
+import { texto } from './http.js';
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 
@@ -13,12 +14,12 @@ function slugify(title) {
 }
 
 export async function validateAnnouncement(body) {
-  const title = (body?.title || '').trim();
-  const rawText = (body?.body || '').trim();
+  const title = texto(body?.title);
+  const rawText = texto(body?.body);
   const pinned = body?.pinned ? 1 : 0;
-  const category = (body?.category || '').trim() || 'Anuncio';
-  const excerpt = (body?.excerpt || '').trim();
-  const heroImageUrl = (body?.hero_image_url || '').trim();
+  const category = texto(body?.category) || 'Anuncio';
+  const excerpt = texto(body?.excerpt);
+  const heroImageUrl = texto(body?.hero_image_url);
 
   if (!title || title.length > 140) return { error: 'Título inválido.' };
   if (!rawText) return { error: 'El contenido no puede estar vacío.' };
@@ -41,7 +42,7 @@ export async function validateAnnouncement(body) {
     return { error: 'La imagen de portada debe ser una URL https válida (súbela con el botón de portada).' };
   }
 
-  let slug = (body?.slug || '').trim();
+  let slug = texto(body?.slug);
   if (slug) {
     if (!SLUG_RE.test(slug)) {
       return { error: 'Slug inválido (usa minúsculas, números y guiones).' };

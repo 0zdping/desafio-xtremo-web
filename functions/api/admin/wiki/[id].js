@@ -6,13 +6,14 @@ import {
 import { d1Run, d1First } from '../../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../../backend/lib/edgeCache.js';
 import { stripDangerousHtml } from '../../../../backend/lib/sanitizeHtml.js';
+import { texto } from '../../../../backend/lib/http.js';
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 
 async function validatePage(body) {
-  const slug = (body?.slug || '').trim();
-  const title = (body?.title || '').trim();
-  const category = (body?.category || '').trim() || 'General';
+  const slug = texto(body?.slug);
+  const title = texto(body?.title);
+  const category = texto(body?.category) || 'General';
   const rawContent = typeof body?.content === 'string' ? body.content : '';
   const position = Number.isFinite(body?.position) ? Math.trunc(body.position) : 0;
 

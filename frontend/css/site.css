@@ -122,6 +122,7 @@ body.menu-open{overflow:hidden;}
 
 @media (max-width:900px){
   .nav-links{display:none;}
+  .nav-links + .nav-right{margin-left:auto;}
   .nav-toggle{display:flex;}
   .nav-right .account-wrap,.nav-right .nav-login-btn,.nav-right .nav-cta{display:none;}
 }

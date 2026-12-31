@@ -330,7 +330,7 @@
     view.innerHTML = `
       ${head('Decisiones', 'Registro de lo ya confirmado. No se edita: si algo cambia, se añade una entrada nueva que la sustituye.', canManage() ? `<button class="btn btn-accent btn-sm" data-act="new">${icon('plus')}Registrar decisión</button>` : '')}
       <div class="toolbar"><label class="search-input">${icon('search')}<span class="sr-only">Buscar</span><input type="search" id="d-q" placeholder="Buscar decisiones…" autocomplete="off"></label>
-        <select class="input" id="d-sys" style="max-width:200px"><option value="">Todos los sistemas</option>${systems.map((s) => `<option>${esc(s)}</option>`).join('')}</select></div>
+        <select class="input" id="d-sys" aria-label="Sistema" style="max-width:200px"><option value="">Todos los sistemas</option>${systems.map((s) => `<option>${esc(s)}</option>`).join('')}</select></div>
       <div class="timeline" id="d-list"></div>`;
     const out = view.querySelector('#d-list');
     const q = view.querySelector('#d-q');

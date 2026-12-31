@@ -1,9 +1,9 @@
 // Panel > Sorteo: inscritos con sus papeletas.
 //   GET /api/admin/sorteo   (sorteo.manage)
 import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHandling } from '../../../backend/lib/adminGuard.js';
-import { d1Run } from '../../../backend/lib/db.js';
+import { d1Lote } from '../../../backend/lib/db.js';
 import { purgeEdgeCache } from '../../../backend/lib/edgeCache.js';
-import { ajustes, listaInscritos, papeletas } from '../../../backend/lib/promo.js';
+import { ajustes, listaInscritos, papeletas, esBorrada } from '../../../backend/lib/promo.js';
 import { registrar } from '../../../backend/lib/registro.js';
 import { estado as estadoRacha, hoyMadrid } from '../../../backend/lib/racha.js';
 
@@ -18,7 +18,7 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
     user_id: f.user_id,
     username: f.username,
     avatar: f.avatar,
-    mc_nombre: f.mc_nombre,
+    mc_nombre: esBorrada(f.mc_nombre) ? '(borró sus datos)' : f.mc_nombre,
     premium: !!f.premium,
     pais: f.pais,
     codigo: f.codigo,
@@ -50,7 +50,7 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   if (!guard.ok) return jsonResponse(guard.body, guard.status);
   const body = await request.json().catch(() => null);
   if (!body || body.confirmar !== 'BORRAR') return jsonResponse({ error: 'Escribe BORRAR para confirmar.' }, 400);
-  const r = await d1Run(env, `DELETE FROM inscripciones`);
+  const [r] = await d1Lote(env, [[`DELETE FROM inscripciones`], [`DELETE FROM racha`]]);
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/promo`, `${origin}/api/sorteo`]);
   await registrar(env, guard, 'sorteo', 'borrar todas las inscripciones', null, `${(r.meta && r.meta.changes) || 0} borradas`);

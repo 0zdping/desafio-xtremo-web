@@ -249,6 +249,8 @@
 
   async function ranking() {
     const ol = $('jg-ranking');
+    // Quien no tiene skin que enseñar sale con la cara de serie, no con una imagen rota.
+    ol.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.src !== DX.defaultAvatar) e.target.src = DX.defaultAvatar; }, true);
     try {
       const d = await (await fetch('/api/launcher/ranking')).json();
       if (!d.jugadores || !d.jugadores.length) {

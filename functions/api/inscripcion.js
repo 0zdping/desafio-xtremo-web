@@ -4,12 +4,12 @@
 //   DELETE /api/inscripcion   borrar mi inscripción (y con ella mis datos de la campaña)
 // Mientras la campaña no es pública solo pueden usarla quienes la revisan (promo.manage / sorteo.manage).
 import { requireAuth, requireAuthAndCsrf, jsonResponse, withQuotaHandling } from '../../backend/lib/authGuard.js';
-import { d1First, d1Run } from '../../backend/lib/db.js';
+import { d1First, d1Run, d1Lote } from '../../backend/lib/db.js';
 import { rateLimit } from '../../backend/lib/rateLimit.js';
 import { purgeEdgeCache } from '../../backend/lib/edgeCache.js';
 import {
   ajustes, puedeVerPrivada, miInscripcion, NICK_RE, PAISES, nuevoCodigo, limpiarCodigo, limpiarOrigen,
-  PRIVACIDAD_VERSION, inscritosPublicos,
+  PRIVACIDAD_VERSION, inscritosPublicos, marcaBorrada, esBorrada,
 } from '../../backend/lib/promo.js';
 
 const NO_CACHE = { 'Cache-Control': 'private, no-store' };
@@ -82,8 +82,10 @@ export const onRequestPost = withQuotaHandling(async (context) => {
     return jsonResponse({ error: 'Ese nick ya está inscrito con otra cuenta de Discord. Si es tuyo, escríbenos por Discord.' }, 409);
   }
 
-  const previa = await d1First(env, `SELECT user_id FROM inscripciones WHERE user_id = ?`, [user.id]);
+  const previa = await d1First(env, `SELECT mc_nombre FROM inscripciones WHERE user_id = ?`, [user.id]);
   if (previa) {
+    // Descalificado que borró sus datos y vuelve: necesita un enlace nuevo, y sigue descalificado.
+    if (esBorrada(previa.mc_nombre)) await d1Run(env, `UPDATE inscripciones SET codigo = ? WHERE user_id = ?`, [nuevoCodigo(), user.id]);
     await d1Run(
       env,
       `UPDATE inscripciones SET mc_nombre = ?, mc_nombre_lower = ?, premium = ?, pais = ?, privacidad_version = ?, privacidad_at = datetime('now'), updated_at = datetime('now') WHERE user_id = ?`,
@@ -120,7 +122,14 @@ export const onRequestDelete = withQuotaHandling(async (context) => {
   const { request, env } = context;
   const guard = await requireAuthAndCsrf(request, env);
   if (!guard.ok) return jsonResponse(guard.body, guard.status);
-  await d1Run(env, `DELETE FROM inscripciones WHERE user_id = ?`, [guard.user.id]);
+  const id = guard.user.id;
+  const marca = marcaBorrada(id);
+  // Se va todo lo de la campaña, también las papeletas de la racha (lo promete el aviso de privacidad).
+  await d1Lote(env, [
+    [`UPDATE inscripciones SET mc_nombre = ?, mc_nombre_lower = ?, codigo = ?, pais = '', premium = 0, invitado_por = NULL, ref_codigo = NULL, origen = NULL, updated_at = datetime('now') WHERE user_id = ? AND descalificada = 1`, [marca, marca, marca, id]],
+    [`DELETE FROM inscripciones WHERE user_id = ? AND descalificada = 0`, [id]],
+    [`DELETE FROM racha WHERE user_id = ?`, [id]],
+  ]);
   const origin = new URL(request.url).origin;
   await purgeEdgeCache(context, [`${origin}/api/promo`, `${origin}/api/sorteo`]);
   return jsonResponse({ ok: true });

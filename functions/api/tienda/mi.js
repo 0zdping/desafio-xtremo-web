@@ -12,7 +12,7 @@ export const onRequestGet = withQuotaHandling(async (context) => {
   if (!g.ok) return jsonResponse({ sesion: false }, 200, NO_CACHE);
   const f = await d1First(
     env,
-    `SELECT v.nombre AS vinculo, i.mc_nombre AS inscrito, u.en_discord FROM users u LEFT JOIN mc_vinculos v ON v.user_id = u.id LEFT JOIN inscripciones i ON i.user_id = u.id WHERE u.id = ?`,
+    `SELECT v.nombre AS vinculo, i.mc_nombre AS inscrito, u.en_discord FROM users u LEFT JOIN mc_vinculos v ON v.user_id = u.id LEFT JOIN inscripciones i ON i.user_id = u.id AND i.mc_nombre NOT LIKE '~%' WHERE u.id = ?`,
     [g.user.id]
   ).catch(() => null);
   const nombre = (f && (f.vinculo || f.inscrito)) || '';

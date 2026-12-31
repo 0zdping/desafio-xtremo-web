@@ -6,6 +6,7 @@ import {
 import { d1Select, d1Run, d1First, d1Lote } from '../../../../backend/lib/db.js';
 import { actorRank, canManageRole, grantablePermissions } from '../../../../backend/lib/permissions.js';
 import { registrar } from '../../../../backend/lib/registro.js';
+import { texto } from '../../../../backend/lib/http.js';
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -27,8 +28,8 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
   }
 
   const body = await request.json().catch(() => null);
-  const name = (body?.name || '').trim();
-  const color = (body?.color || '').trim();
+  const name = texto(body?.name);
+  const color = texto(body?.color);
   const position = Number.isFinite(body?.position) ? Math.trunc(body.position) : 0;
   const permissionKeys = Array.isArray(body?.permissionKeys) ? body.permissionKeys.filter((k) => typeof k === 'string').slice(0, 100) : [];
 

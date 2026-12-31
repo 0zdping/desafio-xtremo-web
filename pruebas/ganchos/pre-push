@@ -1,0 +1,8 @@
+#!/bin/sh
+# Antes de subir la web (subir = publicar) pasan las pruebas. Si alguna falla, no se sube.
+# Se activa una vez por ordenador: git config core.hooksPath pruebas/ganchos
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node --test "pruebas/*.test.mjs" >"${TMPDIR:-/tmp}/dx-pruebas.txt" 2>&1 && exit 0
+grep -E "^(✖|ℹ (pass|fail))" "${TMPDIR:-/tmp}/dx-pruebas.txt"
+echo "Las pruebas han fallado: no se ha subido nada. Detalle: node --test \"pruebas/*.test.mjs\""
+exit 1

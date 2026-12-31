@@ -1,14 +1,15 @@
 // Comprobación de una ficha del equipo (crear y editar usan la misma).
+import { texto } from './http.js';
 const NICK_RE = /^[A-Za-z0-9_]+$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const TEAMS = ['staff', 'dev'];
 
 export function validateMember(body) {
-  const mc_nick = (body?.mc_nick || '').trim();
-  const rank_label = (body?.rank_label || '').trim();
-  const rank_color = (body?.rank_color || '').trim();
-  const function_text = (body?.function_text || '').trim();
-  const team = (body?.team || '').trim();
+  const mc_nick = texto(body?.mc_nick);
+  const rank_label = texto(body?.rank_label);
+  const rank_color = texto(body?.rank_color);
+  const function_text = texto(body?.function_text);
+  const team = texto(body?.team);
   const position = Number.isFinite(body?.position) ? Math.trunc(body.position) : 0;
 
   if (!mc_nick || mc_nick.length > 16 || !NICK_RE.test(mc_nick)) {

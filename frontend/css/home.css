@@ -53,7 +53,7 @@
 .hud-mouse span{position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;background:var(--accent);border-radius:2px;animation:wheel 1.8s ease-in-out infinite;}
 @keyframes wheel{0%{opacity:0;transform:translateY(0);}30%{opacity:1;}100%{opacity:0;transform:translateY(9px);}}
 @media (max-width:700px){.hud-scroll{display:none;}.hero-facts{font-size:12.5px;gap:8px 16px;}}
-@media (max-width:480px){.hero-eyebrow{font-size:10px;letter-spacing:.07em;padding:6px 12px;}}
+@media (max-width:480px){.hero-content{width:100%;min-width:0;}.hero-eyebrow{max-width:100%;font-size:clamp(8px,2.45vw,10px);letter-spacing:.04em;padding:6px 12px;}}
 
 /* ---------- ticker ---------- */
 .ticker{position:relative;z-index:3;margin-top:-6vh;overflow:hidden;border-top:1px solid var(--border-hair);border-bottom:1px solid var(--border-hair);background:rgba(12,16,16,.7);

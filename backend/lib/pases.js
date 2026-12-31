@@ -134,34 +134,43 @@ export async function firmaTebexValida(secreto, cuerpo, firma) {
 const NICK = /^[A-Za-z0-9_]{3,16}$/;
 const ESTADOS = { 'payment.refunded': 'reembolsada', 'payment.dispute.opened': 'disputa', 'payment.dispute.lost': 'reembolsada', 'payment.dispute.won': 'activa' };
 
-/** Aplica un aviso de Tebex. Se puede repetir (Tebex reintenta): el identificador de la transacción es la clave. */
+/** Lo que se guarda de un pago de Tebex, o null si no es uno de los pases. */
+async function datosDelPago(env, s) {
+  const a = await ajustesTienda(env);
+  const de = { [a.paquete_xtremo]: 'xtremo', [a.paquete_plus]: 'plus', [a.paquete_mejora]: 'mejora' };
+  const prod = (Array.isArray(s.products) ? s.products : []).find((p) => p && de[String(p.id)]);
+  if (!prod) return null;
+  const c = s.custom && typeof s.custom === 'object' ? s.custom : {};
+  const nombre = [c.nombre, prod.username && prod.username.username, s.customer && s.customer.username && s.customer.username.username].find((n) => NICK.test(String(n || '')));
+  if (!nombre) return null;
+  const pagado = s.price_paid || s.price || {};
+  return {
+    pase: de[String(prod.id)], nombre, mostrar: c.oculto ? 0 : 1,
+    userId: !c.regalo && /^\d{15,22}$/.test(String(c.user || '')) ? String(c.user) : null,
+    centimos: Math.round(Number(pagado.amount || 0) * 100) || 0, moneda: String(pagado.currency || '').slice(0, 3),
+  };
+}
+
+/** Aplica un aviso de Tebex. Se puede repetir (Tebex reintenta) y llegar en otro orden: el
+ *  identificador de la transacción es la clave, y un pago nunca pisa un reembolso ya apuntado. */
 export async function aplicarAviso(env, aviso) {
-  const s = aviso.subject || {};
+  const s = (aviso && aviso.subject) || {};
   const id = String(s.transaction_id || '').slice(0, 80);
-  if (!id) return { hecho: false };
-  if (aviso.type === 'payment.completed') {
-    const a = await ajustesTienda(env);
-    const de = { [a.paquete_xtremo]: 'xtremo', [a.paquete_plus]: 'plus', [a.paquete_mejora]: 'mejora' };
-    const prod = (s.products || []).find((p) => de[String(p.id)]);
-    if (!prod) return { hecho: false };
-    const c = s.custom && typeof s.custom === 'object' ? s.custom : {};
-    const nombre = [c.nombre, prod.username && prod.username.username, s.customer && s.customer.username && s.customer.username.username].find((n) => NICK.test(String(n || '')));
-    if (!nombre) return { hecho: false };
-    const userId = !c.regalo && /^\d{15,22}$/.test(String(c.user || '')) ? String(c.user) : null;
-    const pagado = s.price_paid || s.price || {};
+  const estado = aviso && aviso.type === 'payment.completed' ? 'activa' : ESTADOS[aviso && aviso.type];
+  if (!id || !estado) return { hecho: false };
+  let fila = (await d1Select(env, `SELECT user_id, nombre FROM pases_compras WHERE id = ?`, [id]))[0];
+  if (!fila) {
+    const d = await datosDelPago(env, s);
+    if (!d) return { hecho: false };
     await d1Run(
       env,
-      `INSERT INTO pases_compras (id, pase, nombre, user_id, importe_centimos, moneda, mostrar) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
-      [id, de[String(prod.id)], nombre, userId, Math.round(Number(pagado.amount || 0) * 100), String(pagado.currency || '').slice(0, 3), c.oculto ? 0 : 1]
+      `INSERT INTO pases_compras (id, pase, nombre, user_id, importe_centimos, moneda, mostrar, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
+      [id, d.pase, d.nombre, d.userId, d.centimos, d.moneda, d.mostrar, estado]
     );
-    if (userId) await ponerRol(env, userId);
-    return { hecho: true, nombre };
+    fila = { user_id: d.userId, nombre: d.nombre };
+  } else if (aviso.type !== 'payment.completed') {
+    await d1Run(env, `UPDATE pases_compras SET estado = ?, updated_at = datetime('now') WHERE id = ?`, [estado, id]);
   }
-  const estado = ESTADOS[aviso.type];
-  if (!estado) return { hecho: false };
-  const fila = (await d1Select(env, `SELECT user_id, nombre FROM pases_compras WHERE id = ?`, [id]))[0];
-  if (!fila) return { hecho: false };
-  await d1Run(env, `UPDATE pases_compras SET estado = ?, updated_at = datetime('now') WHERE id = ?`, [estado, id]);
   if (fila.user_id) await ponerRol(env, fila.user_id);
   return { hecho: true, nombre: fila.nombre };
 }

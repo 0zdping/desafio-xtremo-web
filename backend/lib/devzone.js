@@ -3,6 +3,7 @@
  *  present; on create the caller fills defaults first. Non-string values
  *  (a stray object or number from a hand-made request) are rejected here
  *  instead of reaching D1 and surfacing as an opaque 500. */
+import { texto } from './http.js';
 export const TASK_STATUSES = new Set(['no_iniciado', 'en_proceso', 'en_espera', 'terminado']);
 
 const LIMITS = {
@@ -20,7 +21,7 @@ export function validateTaskFields(body, { partial }) {
   for (const [field, max] of Object.entries(LIMITS)) {
     if (body[field] === undefined) continue;
     if (body[field] !== null && typeof body[field] !== 'string') return { error: `Campo "${field}" inválido.` };
-    const value = (body[field] || '').trim();
+    const value = texto(body[field]);
     if (value.length > max) return { error: `"${field}" es demasiado largo (máx. ${max}).` };
     out[field] = value;
   }

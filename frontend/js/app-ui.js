@@ -132,6 +132,19 @@
   /* ---------- drawer ---------- */
   let openDrawer = null;
   let drawerSeq = 0;
+  // El botón Atrás (y el gesto del móvil) cierra el editor en vez de cambiar de sección por debajo:
+  // al abrirlo se añade un paso al historial y al cerrarlo se quita.
+  let volviendo = false;
+  const conPaso = () => !!(history.state && history.state.editor);
+  const ponerPaso = () => { if (!conPaso()) history.pushState({ editor: 1 }, ''); };
+  window.addEventListener('popstate', async () => {
+    if (volviendo) {
+      volviendo = false;
+      if (openDrawer) ponerPaso(); // se abrió otro editor mientras se cerraba el anterior
+      return;
+    }
+    if (openDrawer && !conPaso() && !(await openDrawer.close())) ponerPaso();
+  });
   function drawer(opts) {
     // Never throw away unsaved work: if another editor is open and dirty,
     // ask first (and only open the new one if the user agrees).
@@ -199,7 +212,10 @@
         el.classList.add('closing');
         overlay.remove();
         setTimeout(() => el.remove(), 240);
-        if (openDrawer === api_) openDrawer = null;
+        if (openDrawer === api_) {
+          openDrawer = null;
+          if (conPaso() && !volviendo) { volviendo = true; history.back(); }
+        }
         if (opts.onClose) opts.onClose();
         if (prevFocus && prevFocus.focus) prevFocus.focus();
       },
@@ -272,6 +288,7 @@
     document.body.appendChild(overlay);
     document.body.appendChild(el);
     openDrawer = api_;
+    if (!volviendo) ponerPaso();
     if (opts.onOpen) opts.onOpen(api_);
     const first = form.querySelector('input:not([type=hidden]):not([disabled]), textarea, select');
     if (first) setTimeout(() => first.focus(), 60);
@@ -446,7 +463,7 @@
       const item = flat.find((it) => it.id === id) || flat[0];
       // one-shot actions (#anuncios/new) are consumed; real deep links
       // (#specs/muertes) stay in the URL so they can be shared and reloaded
-      if (sub === 'new') history.replaceState(null, '', '#' + item.id);
+      if (sub === 'new') history.replaceState(current === item.id ? { editor: 1 } : null, '', '#' + item.id); // en la misma sección, ese paso ya es el del editor
       if (current === item.id && view.dataset.route === item.id) {
         if (sub && item.onSub) item.onSub(sub);
         return;

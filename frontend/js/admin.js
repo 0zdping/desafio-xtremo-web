@@ -404,7 +404,7 @@
         const box = f.querySelector('#hero-box');
         function drawHero(status) {
           box.innerHTML = `${heroUrl ? `<img src="${esc(heroUrl)}" alt="Portada">` : '<div class="upload-ph">Sin portada</div>'}
-            <div><input type="file" class="file-input" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div><input type="file" class="file-input" aria-label="Imagen de portada" accept="image/png,image/jpeg,image/webp,image/gif">
             ${heroUrl ? `<button type="button" class="btn btn-ghost btn-sm" data-rm style="margin-top:8px">Quitar portada</button>` : ''}</div>
             <span class="field-hint">${esc(status || 'PNG, JPG, WEBP o GIF, hasta 5 MB. Recomendado 1600×900.')}</span>`;
           box.querySelector('input').addEventListener('change', async (e) => {
@@ -892,7 +892,7 @@
       ${head('Campaña de apertura', 'Inscripción, referidos, sorteo y cuenta atrás de Desafío Xtremo 2. Mientras sea privada no sale nada en la web ni en el launcher (solo quien tiene permiso lo ve como vista previa).', `<a class="btn btn-ghost btn-sm" href="/inscripcion" target="_blank" rel="noopener">${icon('ext')}Inscripción</a><a class="btn btn-ghost btn-sm" href="/inscripcion#sorteo" target="_blank" rel="noopener">${icon('ext')}Sorteo</a>`, 'target', 'Promoción')}
       <section class="hero" style="min-height:0">
         <div class="hero-bg" style="background-image:url('/assets/escenas/atardecer.webp')"></div>
-        <div class="camp" style="grid-template-columns:150px 1fr">
+        <div class="camp camp-hero">
           <div class="camp-ring" style="width:150px;height:150px">${C.ring(pctMeta, { width: 9 })}<div><b style="font-size:30px">${Math.round(pctMeta)}%</b><small>${num(r.validas)} de ${num(a.meta)}</small></div></div>
           <div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:22px;margin:0">Campaña ${a.publica ? 'pública' : 'privada'}</h2>${a.publica ? '<span class="badge badge-ok">Se ve en la web</span>' : '<span class="badge badge-warn">Solo vista previa</span>'}</div>
@@ -1035,7 +1035,7 @@
         <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('star')}</span><h2>Quien más invita</h2></div>
           ${top.length ? `<div class="todo-list">${top.map((x, i) => `<div class="todo rank-${i + 1}"><span class="rank-n" style="background:none">${i + 1}</span><div><b>${esc(x.mc_nombre)}</b><small>${esc(x.username || '')}</small></div><span class="n">${num(x.invitados_validos)}</span></div>`).join('')}</div>` : '<p class="panel-sub">Nadie ha invitado todavía.</p>'}</section>
         <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('flame')}</span><h2>Rachas más largas</h2></div>
-          ${topRacha.length ? `<div class="todo-list">${topRacha.map((x, i) => `<div class="todo rank-${i + 1}"><span class="rank-n">${i + 1}</span><div><b>${esc(x.mc_nombre)}</b><small>mejor: ${num(x.racha.mejor)} días${x.racha.hoy ? ' · hoy sí' : ''}</small></div><span class="n">${num(x.racha.actual)}</span></div>`).join('')}</div>` : '<p class="panel-sub">Nadie lleva racha todavía.</p>'}</section>
+          ${topRacha.length ? `<div class="todo-list">${topRacha.map((x, i) => `<div class="todo rank-${i + 1}"><span class="rank-n">${i + 1}</span><div><b>${esc(x.mc_nombre)}</b><small>mejor: ${num(x.racha.mejor)} ${x.racha.mejor === 1 ? 'día' : 'días'}${x.racha.hoy ? ' · hoy sí' : ''}</small></div><span class="n">${num(x.racha.actual)}</span></div>`).join('')}</div>` : '<p class="panel-sub">Nadie lleva racha todavía.</p>'}</section>
         <section class="panel c-4"><div class="ph"><span class="ph-ico">${icon('poll')}</span><h2>Papeletas por persona</h2></div><div id="so-dist"></div></section>
       </div>
       <div class="toolbar mt">${searchBox('so-q', 'Buscar por Discord, nick o código')}<div class="seg" id="so-f" role="group">${filtros
@@ -1333,7 +1333,7 @@
           ${campo('token_publico', 'Token público de Tebex', 'xxxx-xxxxxxxx')}
           <div class="field-row-2">${campo('paquete_xtremo', 'Paquete del Pase Xtremo', '1234567')}${campo('paquete_plus', 'Paquete del Pase Xtremo+', '1234567')}</div>
           <div class="field-row-2">${campo('paquete_mejora', 'Paquete de la mejora a Xtremo+', '1234567')}${campo('rol_xtremo', 'Rol de Discord del Pase Xtremo', '1234567890123456789')}</div>
-          <div class="field-row-2">${campo('rol_plus', 'Rol de Discord del Pase Xtremo+', '1234567890123456789')}<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="abierta" ${a.abierta === '1' ? 'checked' : ''}>Vender en /tienda</label></div>
+          <div class="field-row-2">${campo('rol_plus', 'Rol de Discord del Pase Xtremo+', '1234567890123456789')}<label style="display:flex;gap:10px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" name="abierta" ${a.abierta === '1' ? 'checked' : ''}>Vender en /tienda</label></div>
           <button class="btn btn-accent btn-sm" type="submit">Guardar ajustes</button></form></section>
       </div>
       <div class="toolbar mt">${searchBox('ti-q', 'Buscar por nick o Discord')}</div>

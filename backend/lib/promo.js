@@ -184,10 +184,15 @@ export function limpiarOrigen(o) {
   return ORIGENES.has(s) ? s : null;
 }
 
+// Quien está descalificado también puede borrar sus datos, pero no limpiarse así: la fila se queda sin
+// nick, país ni enlace (con esta marca, que no puede ser un nick) y sigue descalificada si vuelve.
+export const marcaBorrada = (userId) => `~${userId}`;
+export const esBorrada = (nick) => String(nick || '').startsWith('~');
+
 /** Mi inscripción con papeletas e invitados (página /inscripcion y launcher). null si no hay. */
 export async function miInscripcion(env, userId, a) {
   const [yo] = await listaInscritos(env, 'i.user_id = ?', [userId]);
-  if (!yo) return null;
+  if (!yo || esBorrada(yo.mc_nombre)) return null;
   const invitados = await d1Select(
     env,
     `SELECT i.mc_nombre, i.descalificada, u.en_discord, i.created_at FROM inscripciones i JOIN users u ON u.id = i.user_id

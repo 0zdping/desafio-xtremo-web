@@ -271,7 +271,7 @@ a.todo:hover{border-color:var(--accent-border);background:rgba(55,214,180,.05);t
 .todo.alert > span:first-child{background:rgba(240,176,61,.14);color:var(--warn);}
 .todo div{flex:1;min-width:0;}
 .todo div b{display:block;font-size:13.5px;}
-.todo div small{font-size:12px;color:var(--text-dim);}
+.todo div small{overflow-wrap:anywhere;font-size:12px;color:var(--text-dim);}
 .todo .n{font-family:var(--f-display);font-size:22px;font-weight:750;}
 .todo.zero .n{color:var(--text-faint);}
 
@@ -454,3 +454,7 @@ a.todo:hover{border-color:var(--accent-border);background:rgba(55,214,180,.05);t
 .drawer-sec{font-family:var(--f-display);font-size:15px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--border);}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 @media (max-width:560px){.form-row{grid-template-columns:1fr;}}
+
+/* Campaña de apertura: en el móvil, el anillo encima y la cuenta atrás a todo el ancho. */
+.camp.camp-hero{grid-template-columns:150px 1fr;}
+@media (max-width:640px){.camp.camp-hero{grid-template-columns:1fr;justify-items:center;text-align:center;}.camp-hero .countdown{margin-inline:auto;}.camp-hero > div > div,.camp-hero .hero-actions{justify-content:center;}}

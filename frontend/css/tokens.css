@@ -245,7 +245,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:750;letter-spacing:-0.035em
 .skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg, transparent, rgba(255,255,255,.05), transparent);animation:shimmer 1.4s infinite;}
 @keyframes shimmer{to{transform:translateX(100%);}}
 
-.empty-state{text-align:center;padding:48px 20px;color:var(--text-dim);font-size:14px;}
+.empty-state{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--text-dim);font-size:14px;}
 .empty-state svg{width:40px;height:40px;margin:0 auto 14px;color:var(--text-faint);}
 .empty-state strong{display:block;color:var(--text-soft);font-size:15px;margin-bottom:4px;}
 

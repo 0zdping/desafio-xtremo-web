@@ -227,6 +227,7 @@
         const ant = vivos.get(quien); if (ant) ant.el.remove();
         const el = document.createElement('span'); el.className = 'nut-voz ' + clase; el.textContent = texto; capa.appendChild(el);
         const v = { el, hasta: performance.now() + dura * 1000 }; vivos.set(quien, v);
+        setTimeout(() => { if (vivos.get(quien) === v) { el.remove(); vivos.delete(quien); } }, dura * 1000 + 50); // aunque el dibujo esté en pausa
       },
       coloca(quien, x, y, w, h) { // en coordenadas de recorte (-1..1)
         const v = vivos.get(quien); if (!v) return;

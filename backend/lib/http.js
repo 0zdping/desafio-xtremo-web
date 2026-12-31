@@ -7,6 +7,9 @@ export function jsonResponse(body, status = 200, extraHeaders = {}) {
   });
 }
 
+/** Un campo de texto de lo que manda el navegador: si no es texto, vacío (y lo caza la validación). */
+export const texto = (v) => (typeof v === 'string' ? v.trim() : '');
+
 /** Wrap a Pages Function handler so a QuotaExceededError becomes a clean 429
  *  ("block the request") instead of bubbling up as a raw 500. */
 export function withQuotaHandling(handler) {
