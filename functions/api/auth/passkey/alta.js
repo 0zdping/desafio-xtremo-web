@@ -16,7 +16,8 @@ export const onRequestPost = withQuotaHandling(async ({ request, env }) => {
   const texto = await request.text();
   if (texto.length > 16000) return jsonResponse({ error: 'Respuesta demasiado grande.' }, 413);
   let body;
-  try { body = JSON.parse(texto); } catch { return jsonResponse({ error: 'Petición no válida.' }, 400); }
+  try { body = JSON.parse(texto); } catch { body = null; }
+  if (!body || typeof body !== 'object') return jsonResponse({ error: 'Petición no válida.' }, 400);
   const reto = await consumirReto(env, g.sesion, 'alta');
   if (!reto) return jsonResponse({ error: 'El reto ha caducado. Vuelve a intentarlo.' }, 400);
   // Las reglas se comprueban otra vez: entre pedir opciones y llegar aquí pudo cambiar algo.

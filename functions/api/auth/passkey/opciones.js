@@ -14,7 +14,7 @@ export const onRequestPost = withQuotaHandling(async ({ request, env }) => {
   if (!allowed) return jsonResponse({ error: 'Demasiados intentos. Espera un minuto.' }, 429);
   const rp = origenYRp(request);
   if (!rp) return jsonResponse({ error: 'Las passkeys solo funcionan en desafioxtremo.site.' }, 400);
-  const body = await request.json().catch(() => ({}));
+  const body = (await request.json().catch(() => null)) || {};
   const existentes = await passkeysDe(env, g.user.id);
   if (body.tipo === 'alta') {
     const { roles } = await getUserRolesAndPermissions(env, g.user.id);

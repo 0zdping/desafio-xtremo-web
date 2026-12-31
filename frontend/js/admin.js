@@ -49,8 +49,7 @@
   // Una skin por nick puede fallar (cuenta renombrada, el servicio caído): bloque neutro.
   document.addEventListener('error', (e) => {
     const img = e.target;
-    if (img && img.tagName === 'IMG' && (img.classList.contains('face') || img.closest('.srv-names, .person-img, .report, .hbar-l')) && !img.dataset.fallback) {
-      img.dataset.fallback = '1';
+    if (img && img.tagName === 'IMG' && (img.classList.contains('face') || img.closest('.srv-names, .person-img, .report, .hbar-l')) && img.getAttribute('src') !== DX.defaultAvatar) {
       img.src = DX.defaultAvatar;
     }
   }, true);
@@ -98,7 +97,7 @@
       canvas.setAttribute('aria-hidden', 'true');
       mundoPanel = { canvas, listo: false };
       hero.prepend(canvas);
-      DXMundo.montar(canvas, { giro: 2.2, zoom: 0.62, lente: (asp) => (asp > 1.6 ? [0.52, -0.02] : [0, -0.3]) })
+      DXMundo.montar(canvas, { giro: 2.2, zoom: 0.62, alPerder: () => { mundoPanel.listo = false; canvas.closest('.hero')?.classList.remove('con-mundo'); }, lente: (asp) => (asp > 1.6 ? [0.52, -0.02] : [0, -0.3]) })
         .then(() => { mundoPanel.listo = true; canvas.closest('.hero')?.classList.add('con-mundo'); })
         .catch(() => { canvas.remove(); });
       return;
@@ -374,6 +373,7 @@
     const cats = [...new Set(annCache.map((x) => x.category || 'Anuncio'))];
     let heroUrl = (a && a.hero_image_url) || null;
     let slugTouched = isEdit;
+    let subiendo = 0; // imágenes a medio subir: guardar ahora las perdería
     let quill = null;
     return drawer({
       title: isEdit ? 'Editar anuncio' : 'Nuevo anuncio',
@@ -411,6 +411,7 @@
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             drawHero('Subiendo…');
+            subiendo++;
             try {
               heroUrl = await uploadMedia(file);
               dr.markDirty();
@@ -418,6 +419,8 @@
             } catch (err) {
               drawHero('');
               dr.setError(err.message);
+            } finally {
+              subiendo--;
             }
           });
           const rm = box.querySelector('[data-rm]');
@@ -455,16 +458,21 @@
         quill.on('text-change', (delta, old, source) => source === 'user' && dr.markDirty());
         async function insertImage(file) {
           const range = quill.getSelection(true) || { index: quill.getLength() };
+          subiendo++;
           try {
             const url = await uploadMedia(file);
             quill.insertEmbed(range.index, 'image', url, 'user');
             quill.setSelection(range.index + 1);
           } catch (err) {
             DX.toast(err.message, 'error');
+          } finally {
+            subiendo--;
           }
         }
         // Las imágenes pegadas o arrastradas irían como base64 enorme: se suben a R2.
         const intercept = (e) => {
+          // Word y Excel copian el texto junto con una foto de ese texto: manda el texto.
+          if (e.clipboardData && e.clipboardData.getData('text/plain').trim()) return;
           const files = (e.clipboardData || e.dataTransfer || {}).files;
           const img = files && Array.from(files).find((x) => x.type.startsWith('image/'));
           if (!img) return;
@@ -478,6 +486,7 @@
       async onSave(dr) {
         const f = dr.form;
         if (!quill) throw new Error('El editor no está disponible.');
+        if (subiendo) throw new Error('Espera a que termine de subir la imagen.');
         // getSemanticHTML() convierte las listas internas de Quill 2 en <ul>/<ol> reales.
         const html = typeof quill.getSemanticHTML === 'function' ? quill.getSemanticHTML() : quill.root.innerHTML;
         const payload = {
@@ -698,8 +707,9 @@
   const POST_BADGE = { pendiente: 'badge-accent', en_revision: 'badge-warn', aceptada: 'badge-ok', rechazada: 'badge-danger' };
   let postFiltro = 'activas';
   async function renderPostulaciones(view, alive) {
-    const [data, pz] = await Promise.all([api(`/api/admin/postulaciones?estado=${encodeURIComponent(postFiltro)}`), api('/api/admin/postulaciones/puestos')]);
-    if (!alive()) return;
+    const pedido = postFiltro;
+    const [data, pz] = await Promise.all([api(`/api/admin/postulaciones?estado=${encodeURIComponent(pedido)}`), api('/api/admin/postulaciones/puestos')]);
+    if (!alive() || pedido !== postFiltro) return; // ya se ha pedido otro filtro
     const lista = data.postulaciones || [];
     const c = data.cuentas || {};
     const porRevisar = (c.pendiente || 0) + (c.en_revision || 0);
@@ -1056,7 +1066,7 @@
             <td class="hide-sm">${x.racha && x.racha.actual ? `${num(x.racha.actual)} d${x.racha.hoy ? ' <span class="badge badge-ok">hoy</span>' : ''}` : '<span class="muted">·</span>'}</td>
             <td><b>${num(x.papeletas)}</b></td>
             <td class="muted hide-sm">${esc(DX.relTime(x.created_at))}</td></tr>`)
-            .join('')
+            .join('') + (lista.length > 500 ? emptyRow(7, `Se enseñan 500 de ${num(lista.length)}. Busca por nombre para ver al resto.`) : '')
         : emptyRow(7, 'No hay inscritos aquí.');
     };
     pintar();
@@ -1650,11 +1660,14 @@
     input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
   }
 
+  let turnoUsuarios = 0;
   async function searchUsers(view, q) {
     const out = view.querySelector('#u-results');
+    const turno = ++turnoUsuarios;
     out.innerHTML = '<div class="skeleton" style="height:48px"></div>';
     try {
       let { users } = await api(`/api/admin/users?q=${encodeURIComponent(q)}`);
+      if (turno !== turnoUsuarios) return;
       if (!users.length && /^\d{15,25}$/.test(q)) users = [{ id: q, username: null, avatar: null, roles: [] }];
       const manage = can('panel.manage_roles');
       out.innerHTML = users.length
@@ -1700,7 +1713,7 @@
         }
       };
     } catch (err) {
-      out.innerHTML = `<div class="banner banner-danger">${esc(err.message)}</div>`;
+      if (turno === turnoUsuarios) out.innerHTML = `<div class="banner banner-danger">${esc(err.message)}</div>`;
     }
   }
 
@@ -1839,8 +1852,9 @@
   let regFiltro = { seccion: '', quien: '' };
   async function renderRegistro(view, alive) {
     const qs = new URLSearchParams(Object.entries(regFiltro).filter(([, v]) => v));
+    const pedido = JSON.stringify(regFiltro);
     const data = await api(`/api/admin/registro?${qs}`);
-    if (!alive()) return;
+    if (!alive() || pedido !== JSON.stringify(regFiltro)) return; // ya se ha pedido otro filtro
     let filas = data.filas || [];
     view.innerHTML = `
       ${head('Registro de actividad', 'Quién del staff ha cambiado qué y cuándo: anuncios, rangos, sorteo, creadores, sanciones, reportes... Solo lo ven los owners.', '', 'history', 'Sistema')}

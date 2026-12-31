@@ -28,9 +28,14 @@
      ===================================================================== */
   let orden = 'reciente';
   let busqueda = '';
+  let turnoJug = 0; // si se escribe rápido, solo pinta la última respuesta
   async function jugadores(view, alive, ctx) {
+    const turno = ++turnoJug;
     const data = await ctx.api(`/api/admin/juego/jugadores?orden=${orden}&q=${encodeURIComponent(busqueda)}`);
-    if (!alive()) return;
+    if (!alive() || turno !== turnoJug) return;
+    const antes = view.querySelector('#jg-q');
+    const escribiendo = !!antes && document.activeElement === antes;
+    const texto = escribiendo ? antes.value : busqueda; // lo tecleado mientras cargaba no se pierde
     const r = data.resumen || {};
     const con = data.conectados;
     const enLinea = new Set(con ? Object.values(con).flat().map((n) => String(n).toLowerCase()) : []);
@@ -92,20 +97,21 @@
     const porDia = new Map((data.nuevosPorDia || []).map((x) => [x.d, x.n]));
     C.columns(view.querySelector('#jg-nuevos'), diasClaves(30).map((c) => ({ label: c.l, value: porDia.get(c.k) || 0 })), { height: 110, maxLabels: 10, empty: 'Nadie nuevo en los últimos 30 días.' });
     const q = view.querySelector('#jg-q');
-    q.value = busqueda;
+    q.value = texto;
+    const recargar = () => jugadores(view, alive, ctx).catch((err) => DX.toast(err.message, 'error'));
     let t = null;
     q.addEventListener('input', () => {
       clearTimeout(t);
       t = setTimeout(() => {
         busqueda = q.value.trim();
-        jugadores(view, alive, ctx);
+        recargar();
       }, 350);
     });
     view.querySelector('#jg-orden').addEventListener('click', (e) => {
       const b = e.target.closest('[data-o]');
       if (!b) return;
       orden = b.dataset.o;
-      jugadores(view, alive, ctx);
+      recargar();
     });
     view.onclick = (e) => {
       const f = e.target.closest('[data-ficha]');
@@ -115,9 +121,10 @@
       const n = await pedirNombre();
       if (n) ficha(n, ctx);
     });
-    if (busqueda) {
+    if (escribiendo) {
       q.focus();
       q.setSelectionRange(q.value.length, q.value.length);
+      if (texto.trim() !== busqueda) q.dispatchEvent(new Event('input'));
     }
   }
 
@@ -183,10 +190,12 @@
      REPORTES
      ===================================================================== */
   let repFiltro = 'abierto';
+  let turnoRep = 0;
   const REP = { abierto: ['Abierto', 'badge-warn'], revisado: ['Revisado', 'badge-ok'], descartado: ['Descartado', ''] };
   async function reportes(view, alive, ctx) {
+    const turno = ++turnoRep;
     const data = await ctx.api(`/api/admin/juego/reportes?estado=${repFiltro}`);
-    if (!alive()) return;
+    if (!alive() || turno !== turnoRep) return;
     const c = data.cuentas || {};
     ctx.app.setCount('reportes', c.abierto || 0, true);
     const lista = data.reportes || [];
@@ -216,7 +225,7 @@
       const b = e.target.closest('[data-f]');
       if (!b) return;
       repFiltro = b.dataset.f;
-      reportes(view, alive, ctx);
+      reportes(view, alive, ctx).catch((err) => DX.toast(err.message, 'error'));
     });
     view.querySelector('#rp-list').addEventListener('click', (e) => {
       const a = e.target.closest('[data-id]');

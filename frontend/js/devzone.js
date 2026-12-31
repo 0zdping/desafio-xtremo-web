@@ -233,6 +233,7 @@
       board.addEventListener('dragend', (e) => {
         const card = e.target.closest('.task');
         if (card) card.classList.remove('dragging');
+        dragId = null; // si se suelta fuera del tablero, no queda ninguna tarjeta cogida
         board.querySelectorAll('.col.drop').forEach((c) => c.classList.remove('drop'));
       });
       board.addEventListener('dragover', (e) => {

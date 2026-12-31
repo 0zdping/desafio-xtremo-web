@@ -436,7 +436,7 @@
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const radioEscena = Math.hypot(W, H, D) / 2 + 4;
 
-    let giro = opciones.giro ?? 0.6, inclina = 0.36, arrastre = null, visible = true, rafId = 0;
+    let giro = opciones.giro ?? 0.6, inclina = 0.36, arrastre = null, visible = true, perdido = false, rafId = 0;
     const t0 = performance.now();
     const distancia = Math.max(W, D) * 1.9;
     let escala = Math.min(window.devicePixelRatio || 1, movil ? 1.25 : 1.5);
@@ -453,6 +453,10 @@
     canvas.addEventListener('pointercancel', soltar);
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) pedir(); }, { rootMargin: '100px' }).observe(canvas);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
+
+    // La gráfica se ha reiniciado (controlador, suspensión...): el lienzo quedaría en negro, así que
+    // se para y quien lo montó vuelve a enseñar la imagen fija.
+    canvas.addEventListener('webglcontextlost', () => { perdido = true; if (opciones.alPerder) opciones.alPerder(); });
 
     // Tiempo simulado: la hora real, o la transición hacia el atardecer de hoy.
     let desfase = 0, anim = null, camara = null;
@@ -478,7 +482,7 @@
     }
 
     let estado = null, ultimoEstado = 0, somClave = '';
-    let tiempos = [], ajustado = false;
+    let tiempos = [], ajustes = 0, tMedida = 0;
 
     function pasada(prog, destino, w, h) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, destino);
@@ -491,11 +495,12 @@
 
     function frame(t) {
       rafId = 0;
-      if (!visible || document.hidden) return;
-      const inicio = performance.now();
+      if (!visible || document.hidden || perdido) { tMedida = 0; return; }
+      const paso = tMedida ? t - tMedida : 0; // tiempo real entre fotogramas
+      tMedida = t;
       tam();
       const seg = (t - t0) / 1000;
-      if (!quieto && !arrastre && !anim && Math.abs(desfase) < 60000) giro += 0.0007;
+      if (!quieto && !arrastre && !anim && Math.abs(desfase) < 60000) giro += Math.min(paso, 50) * 0.000042; // igual de rápido a 60 que a 144 Hz
       let animando = false;
       if (anim) {
         const k = Math.min(1, (t - anim.t0) / anim.ms);
@@ -677,12 +682,14 @@
       pasada(P.final, null, cw, ch);
 
       // Calidad automática: si el equipo no llega, menos resolución y menos antialias.
-      if (!ajustado) {
-        tiempos.push(performance.now() - inicio);
-        if (tiempos.length === 45) {
-          const medio = tiempos.slice(10).reduce((a, b) => a + b, 0) / 35;
-          if (medio > 22) { escala = Math.max(0.75, escala * 0.7); muestras = Math.min(2, muestras); }
-          ajustado = true;
+      // Se mide lo que tarda en llegar cada fotograma: la gráfica trabaja aparte y el tiempo de
+      // este código no la cuenta. La mediana ignora los tirones sueltos del arranque.
+      if (ajustes < 3 && paso && !quieto) {
+        tiempos.push(paso);
+        if (tiempos.length === 60) {
+          const medio = tiempos.slice(10).sort((a, b) => a - b)[25];
+          tiempos = [];
+          if (medio > 26 && escala > 0.6) { escala = Math.max(0.6, escala * 0.75); muestras = Math.min(2, muestras); ajustes++; } else ajustes = 3;
         }
       }
 

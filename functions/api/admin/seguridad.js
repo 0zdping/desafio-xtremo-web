@@ -35,7 +35,7 @@ export const onRequestPost = withQuotaHandling(async ({ request, env }) => {
   const g = await requirePermissionAndCsrf(request, env, 'panel.access', { reciente: true });
   if (!g.ok) return jsonResponse(g.body, g.status);
   if (!esOwner(g.roles)) return jsonResponse({ error: 'Solo los owners.' }, 403);
-  const body = await request.json().catch(() => ({}));
+  const body = (await request.json().catch(() => null)) || {};
   const userId = String(body.userId || '');
   if (!DISCORD_ID.test(userId)) return jsonResponse({ error: 'Usuario no válido.' }, 400);
   const u = await d1First(env, `SELECT username FROM users WHERE id = ?`, [userId]);

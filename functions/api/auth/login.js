@@ -11,10 +11,9 @@ export const onRequestGet = withQuotaHandling(async (context) => {
   const ip = clientIp(request);
   const { allowed } = await rateLimit(env, `auth-login:${ip}`, 10, 60);
   if (!allowed) {
-    return new Response(JSON.stringify({ error: 'Demasiados intentos. Prueba en un minuto.' }), {
-      status: 429,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    // Es una navegación, no una llamada: se vuelve a la página y site.js enseña el aviso.
+    const vuelta = safeReturnPath(new URL(request.url).searchParams.get('return_to')).split('#')[0];
+    return new Response(null, { status: 302, headers: { Location: `${vuelta}#login-espera`, 'Cache-Control': 'no-store' } });
   }
 
   const url = new URL(request.url);

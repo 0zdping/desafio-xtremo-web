@@ -99,7 +99,12 @@
     render();
   });
 
-  DXPosts.bindLikes(grid);
+  DXPosts.bindLikes(grid, (id, on, likes) => {
+    if (on) liked.add(id);
+    else liked.delete(id);
+    const a = all.find((x) => Number(x.id) === id);
+    if (a) a.likes = likes;
+  });
 
   Promise.all([
     // no-store: the browser would otherwise keep this JSON for its 2 min

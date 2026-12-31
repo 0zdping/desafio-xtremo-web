@@ -68,8 +68,9 @@
 
   /** Wires every [data-like-id] button inside `root`. Optimistic: the heart
    *  flips immediately and rolls back if the request fails. Clicks inside a
-   *  card link never navigate. */
-  function bindLikes(root) {
+   *  card link never navigate. `onChange(id, liked, likes)` avisa del valor
+   *  confirmado, para que quien repinte la lista no vuelva al de antes. */
+  function bindLikes(root, onChange) {
     const pending = new Set();
     root.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-like-id]');
@@ -110,6 +111,7 @@
         const body = await res.json().catch(() => null);
         if (!res.ok || !body) throw new Error((body && body.error) || `Error ${res.status}`);
         apply(!!body.liked, Number(body.likes) || 0);
+        if (onChange) onChange(id, !!body.liked, Number(body.likes) || 0);
       } catch (err) {
         apply(wasLiked, before);
         DX.toast('No se pudo guardar tu me gusta. ' + err.message, 'error');

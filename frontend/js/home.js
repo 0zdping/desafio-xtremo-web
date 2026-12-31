@@ -358,6 +358,7 @@
     const arrancar = () => DXMundo.montar(lienzo, {
       // En pantallas anchas la isla va a la derecha del texto; en móvil, debajo.
       nutrias: '/assets/nutrias/',
+      alPerder: () => { motor = null; if (boton) boton.hidden = true; hero.classList.remove('mundo-listo'); document.documentElement.classList.remove('mundo-previsto'); },
       lente: (asp) => (asp > 1.25 ? [0.36, -0.02] : asp < 0.8 ? [0, -0.62] : [0, -0.42]),
     }).then((m) => {
       motor = m;

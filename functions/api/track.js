@@ -6,6 +6,7 @@ import { checkQuota, addUsage } from '../../backend/lib/quota.js';
 import { limpiarOrigen, limpiarCodigo } from '../../backend/lib/promo.js';
 
 const MAX_EVENTS_PER_BATCH = 15;
+const MAX_PARAMS = 100; // tope de D1 por consulta
 const TYPES = new Set(['pageview', 'click', 'leave']);
 // 'leave': al salir u ocultar la página, cuánto tiempo estuvo visible (dur, segundos) y hasta
 // dónde bajó (scroll, %). Necesita la migración 0024 (columnas dur/scroll); sin ella se descartan.
@@ -74,6 +75,11 @@ export const onRequestPost = withQuotaHandling(async (context) => {
     const cols = ['type', 'path', 'target', 'visitor_hash', 'referrer', 'device', 'country'];
     if (conCampana) cols.push('origen', 'ref');
     if (conLeave) cols.push('dur', 'scroll');
+    // 15 eventos con todas las columnas pasan del tope de D1: se reparten en las consultas justas.
+    const porConsulta = Math.floor(MAX_PARAMS / cols.length);
+    if (eventos.length > porConsulta) {
+      return (await insertar(eventos.slice(0, porConsulta), conLeave)) + (await insertar(eventos.slice(porConsulta), conLeave));
+    }
     const rows = eventos.map(() => `(${new Array(cols.length).fill('?').join(', ')})`).join(', ');
     const params = [];
     for (const e of eventos) {
