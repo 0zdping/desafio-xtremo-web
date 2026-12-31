@@ -458,7 +458,7 @@
         else a.removeAttribute('aria-current');
       });
       crumb.textContent = item.label;
-      document.title = `${item.label} · ${opts.name} · Desafio Xtremo`;
+      document.title = `${item.label} · ${opts.name} · Desafío Xtremo`;
       view.dataset.route = item.id;
       view.classList.remove('view-enter');
       void view.offsetWidth;

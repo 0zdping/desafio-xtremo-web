@@ -17,18 +17,19 @@
 
   const TZ = new Date().getTimezoneOffset();
   const RANGES = [['today', 'Hoy', 'D'], ['7d', '7 días', 'W'], ['30d', '30 días', 'M'], ['90d', '90 días', 'T']];
-  const DIAS_N = { today: 1, '7d': 7, '30d': 30, '90d': 90 };
   const TABS = [['general', 'General', 'chart'], ['adquisicion', 'Adquisición', 'globe'], ['contenido', 'Contenido', 'file'], ['conversion', 'Conversión', 'funnel'], ['directo', 'En directo', 'pulse']];
 
   /* ---------- nombres bonitos ---------- */
   const PAGINAS = { '/': 'Inicio', '/index': 'Inicio', '/wiki': 'Wiki', '/inscripcion': 'Inscripción', '/comunidad': 'Comunidad', '/launcher': 'Launcher', '/tienda': 'Tienda', '/privacidad': 'Privacidad', '/jugador': 'Perfil de jugador', '/404': 'Página no encontrada' };
+  // La ruta la manda el navegador de cualquiera: un «%» suelto no puede tumbar el panel entero.
+  const legible = (t) => { try { return decodeURIComponent(t); } catch (err) { return t; } };
   function pagina(p) {
     const s = String(p || '/').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
     if (PAGINAS[s]) return { nombre: PAGINAS[s], ruta: p };
     let m = /^\/anuncios\/(.+)$/.exec(s);
-    if (m) return { nombre: 'Anuncio · ' + decodeURIComponent(m[1]).replace(/-/g, ' '), ruta: p };
+    if (m) return { nombre: 'Anuncio · ' + legible(m[1]).replace(/-/g, ' '), ruta: p };
     m = /^\/jugador\/(.+)$/.exec(s);
-    if (m) return { nombre: 'Jugador · ' + decodeURIComponent(m[1]), ruta: p };
+    if (m) return { nombre: 'Jugador · ' + legible(m[1]), ruta: p };
     return { nombre: s, ruta: p };
   }
   const pagHtml = (p) => {
@@ -82,7 +83,6 @@
 
   /* ---------- claves de periodo (en la hora de quien mira) ---------- */
   const pad = (n) => String(n).padStart(2, '0');
-  const kDia = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   // Las claves de cada punto las da el servidor, en UTC (días "AAAA-MM-DD" u horas "HH" de hoy);
   // aquí solo se ponen las etiquetas en la hora de quien mira.
   function claves(d) {

@@ -59,11 +59,11 @@
     root.innerHTML = `
       <div class="pg-wrap">
         <div class="pg-card destacada">
-          <span class="pg-kicker">Hacia ${(datos.meta || 0).toLocaleString('es-ES')} inscritos</span>
+          ${datos.inscritos == null ? '' : `<span class="pg-kicker">Hacia ${(datos.meta || 0).toLocaleString('es-ES')} inscritos</span>
           <div class="meta">
             <div class="meta-cifras"><b>${(datos.inscritos || 0).toLocaleString('es-ES')}</b><span>${pct}%</span></div>
             <div class="meta-barra"><i style="--p:${pct}%"></i></div>
-          </div>
+          </div>`}
           <span class="pg-kicker" style="margin-top:8px">Abrimos en</span>
           <div id="so-cuenta"></div>
           <p class="pg-nota">${esc(DX.fechaLocal(datos.apertura))}</p>

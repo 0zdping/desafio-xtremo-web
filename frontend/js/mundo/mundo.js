@@ -470,6 +470,13 @@
       if (k !== tamPrevio) { tamPrevio = k; buferes(w, h); }
     }
 
+    // Bubu y Tofu, gigantes por los tejados de los templos. Llegan después, sin retrasar la isla.
+    let nutrias = null, tAnt = 0;
+    if (opciones.nutrias && window.DXNutrias) {
+      window.DXNutrias.enMundo({ gl, canvas, fsEscena: FS_ESC, base: opciones.nutrias, centro, techo: suelo + 42 - centro[1], medio: 67 })
+        .then((n) => { nutrias = n; pedir(); }).catch(() => {});
+    }
+
     let estado = null, ultimoEstado = 0, somClave = '';
     let tiempos = [], ajustado = false;
 
@@ -594,6 +601,15 @@
       gl.uniform1f(P.esc.u('uTrans'), 0);
       gl.bindVertexArray(solida.vao);
       gl.drawElements(gl.TRIANGLES, solida.n, gl.UNSIGNED_INT, 0);
+      if (nutrias) {
+        nutrias.dibuja({ dt: Math.min(0.05, tAnt ? (t - tAnt) / 1000 : 0.016), VP, LVP, giro, comunes, uniformes(p) {
+          gl.uniform3fv(p.u('uCam'), ojo); gl.uniform3fv(p.u('uLuzDir'), dirLuz); gl.uniform1f(p.u('uDens'), 0.00028); gl.uniform1f(p.u('uTexel'), 1 / TS);
+          gl.uniform1i(p.u('uTex'), 0); gl.uniform1i(p.u('uSombra'), 1); gl.uniform1f(p.u('uTrans'), 0);
+        } });
+        gl.useProgram(P.esc);
+        tex(0, atlas);
+      }
+      tAnt = t;
 
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);

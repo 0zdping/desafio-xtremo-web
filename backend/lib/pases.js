@@ -26,7 +26,12 @@ export async function ajustesTienda(env) {
 
 /** ¿Se puede comprar? Hace falta abrirla en el panel y tener Tebex configurado del todo. */
 export function lista(env, a) {
-  return a.abierta === '1' && Boolean(a.token_publico && a.paquete_xtremo && a.paquete_plus && env.TEBEX_PRIVADA && env.TEBEX_WEBHOOK_SECRETO);
+  return a.abierta === '1' && configurada(env, a);
+}
+
+/** Tebex enlazado del todo, esté o no abierta al público. */
+export function configurada(env, a) {
+  return Boolean(a.token_publico && a.paquete_xtremo && a.paquete_plus && env.TEBEX_PRIVADA && env.TEBEX_WEBHOOK_SECRETO);
 }
 
 /** Pase que dan unas compras activas: 'plus', 'xtremo' o null. La mejora solo cuenta con el pase base. */

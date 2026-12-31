@@ -3,7 +3,7 @@ import {
   jsonResponse,
   withQuotaHandling,
 } from '../../../../backend/lib/adminGuard.js';
-import { d1Select, d1Run, d1First } from '../../../../backend/lib/db.js';
+import { d1Select, d1Run, d1First, d1Lote } from '../../../../backend/lib/db.js';
 import { actorRank, canManageRole, grantablePermissions } from '../../../../backend/lib/permissions.js';
 import { registrar } from '../../../../backend/lib/registro.js';
 
@@ -56,27 +56,15 @@ export const onRequestPatch = withQuotaHandling(async (context) => {
   const dupe = await d1First(env, `SELECT id FROM roles WHERE name = ? AND id != ?`, [name, roleId]);
   if (dupe) return jsonResponse({ error: 'Ya existe un rango con ese nombre.' }, 409);
 
-  await d1Run(env, `UPDATE roles SET name = ?, color = ?, position = ? WHERE id = ?`, [
-    name,
-    color,
-    position,
-    roleId,
+  const known = permissionKeys.length
+    ? await d1Select(env, `SELECT id FROM permissions WHERE key IN (${permissionKeys.map(() => '?').join(',')})`, permissionKeys)
+    : [];
+  // Todo junto: si algo falla a mitad, el rango se queda como estaba y no sin permisos.
+  await d1Lote(env, [
+    [`UPDATE roles SET name = ?, color = ?, position = ? WHERE id = ?`, [name, color, position, roleId]],
+    [`DELETE FROM role_permissions WHERE role_id = ?`, [roleId]],
+    ...known.map((perm) => [`INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)`, [roleId, perm.id]]),
   ]);
-
-  await d1Run(env, `DELETE FROM role_permissions WHERE role_id = ?`, [roleId]);
-  if (permissionKeys.length) {
-    const known = await d1Select(
-      env,
-      `SELECT id FROM permissions WHERE key IN (${permissionKeys.map(() => '?').join(',')})`,
-      permissionKeys
-    );
-    for (const perm of known) {
-      await d1Run(env, `INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)`, [
-        roleId,
-        perm.id,
-      ]);
-    }
-  }
 
   await registrar(env, guard, 'rangos', 'editar', (body && body.name) || `#${roleId}`, Array.isArray(permissionKeys) ? `${permissionKeys.length} permisos` : null);
   return jsonResponse({ ok: true });

@@ -1,8 +1,17 @@
 <!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
-<title>Tienda · Desafio Xtremo</title>
+<title>Tienda · Desafío Xtremo</title>
 <meta name="description" content="Pase Xtremo y Pase Xtremo+: ayuda a que Desafío Xtremo crezca y estrena etiquetas, placas, sacos, skins y mochila.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tienda · Desafío Xtremo">
+<meta property="og:description" content="Pase Xtremo y Pase Xtremo+: ayuda a que el Desafío crezca.">
+<meta property="og:image" content="https://desafioxtremo.site/api/og">
+<meta property="og:url" content="https://desafioxtremo.site/tienda">
+<meta property="og:site_name" content="Desafío Xtremo">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://desafioxtremo.site/tienda">
 <meta name="robots" content="noindex">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,6 +25,7 @@
 <link rel="stylesheet" href="/css/tienda.css">
 <script src="/js/vendor/purify.min.js"></script>
 <script src="/js/tt.js"></script>
+<link rel="stylesheet" href="/css/nutrias.css">
 </head>
 <body class="puesto">
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -38,7 +48,7 @@
       <img class="pu-foto pu-luz pu-luz-p" data-src="/assets/tienda/puesto/escena-plus.webp" alt="" aria-hidden="true">
       <picture id="pu-cartel" hidden>
         <source media="(max-width:760px)" srcset="/assets/tienda/puesto/cartel-m.webp">
-        <img class="pu-cartel" src="/assets/tienda/puesto/cartel-d.webp" alt="Cerrado. Abre el 30.">
+        <img class="pu-cartel" src="/assets/tienda/puesto/cartel-d.webp" alt="Cerrado. Muy pronto.">
       </picture>
       <i class="pu-torre" aria-hidden="true"></i>
       <canvas id="pu-lluvia" aria-hidden="true"></canvas>
@@ -73,7 +83,8 @@
     <div class="pu-ancho"><h2>Más cosas</h2><div class="pu-sueltos" id="t-productos"></div></div>
   </section>
 
-  <section class="pu-papeles" id="preguntas">
+  <section class="pu-papeles con-salmon" id="preguntas">
+    <button type="button" data-salmon="tienda" style="right:3%;top:18px" aria-label="Un salmón escondido"></button>
     <div class="pu-ancho">
       <div class="pu-carton">
         <h2>Cómo se usa</h2>
@@ -99,12 +110,13 @@
 
 <footer class="pu-pie">
   <div class="pu-ancho">
-    <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+    <p>© 2027 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
     <p><a href="/">Inicio</a><a href="/wiki">Wiki</a><a href="/comunidad">Comunidad</a><a href="/launcher">Launcher</a><a href="/invite" target="_blank" rel="noopener">Discord</a><a href="/privacidad">Privacidad</a></p>
   </div>
 </footer>
 
 <script src="/js/site.js"></script>
+<script src="/js/nutrias-web.js"></script>
 <script src="/js/analytics.js"></script>
 <script src="/js/tienda.js"></script>
 </body>

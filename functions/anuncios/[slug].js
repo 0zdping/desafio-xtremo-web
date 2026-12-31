@@ -109,13 +109,9 @@ const FOOTER = `<footer class="site-footer">
         <h3>Comunidad</h3>
         <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/inscripcion#sorteo">Sorteo</a></li><li><a href="/comunidad#anuncios">Anuncios</a></li><li><a href="/comunidad#equipo">Equipo</a></li><li><a href="/comunidad#postular">Postulaciones</a></li><li><a href="/comunidad#creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
       </div>
-      <div class="footer-col">
-        <h3>Servidor</h3>
-        <div class="server-ip"><span class="status-dot"></span><div><p class="server-ip-label">IP del servidor</p><p class="server-ip-value">Próximamente</p></div></div>
-      </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+      <p>© 2027 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
       <p><a href="/privacidad">Privacidad</a> · Hecho a mano por el equipo.</p>
     </div>
   </div>
@@ -133,7 +129,7 @@ function notFound() {
   const html = `<!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
-<title>Anuncio no encontrado · Desafio Xtremo</title>
+<title>Anuncio no encontrado · Desafío Xtremo</title>
 <meta name="robots" content="noindex">
 ${HEAD}
 </head>
@@ -206,11 +202,11 @@ export const onRequestGet = withQuotaHandling(async (context) => {
   const html = `<!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
-<title>${title} · Desafio Xtremo</title>
+<title>${title} · Desafío Xtremo</title>
 <meta name="description" content="${excerpt}">
 <link rel="canonical" href="${escapeHtml(url)}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Desafio Xtremo">
+<meta property="og:site_name" content="Desafío Xtremo">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${excerpt}">
 <meta property="og:image" content="${ogImage}">

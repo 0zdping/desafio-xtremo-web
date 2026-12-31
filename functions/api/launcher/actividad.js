@@ -19,7 +19,7 @@ function uuidConGuiones(u) {
 }
 
 const texto = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
-const CAPA_DX = /^[a-z]{1,16}$/;
+const CAPA_DX = /^[a-z_]{1,24}$/;
 /** Solo texturas de Mojang o skins nuestras; cualquier otra cosa, nada. */
 function urlTextura(u) {
   if (typeof u !== 'string') return null;

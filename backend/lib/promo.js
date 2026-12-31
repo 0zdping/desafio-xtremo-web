@@ -99,6 +99,12 @@ export async function totalInscritos(env) {
   return f ? f.n : 0;
 }
 
+/** El contador público solo sale desde el 10 % de la meta: antes resta más de lo que suma. El panel siempre lo ve. */
+export async function inscritosPublicos(env, a) {
+  const n = await totalInscritos(env);
+  return n >= a.meta * 0.1 ? n : null;
+}
+
 /**
  * Papeletas de una inscripción: 1 si está en el Discord y +1 por invitado válido (también en el
  * Discord y sin descalificar), hasta maxReferidos. Una cuenta descalificada no tiene ninguna.

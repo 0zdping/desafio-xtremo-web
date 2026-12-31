@@ -9,7 +9,7 @@ import { rateLimit } from '../../backend/lib/rateLimit.js';
 import { purgeEdgeCache } from '../../backend/lib/edgeCache.js';
 import {
   ajustes, puedeVerPrivada, miInscripcion, NICK_RE, PAISES, nuevoCodigo, limpiarCodigo, limpiarOrigen,
-  PRIVACIDAD_VERSION, totalInscritos,
+  PRIVACIDAD_VERSION, inscritosPublicos,
 } from '../../backend/lib/promo.js';
 
 const NO_CACHE = { 'Cache-Control': 'private, no-store' };
@@ -25,7 +25,7 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const user = guard.ok ? guard.user : null;
   const { a, ok, vistaPrevia } = await puede(env, user);
   if (!ok) return jsonResponse({ publica: false }, 200, NO_CACHE);
-  const promo = { publica: a.publica, vistaPrevia, apertura: a.apertura, meta: a.meta, maxReferidos: a.maxReferidos, inscritos: await totalInscritos(env) };
+  const promo = { publica: a.publica, vistaPrevia, apertura: a.apertura, meta: a.meta, maxReferidos: a.maxReferidos, inscritos: await inscritosPublicos(env, a) };
   if (!user) return jsonResponse({ promo, sesion: false }, 200, NO_CACHE);
   const [u, vinculo, inscripcion] = await Promise.all([
     d1First(env, `SELECT en_discord, discord_comprobado_at FROM users WHERE id = ?`, [user.id]),

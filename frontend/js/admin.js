@@ -86,7 +86,6 @@
   /* =====================================================================
      RESUMEN
      ===================================================================== */
-  const ESCENAS = ['lobby', 'isla', 'atardecer', 'lobby2'];
   let countdownTimer = null;
   // El lobby en 3D detrás del saludo del Resumen. Un solo lienzo y un solo motor para todo el
   // panel: al volver al Resumen se reutiliza, y se para solo cuando no se ve.
@@ -1308,7 +1307,7 @@
     const campo = (k, l, ph) => `<div class="field"><label for="tc-${k}">${l}</label><input id="tc-${k}" name="${k}" type="text" autocomplete="off" value="${esc(a[k] || '')}" placeholder="${ph}"></div>`;
     const precio = (p) => (p.precio_centimos == null ? 'Sin precio' : (p.precio_centimos / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }));
     view.innerHTML = `
-      ${head('Tienda', 'Los pases y sus compras. Se cobra en Tebex; aquí se ve quién los tiene y se dan o retiran a mano.', `<button class="btn btn-accent btn-sm" id="ti-dar">${icon('plus')}Dar un pase</button><button class="btn btn-ghost btn-sm" id="ti-nuevo">Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`, 'scroll', 'Promoción')}
+      ${head('Tienda', 'Los pases y sus compras. Se cobra en Tebex; aquí se ve quién los tiene y se dan o retiran a mano.', `<button class="btn btn-accent btn-sm" id="ti-dar">${icon('plus')}Dar un pase</button>${conf.configurada ? '<button class="btn btn-ghost btn-sm" id="ti-prueba">Compra de prueba</button>' : ''}<button class="btn btn-ghost btn-sm" id="ti-nuevo">Nuevo producto</button><a class="btn btn-ghost btn-sm" href="/tienda" target="_blank" rel="noopener">${icon('ext')}Ver /tienda</a>`, 'scroll', 'Promoción')}
       ${com.falta_migracion ? '<div class="empty-state">Falta aplicar la migración 0027_pases.sql en D1: hasta entonces la tienda sale en «Muy pronto».</div>' : ''}
       <div class="kpis">${kpiBox('Pases activos', to(activas.filter((c) => c.pase !== 'mejora').length), 'scroll', '')}${kpiBox('Con Xtremo+', to(new Set(activas.filter((c) => c.pase !== 'xtremo').map((c) => c.nombre.toLowerCase())).size), 'star', '')}${kpiBox('Cobrado', `<span>${esc(euros(cobrado))}</span>`, 'chart', 'Antes de comisiones, sin contar reembolsos')}</div>
       <div class="grid-12">
@@ -1377,6 +1376,20 @@
         await api('/api/admin/tienda/compras', { method: 'POST', body: { nombre: f.nombre.value.trim(), pase: f.pase.value, nota: f.nota.value } });
         DX.toast('Pase dado. En el servidor se nota en un minuto.');
         app.rerender();
+      },
+    }));
+    const prueba = view.querySelector('#ti-prueba');
+    if (prueba) prueba.addEventListener('click', () => drawer({
+      title: 'Compra de prueba',
+      subtitle: 'Recorre todo el camino sin abrir la tienda: pago en Tebex, aviso, rol y servidor.',
+      saveLabel: 'Ir a pagar',
+      body: `<div class="banner banner-warn">${icon('clock')}<div>Tebex tiene que estar en modo de prueba. Si la tienda ya está aprobada y el modo de prueba apagado, se cobra de verdad.</div></div>
+        <div class="field"><label for="tp-n">Nick de Minecraft</label><input id="tp-n" name="nombre" type="text" maxlength="16" autocomplete="off"></div>
+        <div class="field"><label for="tp-p">Pase</label><select id="tp-p" name="pase"><option value="xtremo">Pase Xtremo</option><option value="plus">Pase Xtremo+</option><option value="mejora">Mejora a Xtremo+</option></select></div>`,
+      async onSave(dr) {
+        const f = dr.form.elements;
+        const r = await api('/api/admin/tienda/prueba', { method: 'POST', body: { nombre: f.nombre.value.trim(), pase: f.pase.value } });
+        location.href = r.url;
       },
     }));
     view.querySelector('#ti-nuevo').addEventListener('click', () => openProducto(null, data.tipos));
@@ -1938,7 +1951,7 @@
      ARRANQUE
      ===================================================================== */
   DX.me.then(async (session) => {
-    if (!session || !session.user) return denied(root, 'Panel de Desafio Xtremo', 'Inicia sesión con Discord para entrar.', true, '/admin.html');
+    if (!session || !session.user) return denied(root, 'Panel de Desafío Xtremo', 'Inicia sesión con Discord para entrar.', true, '/admin.html');
     me = session.user;
     if (!can('panel.access')) return denied(root, 'Sin acceso', 'Tu cuenta no tiene acceso al panel de administración.', false);
     // Passkey del staff (Seguridad 3.0): se pide nada más entrar, antes de cargar ninguna sección.
@@ -1956,7 +1969,7 @@
       root,
       user: me,
       name: 'Panel',
-      brand: `<a class="app-brand" href="/"><img src="/assets/wordmark.png" alt="Desafio Xtremo"><span class="app-brand-tag pixel">Panel</span></a>`,
+      brand: `<a class="app-brand" href="/"><img src="/assets/wordmark.png" alt="Desafío Xtremo"><span class="app-brand-tag pixel">Panel</span></a>`,
       onRoute: () => {
         if (S) S.stopLive();
         clearInterval(countdownTimer);

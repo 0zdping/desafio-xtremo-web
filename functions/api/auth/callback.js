@@ -17,16 +17,21 @@ import {
   sessionMaxAgeSeconds,
 } from '../../../backend/lib/session.js';
 
+/** Sin sesión: de vuelta a la página donde estaba, que lo explica con un aviso (site.js), en vez de
+ *  dejarle delante de un JSON. El motivo va tras la almohadilla para no partir la caché de borde. */
+function volverSinSesion(cookieHeader, motivo) {
+  const destino = safeReturnPath(parseCookie(cookieHeader, OAUTH_RETURN_COOKIE)).split('#')[0];
+  const headers = new Headers({ Location: `${destino}#login-${motivo}`, 'Cache-Control': 'no-store' });
+  headers.append('Set-Cookie', serializeCookie(OAUTH_STATE_COOKIE, '', { maxAgeSeconds: 0 }));
+  headers.append('Set-Cookie', serializeCookie(OAUTH_RETURN_COOKIE, '', { maxAgeSeconds: 0 }));
+  return new Response(null, { status: 302, headers });
+}
+
 export const onRequestGet = withQuotaHandling(async (context) => {
   const { request, env } = context;
   const ip = clientIp(request);
   const { allowed } = await rateLimit(env, `auth-callback:${ip}`, 15, 60);
-  if (!allowed) {
-    return new Response(JSON.stringify({ error: 'Demasiados intentos. Prueba en un minuto.' }), {
-      status: 429,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (!allowed) return volverSinSesion(request.headers.get('cookie'), 'espera');
 
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
@@ -34,12 +39,8 @@ export const onRequestGet = withQuotaHandling(async (context) => {
   const cookieHeader = request.headers.get('cookie');
   const expectedState = parseCookie(cookieHeader, OAUTH_STATE_COOKIE);
 
-  if (!code || !state || !expectedState || state !== expectedState) {
-    return new Response(JSON.stringify({ error: 'Estado de OAuth inválido. Vuelve a intentarlo.' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (!state || !expectedState || state !== expectedState) return volverSinSesion(cookieHeader, 'caducado');
+  if (!code) return volverSinSesion(cookieHeader, url.searchParams.get('error') === 'access_denied' ? 'cancelado' : 'error');
 
   try {
     const token = await exchangeCodeForToken(env, code);
@@ -91,9 +92,6 @@ export const onRequestGet = withQuotaHandling(async (context) => {
   } catch (err) {
     if (err && err.resource) throw err; // let withQuotaHandling turn this into a 429
     console.error('discord oauth callback failed', err);
-    return new Response(JSON.stringify({ error: 'No se pudo completar el login con Discord.' }), {
-      status: 502,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return volverSinSesion(cookieHeader, 'error');
   }
 });

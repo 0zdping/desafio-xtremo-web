@@ -8,6 +8,7 @@ export const COSMETICOS = {
   gorro_corona: 'Corona DX',
   capa_camuflaje: 'Capa de camuflaje',
   capa_paracaidas: 'Capa paracaídas',
+  capa_nutria: 'Capa de nutria', // no sale en airdrops: la da el secreto de los salmones (salmones.js)
   estandarte_airdrop: 'Estandarte del airdrop',
   alas_chatarra: 'Alas de chatarra',
   alas_aurora: 'Alas de aurora',

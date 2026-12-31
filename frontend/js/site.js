@@ -90,7 +90,7 @@
   );
 
   DX.loginUrl = function () {
-    return `/api/auth/login?return_to=${encodeURIComponent(location.pathname + location.search)}`;
+    return `/api/auth/login?return_to=${encodeURIComponent(location.pathname + location.search + location.hash)}`;
   };
 
   /* ---------- toasts ---------- */
@@ -395,20 +395,18 @@
   raf = requestAnimationFrame(tick);
 })();
 
-/* ---------- copy server IP buttons ---------- */
+/* ---------- vuelta del login sin sesión: se canceló en Discord o algo falló ---------- */
 (function () {
-  document.addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-copy]');
-    if (!btn) return;
-    const value = btn.getAttribute('data-copy');
-    if (!value) return;
-    try {
-      await navigator.clipboard.writeText(value);
-      window.DX.toast('IP copiada al portapapeles.', 'ok');
-    } catch (err) {
-      window.DX.toast('No se pudo copiar. IP: ' + value, 'info');
-    }
-  });
+  const m = /^#login-(cancelado|caducado|error|espera)$/.exec(location.hash);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const TEXTO = {
+    cancelado: 'No has iniciado sesión: se canceló en Discord. Cuando quieras, vuelve a intentarlo.',
+    caducado: 'El inicio de sesión ha caducado. Vuelve a pulsar «Iniciar sesión».',
+    error: 'Discord no ha respondido bien y no se pudo iniciar sesión. Prueba otra vez en un momento.',
+    espera: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.',
+  };
+  window.DX.toast(TEXTO[m[1]], m[1] === 'cancelado' ? 'info' : 'error', { duration: 8000 });
 })();
 
 /* ---------- Discord session: account chip in the nav + mobile menu ---------- */
@@ -538,12 +536,12 @@
   DX.promo = guardada
     ? Promise.resolve(guardada)
     : fetch('/api/promo')
-        .then((r) => (r.ok ? r.json() : { publica: false }))
-        .catch(() => ({ publica: false }))
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((v) => {
           try { sessionStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
           return v;
-        });
+        })
+        .catch(() => ({ publica: false })); // un fallo suelto no se guarda: la página siguiente lo intenta otra vez
 
   DX.promo.then((p) => {
     if (!p || !p.publica) return;

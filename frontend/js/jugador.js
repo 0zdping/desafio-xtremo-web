@@ -41,10 +41,11 @@
       return;
     }
     if (!d.existe) {
-      r.innerHTML = `<p class="jg-vacio"><b>${esc(nombre)}</b> todavía no ha jugado en Desafío Xtremo.</p>`;
+      r.innerHTML = `<p class="jg-vacio"><b>${esc(nombre)}</b> todavía no ha jugado en Desafío Xtremo.</p><div class="nut-escena nut-vacio" data-nutrias="vacio" data-aspecto="1.2" data-dice="Tofu dormido esperando"></div>`;
+      if (window.DXNutriasWeb) DXNutriasWeb.buscar(r);
       return;
     }
-    document.title = `${d.nombre} · Desafio Xtremo`;
+    document.title = `${d.nombre} · Desafío Xtremo`;
     $('jg-titulo').textContent = d.nombre;
     $('jg-intro').hidden = true;
     const estado = d.conectado
@@ -207,9 +208,12 @@
     dev: { titulo: 'Capa del Equipo', etq: 'Exclusiva', fotogramas: 32, ms: 120 },
     fundador: { titulo: 'Capa de Fundador', etq: 'Fundador', fotogramas: 1, ms: 1000 },
     creador: { titulo: 'Capa de Creador', etq: 'Creador', fotogramas: 12, ms: 120 },
+    capa_nutria: { titulo: 'Capa de nutria', etq: 'Secreta', fotogramas: 1, ms: 1000 },
+    capa_paracaidas: { titulo: 'Capa paracaídas', etq: 'De airdrop', fotogramas: 1, ms: 1000 },
+    capa_camuflaje: { titulo: 'Capa de camuflaje', etq: 'De airdrop', fotogramas: 1, ms: 1000 },
     dx: { titulo: 'Capa DX', etq: 'Para todos', fotogramas: 64 },
   };
-  const ORDEN = ['zdping', 'gabo', 'dev', 'dx'];
+  const ORDEN = ['zdping', 'gabo', 'fundador', 'creador', 'dev', 'capa_nutria', 'capa_paracaidas', 'capa_camuflaje', 'dx'];
   function htmlCapas(lista) {
     const capas = ORDEN.filter((id) => Array.isArray(lista) && lista.includes(id));
     if (!capas.length) return '';

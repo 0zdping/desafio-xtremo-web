@@ -43,6 +43,8 @@
   let datos = null;
   let editando = false;
   let paraCuenta = () => {};
+  /** Bubu y Tofu siguen el trámite (js/nutrias-web.js). Sin WebGL2 no hay a quién avisar. */
+  const nutrias = (fn) => { if (window.DXNutriasWeb) DXNutriasWeb.acto('tramite').then((m) => m && fn(m)); };
 
   async function cargar() {
     const [me, r] = await Promise.all([DX.me, fetch('/api/inscripcion', { credentials: 'include' }).then((x) => x.json()).catch(() => null)]);
@@ -61,6 +63,15 @@
 
   function cabecera(p) {
     const pct = Math.min(100, Math.round(((p.inscritos || 0) / (p.meta || 1)) * 100));
+    // El contador solo llega cuando hay bastante gente (backend/lib/promo.js, inscritosPublicos).
+    if (p.inscritos == null) {
+      return `
+      <div class="pg-card destacada" style="margin-bottom:22px">
+        <span class="pg-kicker">Abrimos en</span>
+        <div id="ins-cuenta"></div>
+        <p class="pg-nota">${esc(DX.fechaLocal(p.apertura))}</p>
+      </div>`;
+    }
     return `
       <div class="pg-wrap" style="margin-bottom:22px">
         <div class="pg-card destacada">
@@ -174,6 +185,7 @@
       li.classList.toggle('actual', i === actual);
     });
     el.classList.toggle('completo', actual === -1);
+    nutrias((m) => (actual === -1 ? m.paso(4) : m.paso(actual + 1)));
   }
 
   function pintar() {
@@ -207,7 +219,7 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const err = document.getElementById('ins-error');
-        const mostrar = (m) => { err.textContent = m; err.hidden = !m; };
+        const mostrar = (m) => { err.textContent = m; err.hidden = !m; if (m) nutrias((n) => n.error()); };
         const nick = form.nick.value.trim();
         const prem = form.querySelector('input[name="premium"]:checked');
         if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) return mostrar('El nick tiene que tener entre 3 y 16 letras, números o guiones bajos.');
@@ -229,12 +241,15 @@
           if (!r.ok) throw new Error(j.error || 'No se pudo guardar.');
           const nueva = !datos.inscripcion;
           datos.inscripcion = j.inscripcion;
-          if (nueva) datos.promo.inscritos = (datos.promo.inscritos || 0) + 1;
+          if (nueva && datos.promo.inscritos != null) datos.promo.inscritos += 1;
           editando = false;
           try { sessionStorage.removeItem('dx-promo'); } catch (e2) {}
           DX.toast(nueva ? '¡Inscrito! Ya tienes tu enlace para invitar.' : 'Datos guardados.', 'ok');
           pintar();
-          root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (nueva) {
+            document.getElementById('ins-nutrias').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            nutrias((n) => n.fiesta());
+          } else root.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (e2) {
           mostrar(e2.message);
           btn.disabled = false;
@@ -266,7 +281,7 @@
         const r = await fetch('/api/inscripcion', { method: 'DELETE', credentials: 'include', headers: { 'X-CSRF-Token': csrf } });
         if (!r.ok) return DX.toast('No se pudo borrar. Vuelve a intentarlo.', 'error');
         datos.inscripcion = null;
-        datos.promo.inscritos = Math.max(0, (datos.promo.inscritos || 1) - 1);
+        if (datos.promo.inscritos != null) datos.promo.inscritos = Math.max(0, datos.promo.inscritos - 1);
         try { sessionStorage.removeItem('dx-promo'); } catch (e) {}
         DX.toast('Inscripción borrada.', 'ok');
         pintar();

@@ -23,7 +23,7 @@
     pildoraTxt.textContent = nuevo === 'directo' ? 'En directo' : nuevo === 'fuera' ? 'Fuera de emisión' : 'Comprobando';
     $('tv-retraso').hidden = nuevo !== 'directo';
     $('tv-fuera').setAttribute('aria-hidden', nuevo === 'directo' ? 'true' : 'false');
-    document.title = nuevo === 'directo' ? '🔴 DX TV en directo · Desafio Xtremo' : 'DX TV · Desafio Xtremo';
+    document.title = nuevo === 'directo' ? '🔴 DX TV en directo · Desafío Xtremo' : 'DX TV · Desafío Xtremo';
     separador();
     if (nuevo === 'directo') { chat(true); sonido(); } else { chat(false); }
   }

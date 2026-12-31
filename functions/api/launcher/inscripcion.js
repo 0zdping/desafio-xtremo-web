@@ -3,7 +3,7 @@
 // salvo para quien la revisa (promo.manage / sorteo.manage), que la ve como vista previa.
 import { withQuotaHandling, jsonResponse } from '../../../backend/lib/http.js';
 import { conLauncher } from '../../../backend/lib/launcherHttp.js';
-import { ajustes, puedeVerPrivada, miInscripcion, totalInscritos } from '../../../backend/lib/promo.js';
+import { ajustes, puedeVerPrivada, miInscripcion, inscritosPublicos } from '../../../backend/lib/promo.js';
 import { d1First } from '../../../backend/lib/db.js';
 
 export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
@@ -15,7 +15,7 @@ export const onRequestGet = withQuotaHandling(async ({ request, env }) => {
   const [ins, usr, total] = await Promise.all([
     miInscripcion(env, u.id, a),
     d1First(env, `SELECT en_discord FROM users WHERE id = ?`, [u.id]),
-    totalInscritos(env),
+    inscritosPublicos(env, a),
   ]);
   return jsonResponse({
     publica: a.publica,

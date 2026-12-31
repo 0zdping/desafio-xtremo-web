@@ -3,7 +3,7 @@
 //   PATCH /api/admin/tienda/ajustes   { clave: valor }
 import { requirePermission, requirePermissionAndCsrf, jsonResponse, withQuotaHandling } from '../../../../backend/lib/adminGuard.js';
 import { d1Run } from '../../../../backend/lib/db.js';
-import { ajustesTienda, lista, purgarPases, CLAVES } from '../../../../backend/lib/pases.js';
+import { ajustesTienda, lista, configurada, purgarPases, CLAVES } from '../../../../backend/lib/pases.js';
 import { registrar } from '../../../../backend/lib/registro.js';
 
 const FORMA = { abierta: /^[01]$/, token_publico: /^[A-Za-z0-9-]{0,64}$/, rol_xtremo: /^(\d{15,22})?$/, rol_plus: /^(\d{15,22})?$/ };
@@ -14,6 +14,7 @@ async function estado(env) {
     ajustes: Object.fromEntries(CLAVES.map((c) => [c, a[c] || ''])),
     secretos: { TEBEX_PRIVADA: Boolean(env.TEBEX_PRIVADA), TEBEX_WEBHOOK_SECRETO: Boolean(env.TEBEX_WEBHOOK_SECRETO), DISCORD_BOT_TOKEN: Boolean(env.DISCORD_BOT_TOKEN) },
     lista: lista(env, a),
+    configurada: configurada(env, a),
   };
 }
 

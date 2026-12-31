@@ -91,7 +91,7 @@
 .tv-cartel p{color:var(--text-soft);margin:0 0 20px;line-height:1.55;font-size:clamp(.88rem,1.3vw,1rem)}
 .tv-cartel .tv-acciones{display:flex;flex-wrap:wrap;gap:10px}
 .tv-etiqueta{position:absolute;z-index:1;right:18px;bottom:16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;color:rgba(255,255,255,.62);background:rgba(4,10,10,.55);padding:6px 10px;border-radius:8px}
-.tv-cargando{position:absolute;inset:0;z-index:1;display:none;place-items:center;color:var(--text-dim);font-family:var(--f-mono);font-size:.85rem}
+
 [data-estado="comprobando"] .tv-cartel{opacity:.0}
 .tv-cartel{transition:opacity .5s ease}
 

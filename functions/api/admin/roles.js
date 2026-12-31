@@ -4,7 +4,7 @@ import {
   jsonResponse,
   withQuotaHandling,
 } from '../../../backend/lib/adminGuard.js';
-import { d1Select, d1Run } from '../../../backend/lib/db.js';
+import { d1Select, d1Run, d1Lote } from '../../../backend/lib/db.js';
 import { actorRank, grantablePermissions } from '../../../backend/lib/permissions.js';
 import { registrar } from '../../../backend/lib/registro.js';
 
@@ -75,12 +75,7 @@ export const onRequestPost = withQuotaHandling(async (context) => {
       `SELECT id, key FROM permissions WHERE key IN (${permissionKeys.map(() => '?').join(',')})`,
       permissionKeys
     );
-    for (const perm of known) {
-      await d1Run(env, `INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)`, [
-        roleId,
-        perm.id,
-      ]);
-    }
+    if (known.length) await d1Lote(env, known.map((perm) => [`INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)`, [roleId, perm.id]]));
   }
 
   const roles = await loadRolesWithPermissions(env);

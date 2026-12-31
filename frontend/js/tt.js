@@ -45,7 +45,7 @@
       createHTML: limpiar,
       createScriptURL: function (u) {
         var url = new URL(String(u), location.href);
-        if (url.origin === location.origin && url.pathname.indexOf('/js/') === 0) return url.href;
+        if (url.origin === location.origin && (url.pathname.indexOf('/js/') === 0 || url.pathname === '/sw.js')) return url.href;
         if (SCRIPTS.indexOf(url.href) !== -1) return url.href;
         throw new TypeError('Script no permitido: ' + url.href);
       },

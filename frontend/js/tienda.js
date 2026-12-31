@@ -238,7 +238,7 @@
     const compra = new URLSearchParams(location.search).get('compra');
     $('#pu-cartel').hidden = !listo || datos.abierta;
     if (compra === 'ok') { e.className = 'pu-aviso bien'; e.textContent = '¡Gracias! El pase se activa en un minuto o dos. Si ya estás dentro del servidor, escribe /pase.'; e.hidden = false; }
-    else if (listo && !datos.abierta) { e.textContent = 'Los pases todavía no se pueden comprar por motivos internos. Está previsto que funcionen el 30 de diciembre.'; e.hidden = false; }
+    else if (listo && !datos.abierta) { e.textContent = 'Los pases todavía no se pueden comprar. Falta muy poco: avisaremos en el Discord en cuanto abra el puesto.'; e.hidden = false; }
     else e.hidden = true;
   }
   if (location.hash === '#xtremo') pase = 'xtremo';

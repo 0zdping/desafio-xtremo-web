@@ -18,6 +18,38 @@
 <meta name="twitter:description" content="Un evento gratuito de Minecraft por equipos. Empiezas con una roca en una isla. Lo demás, te lo ganas.">
 <meta name="twitter:image" content="https://desafioxtremo.site/api/og">
 <link rel="canonical" href="https://desafioxtremo.site/">
+<!-- Ficha del evento para Google (schema.org). Si cambia la fecha de apertura en el panel, cámbiala también aquí. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Event",
+      "@id": "https://desafioxtremo.site/#evento",
+      "name": "Desafío Xtremo 2: Un mundo nuevo",
+      "description": "Evento gratuito de Minecraft por equipos que se juega como Rust: empiezas con una roca, consigues recursos, construyes tu base y la defiendes con tu clan. Abierto a cualquier jugador, premium o no premium.",
+      "startDate": "2027-07-17T22:00:00+02:00",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+      "location": { "@type": "VirtualLocation", "url": "https://desafioxtremo.site/inscripcion" },
+      "image": ["https://desafioxtremo.site/assets/og-image.png"],
+      "isAccessibleForFree": true,
+      "inLanguage": "es",
+      "offers": { "@type": "Offer", "name": "Inscripción", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://desafioxtremo.site/inscripcion" },
+      "organizer": { "@id": "https://desafioxtremo.site/#organizacion" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://desafioxtremo.site/#organizacion",
+      "name": "Desafío Xtremo",
+      "url": "https://desafioxtremo.site/",
+      "logo": "https://desafioxtremo.site/assets/icon-512.png",
+      "sameAs": ["https://www.tiktok.com/@desafioxtremo", "https://www.youtube.com/@Desaf%C3%ADoXtremoOficial", "https://www.instagram.com/desafioxtremooficial/", "https://www.twitch.tv/desafioxtremo"]
+    },
+    { "@type": "WebSite", "name": "Desafío Xtremo", "url": "https://desafioxtremo.site/", "inLanguage": "es", "publisher": { "@id": "https://desafioxtremo.site/#organizacion" } }
+  ]
+}
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -25,6 +57,7 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/vivo.css">
+<link rel="stylesheet" href="/css/nutrias.css">
 <script src="/js/momento.js"></script>
 <script src="/js/vendor/purify.min.js"></script>
 <script src="/js/tt.js"></script>
@@ -575,6 +608,7 @@
 
   <!-- ============ CTA final ============ -->
   <section class="final-cta" id="unete" data-scene="view">
+    <button type="button" data-salmon="portada" style="right:7%;bottom:9%" aria-label="Un salmón escondido"></button>
     <img class="final-scene" src="/assets/escenas/isla-s.webp" srcset="/assets/escenas/isla-s.webp 1400w, /assets/escenas/isla.webp 2560w" sizes="100vw" alt="" width="2560" height="1080" loading="lazy" decoding="async" aria-hidden="true">
     <div class="container">
       <div class="final-cta-inner">
@@ -632,23 +666,21 @@
         <h3>Comunidad</h3>
         <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/inscripcion#sorteo">Sorteo</a></li><li><a href="/comunidad#anuncios">Anuncios</a></li><li><a href="/comunidad#equipo">Equipo</a></li><li><a href="/comunidad#postular">Postulaciones</a></li><li><a href="/comunidad#creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
       </div>
-      <div class="footer-col">
-        <h3>Servidor</h3>
-        <div class="server-ip"><span class="status-dot"></span><div><p class="server-ip-label">IP del servidor</p><p class="server-ip-value">Próximamente</p></div></div>
-      </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+      <p>© 2027 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
       <p><a href="/privacidad">Privacidad</a> · Hecho a mano por el equipo.</p>
     </div>
   </div>
 </footer>
 
 <script src="/js/site.js"></script>
+<script src="/js/nutrias-web.js"></script>
 <script src="/js/racha.js"></script>
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
 <script src="/js/posts.js"></script>
+<script src="/js/mundo/nutrias.js"></script>
 <script src="/js/mundo/mundo.js"></script>
 <script src="/js/home.js"></script>
 </body>

@@ -156,6 +156,31 @@
   }
 }
 
+/* Portátiles (1366x768 y parecidos): sin esto la etiqueta de arriba se monta sobre el logo del menú */
+@media (min-aspect-ratio: 5/4) and (min-width: 900px) and (max-height: 820px){
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-content{margin-top:calc(var(--nav-h, 64px) * .6);}
+  .hero-eyebrow{margin-bottom:12px;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-title img{width:min(430px, 38vw);}
+  .hero-claim{margin-top:14px;font-size:clamp(20px, 2.3vw, 30px);}
+  .hero-lead{margin:10px 0 18px;font-size:15.5px;line-height:1.5;}
+  .hero-promo{margin-top:16px;}
+  .hero-facts{margin-top:16px;gap:6px 18px;}
+}
+
+/* Móvil en vertical: el texto arriba sobre un velo oscuro y la isla entera debajo, sin pisarse */
+@media (max-width: 700px) and (max-aspect-ratio: 4/5){
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-sticky{align-items:start;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-content{margin-top:calc(var(--nav-h, 64px) + 14px);padding-top:0;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-facts{display:none;}
+  .hero-eyebrow{margin-bottom:14px;font-size:10px;letter-spacing:.06em;white-space:nowrap;}
+  .hero-claim{margin-top:14px;}
+  .hero-lead{margin:12px 0 18px;font-size:15px;line-height:1.5;}
+  .hero-promo{margin-top:18px;}
+  :is(.hero.mundo-listo,.mundo-previsto .hero) .hero-vignette{
+    background:linear-gradient(180deg, rgba(5,8,10,.72) 0%, rgba(5,8,10,.64) 66%, transparent 76%, transparent 84%, rgba(9,12,12,.92) 100%);
+  }
+}
+
 /* Botón «Ver la puesta de sol» del lobby en 3D */
 .mundo-hud .mundo-boton{pointer-events:auto;cursor:pointer;font:inherit;color:#ffe2b8;border-color:rgba(255,170,90,.45);background:linear-gradient(90deg,rgba(60,24,10,.7),rgba(20,10,30,.6));transition:border-color .2s,box-shadow .2s,transform .2s;}
 .mundo-hud .mundo-boton:hover{border-color:rgba(255,190,110,.85);box-shadow:0 0 24px rgba(255,130,60,.35);transform:translateY(-1px);}

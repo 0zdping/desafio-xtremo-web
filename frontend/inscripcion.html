@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/vivo.css">
+<link rel="stylesheet" href="/css/nutrias.css">
 <script src="/js/momento.js"></script>
 <script src="/js/vendor/purify.min.js"></script>
 <script src="/js/tt.js"></script>
@@ -69,10 +70,13 @@
 
 <main id="main">
   <section class="page-head" data-escena="isla">
-    <div class="container">
+    <div class="container ins-cabeza">
+      <div>
       <p class="eyebrow" data-reveal="up">Desafío Xtremo 2 · Inscripción</p>
       <h1 data-split>Apúntate gratis. <span class="accent">Son tres pasos.</span></h1>
       <p data-reveal="up" data-delay="0.1">Tardas dos minutos. No hace falta tener canal ni seguidores, y vale cualquier cuenta de Minecraft: Java Edition, premium o no premium.</p>
+      </div>
+      <div class="nut-escena" id="ins-nutrias" data-nutrias="tramite" data-dice="Bubu con una carpeta de papeles y Tofu asomándose"></div>
     </div>
   </section>
 
@@ -112,7 +116,7 @@
           <div class="card"><b class="pixel-font">+1</b><p>por inscribirte estando en nuestro Discord.</p></div>
           <div class="card"><b class="pixel-font">+1</b><p>por cada amigo que se inscriba con tu enlace y entre al Discord, hasta <span id="so-max">10</span>.</p></div>
           <div class="card"><b class="pixel-font">+1</b><p>por cada 7 días seguidos de racha reclamando tu día en la web, hasta 5. Máximo 15 papeletas en total.</p></div>
-          <div class="card"><b class="pixel-font"><img class="px" src="/assets/juego/items/moneda.png" alt="" width="34" height="34"></b><p>El sorteo se hace cuando lleguemos a la meta de inscritos que ves arriba.</p></div>
+          <div class="card"><b class="pixel-font"><img class="px" src="/assets/juego/items/moneda.png" alt="" width="34" height="34"></b><p>El sorteo se hace al llegar a 1.000 inscritos o, si no, el día de la apertura.</p></div>
         </div>
         <div class="ins-racha" id="racha"><div id="racha-root"></div></div>
         <details class="ins-bases">
@@ -156,19 +160,16 @@
         <h3>Comunidad</h3>
         <ul><li data-promo hidden><a href="/inscripcion">Inscripción</a></li><li data-promo hidden><a href="/inscripcion#sorteo">Sorteo</a></li><li><a href="/comunidad#anuncios">Anuncios</a></li><li><a href="/comunidad#equipo">Equipo</a></li><li><a href="/comunidad#postular">Postulaciones</a></li><li><a href="/comunidad#creador">Creador Xtremo</a></li><li><a href="/invite" target="_blank" rel="noopener">Discord</a></li></ul>
       </div>
-      <div class="footer-col">
-        <h3>Servidor</h3>
-        <div class="server-ip"><span class="status-dot"></span><div><p class="server-ip-label">IP del servidor</p><p class="server-ip-value">Próximamente</p></div></div>
-      </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
+      <p>© 2027 Desafío Xtremo. No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
       <p><a href="/privacidad">Privacidad</a> · Hecho a mano por el equipo.</p>
     </div>
   </div>
 </footer>
 
 <script src="/js/site.js"></script>
+<script src="/js/nutrias-web.js"></script>
 <script src="/js/racha.js"></script>
 <script src="/js/motion.js"></script>
 <script src="/js/analytics.js"></script>
